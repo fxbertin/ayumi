@@ -140,7 +140,8 @@ const CATEGORIES = [
  ["出汁", "だし", "dashi", "caldo (dashi)"],
  ["炊く", "たく", "taku", "cozinhar (arroz)"],
  ["お皿","おさら","osara","prato"],
- ["お湯","おゆ","oyu","água quente"]
+ ["お湯","おゆ","oyu","água quente"],
+ ["かご","かご","kago","cesto"],["板","いた","ita","tábua"],["ポスター","ぽすたー","posutaa","pôster"],["ソファ","そふぁ","sofa","sofá"]
 ]},
 { id:"numeros", group:"JLPT N5", name:"Números", words:[
  ["一","いち","ichi","um"],["二","に","ni","dois"],["三","さん","san","três"],["四","よん","yon","quatro"],["五","ご","go","cinco"],
@@ -226,7 +227,8 @@ const CATEGORIES = [
  ["日曜日","にちようび","nichiyoubi","domingo"],["今日","きょう","kyou","hoje"],["明日","あした","ashita","amanhã"],["昨日","きのう","kinou","ontem"],
  ["毎日","まいにち","mainichi","todos os dias"],["今週","こんしゅう","konshuu","esta semana"],["来週","らいしゅう","raishuu","semana que vem"],
  ["先週","せんしゅう","senshuu","semana passada"],["今年","ことし","kotoshi","este ano"],["去年","きょねん","kyonen","ano passado"],["来年","らいねん","rainen","ano que vem"],
- ["夜中", "よなか", "yonaka", "meio da noite"],["深夜", "しんや", "shinya", "madrugada"],["一週間", "いっしゅうかん", "isshuukan", "uma semana"],["一ヶ月", "いっかげつ", "ikkagetsu", "um mês"],["季節", "きせつ", "kisetsu", "estação do ano"],["日付", "ひづけ", "hizuke", "data"],["祝日", "しゅくじつ", "shukujitsu", "feriado"]]},
+ ["夜中", "よなか", "yonaka", "meio da noite"],["深夜", "しんや", "shinya", "madrugada"],["一週間", "いっしゅうかん", "isshuukan", "uma semana"],["一ヶ月", "いっかげつ", "ikkagetsu", "um mês"],["季節", "きせつ", "kisetsu", "estação do ano"],["日付", "ひづけ", "hizuke", "data"],["祝日", "しゅくじつ", "shukujitsu", "feriado"],
+ ["お月見","おつきみ","otsukimi","festa de contemplação da lua"],["お正月","おしょうがつ","oshougatsu","Ano-Novo"],["節分","せつぶん","setsubun","Setsubun"],["バレンタイン","ばれんたいん","barentain","Dia dos Namorados"],["夏祭り","なつまつり","natsumatsuri","festival de verão"],["連休","れんきゅう","renkyuu","feriado prolongado"],["年","とし","toshi","ano"]]},
 { id:"compras-entregas", group:"Vocabulário", name:"Compras e entregas", words:[
  ["袋", "ふくろ", "fukuro", "sacola; saco"],
  ["会計", "かいけい", "kaikei", "conta; pagamento no caixa"],
@@ -241,7 +243,8 @@ const CATEGORIES = [
  ["特売", "とくばい", "tokubai", "promoção"],
  ["無料", "むりょう", "muryou", "grátis; gratuito"],
  ["注文","ちゅうもん","chuumon","pedido / encomendar"],
- ["商品","しょうひん","shouhin","produto"],["お客さん","おきゃくさん","okyakusan","cliente"]
+ ["商品","しょうひん","shouhin","produto"],["お客さん","おきゃくさん","okyakusan","cliente"],
+ ["レジ","れじ","reji","caixa"],["売店","ばいてん","baiten","lojinha"],["サービス","さーびす","saabisu","serviço"],["落とし物","おとしもの","otoshimono","objeto perdido"]
 ]},
 { id:"dinheiro", group:"Vocabulário", name:"Dinheiro e banco", words:[
  ["預金","よきん","yokin","depósito"],["貯金","ちょきん","chokin","poupança"],["税金","ぜいきん","zeikin","imposto"],["小銭","こぜに","kozeni","trocados"],["現金","げんきん","genkin","dinheiro em espécie"],
@@ -309,7 +312,8 @@ const CATEGORIES = [
  ["暖かい", "あたたかい", "atatakai", "quente (clima)"],["涼しい", "すずしい", "suzushii", "fresco (clima)"],["欲しい", "ほしい", "hoshii", "querer (ter)"],
  ["可哀想", "かわいそう", "kawaisou", "coitado"],
  ["うるさい", "うるさい", "urusai", "barulhento / irritante"],["まずい", "まずい", "mazui", "ruim (sabor) / desagradável"],
- ["普通", "ふつう", "futsuu", "comum / normalmente"]
+ ["普通", "ふつう", "futsuu", "comum / normalmente"],
+ ["熱い","あつい","atsui","quente (ao toque, líquidos)"]
 ]},
 { id:"n3-adjetivos", group:"JLPT N3", name:"Adjetivos", words:[
  ["激しい", "はげしい", "hageshii", "intenso"],["鋭い", "するどい", "surudoi", "afiado / agudo"],["鈍い", "にぶい", "nibui", "embotado / lento"],
@@ -349,7 +353,8 @@ const CATEGORIES = [
  ["味","あじ","aji","sabor"],["食堂","しょくどう","shokudou","refeitório / restaurante simples"],["弁当","べんとう","bentou","marmita (bentô)"],["油","あぶら","abura","óleo"],["湯","ゆ","yu","água quente"],
  ["氷","こおり","koori","gelo"],["うどん","うどん","udon","udon (macarrão grosso)"],["そば","そば","soba","soba (macarrão de trigo-sarraceno)"],["おでん","おでん","oden","oden (cozido japonês de inverno)"],["せんべい","せんべい","senbei","senbei (biscoito de arroz)"],
  ["お菓子","おかし","okashi","doce; guloseima"],["飲み物","のみもの","nomimono","bebida"],["麺","めん","men","macarrão; massa"],["刺身","さしみ","sashimi","sashimi (peixe cru fatiado)"],
- ["食べ物","たべもの","tabemono","comida"]
+ ["食べ物","たべもの","tabemono","comida"],
+ ["おかず","おかず","okazu","acompanhamento"],["おやつ","おやつ","oyatsu","lanche"],["ジャム","じゃむ","jamu","geleia"],["バター","ばたー","bataa","manteiga"],["ヨーグルト","よーぐると","yooguruto","iogurte"],["ネギ","ねぎ","negi","cebolinha"],["きのこ","きのこ","kinoko","cogumelo"],["タレ","たれ","tare","molho de tempero"],["鰹節","かつおぶし","katsuobushi","lascas de bonito seco"],["昆布","こんぶ","konbu","alga kombu"],["缶詰","かんづめ","kanzume","lata de conserva"],["焼肉","やきにく","yakiniku","churrasco"],["甘み","あまみ","amami","doçura"],["強火","つよび","tsuyobi","fogo alto"],["弱火","よわび","yowabi","fogo baixo"],["バナナジュース","ばななじゅーす","bananajuusu","suco de banana"],["粉","こな","kona","pó; farinha"],["皮","かわ","kawa","pele; casca"]
 ]},
 { id:"frutas", group:"Vocabulário", name:"Frutas e verduras", words:[
  ["みかん", "みかん", "mikan", "tangerina"],["ぶどう", "ぶどう", "budou", "uva"],["いちご", "いちご", "ichigo", "morango"],
@@ -397,7 +402,8 @@ const CATEGORIES = [
  ["肝臓","かんぞう","kanzou","fígado"],["腸","ちょう","chou","intestino"],["腎臓","じんぞう","jinzou","rim"],["膀胱","ぼうこう","boukou","bexiga"],
  ["骨","ほね","hone","osso; espinha"],["筋肉","きんにく","kinniku","músculo"],["肌","はだ","hada","pele"],["皮膚","ひふ","hifu","pele (do corpo)"],
  ["汗","あせ","ase","suor"],["息","いき","iki","respiração; fôlego"],
- ["声","こえ","koe","voz"],["髪","かみ","kami","cabelo"]
+ ["声","こえ","koe","voz"],["髪","かみ","kami","cabelo"],
+ ["全身","ぜんしん","zenshin","corpo todo"],["足元","あしもと","ashimoto","aos pés"],["左手","ひだりて","hidarite","mão esquerda"],["薬指","くすりゆび","kusuriyubi","dedo anelar"],["嗅覚","きゅうかく","kyuukaku","olfato"]
 ]},
 { id:"saude", group:"Vocabulário", name:"Saúde e emergência", words:[
  ["熱","ねつ","netsu","febre"],["風邪","かぜ","kaze","resfriado"],["咳","せき","seki","tosse"],["痛い","いたい","itai","dolorido"],
@@ -442,7 +448,8 @@ const CATEGORIES = [
  ["日","ひ","hi","dia"],
  ["順番","じゅんばん","junban","vez / ordem"],
  ["日本人","にほんじん","nihonjin","japonês (pessoa)"],
- ["力","ちから","chikara","força"]
+ ["力","ちから","chikara","força"],
+ ["夕ご飯","ゆうごはん","yuugohan","jantar"]
 ]},
 { id:"n5-adv", group:"JLPT N5", name:"Advérbios e expressões", words:[
  ["とても","とても","totemo","muito"],["少し","すこし","sukoshi","um pouco"],["たくさん","たくさん","takusan","muito / bastante"],
@@ -548,7 +555,8 @@ const CATEGORIES = [
  ["漢字","かんじ","kanji","kanji"],["会話","かいわ","kaiwa","conversa"],["作文","さくぶん","sakubun","redação"],
  ["日本語","にほんご","nihongo","língua japonesa"],
  ["大学生","だいがくせい","daigakusei","universitário"],
- ["計算","けいさん","keisan","cálculo"],["実験","じっけん","jikken","experimento"],["テスト","てすと","tesuto","prova, teste"],["単語","たんご","tango","palavra, vocábulo"],["高校","こうこう","koukou","ensino médio"],["文字","もじ","moji","letra, escrita"],["採点","さいてん","saiten","correção de provas"]
+ ["計算","けいさん","keisan","cálculo"],["実験","じっけん","jikken","experimento"],["テスト","てすと","tesuto","prova, teste"],["単語","たんご","tango","palavra, vocábulo"],["高校","こうこう","koukou","ensino médio"],["文字","もじ","moji","letra, escrita"],["採点","さいてん","saiten","correção de provas"],
+ ["校庭","こうてい","koutei","pátio da escola"],["習字","しゅうじ","shuuji","caligrafia"],["体育","たいいく","taiiku","educação física"],["小学校","しょうがっこう","shougakkou","escola do ensino fundamental I"],["小学生","しょうがくせい","shougakusei","aluno do ensino fundamental"],["中学生","ちゅうがくせい","chuugakusei","aluno do ensino fundamental II"],["一年生","いちねんせい","ichinensei","aluno do primeiro ano"],["今学期","こんがっき","kongakki","este semestre"],["放課後","ほうかご","houkago","depois da aula"],["字","じ","ji","letra"],["日記","にっき","nikki","diário"],["体験教室","たいけんきょうしつ","taikenkyoushitsu","oficina experimental"]
 ]},
 { id:"escritorio", group:"Vocabulário", name:"Trabalho e escritório", words:[
  ["会社","かいしゃ","kaisha","empresa"],["社長","しゃちょう","shachou","presidente da empresa"],["会議","かいぎ","kaigi","reunião"],["仕事","しごと","shigoto","trabalho"],["給料","きゅうりょう","kyuuryou","salário"],
@@ -560,7 +568,8 @@ const CATEGORIES = [
  ["転職","てんしょく","tenshoku","mudança de emprego"],["面接","めんせつ","mensetsu","entrevista"],["履歴書","りれきしょ","rirekisho","currículo"],["有給","ゆうきゅう","yuukyuu","folga remunerada"],["退職","たいしょく","taishoku","deixar a empresa"],
  ["担当","たんとう","tantou","responsável; encarregado"],["納期","のうき","nouki","prazo de entrega"],["段取り","だんどり","dandori","organização das etapas"],["確認","かくにん","kakunin","confirmação; conferir"],
  ["社員","しゃいん","shain","funcionário da empresa"],["就職","しゅうしょく","shuushoku","conseguir emprego"],
- ["履歴", "りれき", "rireki", "histórico; currículo"]
+ ["履歴", "りれき", "rireki", "histórico; currículo"],
+ ["課長","かちょう","kachou","chefe de seção"],["支店","してん","shiten","filial"],["契約書","けいやくしょ","keiyakusho","contrato"],["掲示板","けいじばん","keijiban","quadro de avisos"],["印刷","いんさつ","insatsu","impressão"],["入力","にゅうりょく","nyuuryoku","digitação"],["整理","せいり","seiri","organização"],["調査","ちょうさ","chousa","pesquisa; investigação"],["合計","ごうけい","goukei","total"],["回数","かいすう","kaisuu","número de vezes"],["交換","こうかん","koukan","troca"],["サイン","さいん","sain","assinatura"]
 ]},
 { id:"profissoes", group:"Vocabulário", name:"Profissões", words:[
  ["医者","いしゃ","isha","médico"],["看護師","かんごし","kangoshi","enfermeiro"],["警察官","けいさつかん","keisatsukan","policial"],
@@ -604,7 +613,8 @@ const CATEGORIES = [
  ["成果","せいか","seika","resultado, fruto do esforço"],
  ["実力","じつりょく","jitsuryoku","capacidade real"],
  ["摂取","せっしゅ","sesshu","ingestão"],
- ["手続き","てつづき","tetsuzuki","trâmite / procedimento"],["効率化","こうりつか","kouritsuka","ganho de eficiência"],["ゲスト","げすと","gesuto","convidado"],["宴会","えんかい","enkai","banquete; festa"],["命","いのち","inochi","vida"],["完成","かんせい","kansei","conclusão"]
+ ["手続き","てつづき","tetsuzuki","trâmite / procedimento"],["効率化","こうりつか","kouritsuka","ganho de eficiência"],["ゲスト","げすと","gesuto","convidado"],["宴会","えんかい","enkai","banquete; festa"],["命","いのち","inochi","vida"],["完成","かんせい","kansei","conclusão"],
+ ["反省","はんせい","hansei","reflexão"]
 ]},
 { id:"n2-adjetivos", group:"JLPT N2", name:"Adjetivos", words:[
  ["適切","てきせつ","tekisetsu","adequado"],["明確","めいかく","meikaku","claro / preciso"],["貴重","きちょう","kichou","valioso"],["深刻","しんこく","shinkoku","grave / sério"],
@@ -625,7 +635,8 @@ const CATEGORIES = [
  ["抑制","よくせい","yokusei","contenção / controle"],["弊害","へいがい","heigai","efeito nocivo"],["基盤","きばん","kiban","base / alicerce"],
  ["信念","しんねん","shinnen","convicção"],
  ["購買意欲","こうばいいよく","koubaiiyoku","vontade de comprar"],
- ["言動","げんどう","gendou","fala e conduta"],["功績","こうせき","kouseki","feitos, mérito"],["実現","じつげん","jitsugen","realização"],["陰","かげ","kage","sombra"],["お互い","おたがい","otagai","ambos, um ao outro"],["上昇","じょうしょう","joushou","alta, subida"],["変化","へんか","henka","mudança"],["デザイン","でざいん","dezain","design"],["ガラス","がらす","garasu","vidro"]
+ ["言動","げんどう","gendou","fala e conduta"],["功績","こうせき","kouseki","feitos, mérito"],["実現","じつげん","jitsugen","realização"],["陰","かげ","kage","sombra"],["お互い","おたがい","otagai","ambos, um ao outro"],["上昇","じょうしょう","joushou","alta, subida"],["変化","へんか","henka","mudança"],["デザイン","でざいん","dezain","design"],["ガラス","がらす","garasu","vidro"],
+ ["人間関係","にんげんかんけい","ningenkankei","relações humanas"],["式","しき","shiki","cerimônia"]
 ]},
 { id:"n1-adjetivos", group:"JLPT N1", name:"Adjetivos", words:[
  ["曖昧","あいまい","aimai","vago / ambíguo"],["斬新","ざんしん","zanshin","inovador"],["顕著","けんちょ","kencho","notável / evidente"],["緻密","ちみつ","chimitsu","minucioso"],
@@ -651,7 +662,8 @@ const CATEGORIES = [
  ["自分", "じぶん", "jibun", "si mesmo"],["僕","ぼく","boku","eu (masculino, informal)"],["君","きみ","kimi","você (informal, íntimo)"],["どこか","どこか","dokoka","algum lugar"],["誰か","だれか","dareka","alguém"],["何か","なにか","nanika","alguma coisa"],
  ["この","この","kono","este, esta (perto de mim)"],
  ["その","その","sono","esse, essa (perto de você)"],
- ["こちら","こちら","kochira","este lado, aqui"]
+ ["こちら","こちら","kochira","este lado, aqui"],
+ ["あちら","あちら","achira","aquele lado, lá"],["どの","どの","dono","qual"]
 ]},
 { id:"n5-contadores", group:"JLPT N5", name:"Contadores", words:[
  ["一人","ひとり","hitori","uma pessoa"],["二人","ふたり","futari","duas pessoas"],["何人","なんにん","nannin","quantas pessoas"],["歳","さい","sai","anos de idade"],["〜枚","まい","mai","coisas planas (papel, camisa, prato)"],
@@ -770,7 +782,8 @@ const CATEGORIES = [
  ["相手","あいて","aite","parceiro; oponente"],
  ["人々","ひとびと","hitobito","pessoas"],
  ["日々","ひび","hibi","dia a dia"],
- ["他人","たにん","tanin","outra pessoa; estranho"]
+ ["他人","たにん","tanin","outra pessoa; estranho"],
+ ["若者","わかもの","wakamono","jovem"],["男の子","おとこのこ","otokonoko","menino"],["全員","ぜんいん","zen'in","todos"],["付き合い","つきあい","tsukiai","convivência"],["行儀","ぎょうぎ","gyougi","boas maneiras"],["挨拶","あいさつ","aisatsu","cumprimento"],["自己紹介","じこしょうかい","jikoshoukai","apresentação pessoal"],["一言","ひとこと","hitokoto","uma frase"],["うわさ","うわさ","uwasa","boato"]
 ]},
 { id:"lugares", group:"Vocabulário", name:"Cidade e lugares", words:[
  ["町","まち","machi","cidade / bairro"],["店","みせ","mise","loja"],["銀行","ぎんこう","ginkou","banco"],["郵便局","ゆうびんきょく","yuubinkyoku","correio"],
@@ -804,7 +817,8 @@ const CATEGORIES = [
  ["本屋","ほんや","hon'ya","livraria"],["花屋","はなや","hanaya","floricultura"],["交通","こうつう","koutsuu","trânsito / transporte"],
  ["建物","たてもの","tatemono","edifício / construção"],
  ["農場","のうじょう","noujou","fazenda"],
- ["画廊","がろう","garou","galeria de arte"]
+ ["画廊","がろう","garou","galeria de arte"],
+ ["居酒屋","いざかや","izakaya","izakaya (bar japonês)"],["駅前","えきまえ","ekimae","em frente à estação"],["牧場","ぼくじょう","bokujou","pasto; fazenda de criação"],["工事","こうじ","kouji","obra"]
 ]},
 { id:"paises-cidades", group:"Vocabulário", name:"Países, Estados e Cidades", words:[
  ["東京","とうきょう","toukyou","Tóquio"],
@@ -830,7 +844,8 @@ const CATEGORIES = [
  ["不思議", "ふしぎ", "fushigi", "misterioso / estranho"],["乱暴", "らんぼう", "ranbou", "violento / bruto"],["退屈", "たいくつ", "taikutsu", "entediante"],
  ["余計", "よけい", "yokei", "excessivo / desnecessário"],["単純", "たんじゅん", "tanjun", "simples"],["丁寧", "ていねい", "teinei", "educado / cuidadoso"],
  ["贅沢", "ぜいたく", "zeitaku", "luxuoso / extravagante"],
- ["不躾","ぶしつけ","bushitsuke","indelicado"],["厳格","げんかく","genkaku","rigoroso, estrito"],["迅速","じんそく","jinsoku","rápido"],["不当","ふとう","futou","injusto"],["奇跡的","きせきてき","kisekiteki","milagroso"],["苦手","にがて","nigate","ter dificuldade com"],["盛ん","さかん","sakan","próspero; ativo"],["得意","とくい","tokui","ponto forte; especialidade"],["順調","じゅんちょう","junchou","sem problemas, bem"]
+ ["不躾","ぶしつけ","bushitsuke","indelicado"],["厳格","げんかく","genkaku","rigoroso, estrito"],["迅速","じんそく","jinsoku","rápido"],["不当","ふとう","futou","injusto"],["奇跡的","きせきてき","kisekiteki","milagroso"],["苦手","にがて","nigate","ter dificuldade com"],["盛ん","さかん","sakan","próspero; ativo"],["得意","とくい","tokui","ponto forte; especialidade"],["順調","じゅんちょう","junchou","sem problemas, bem"],
+ ["手作り","てづくり","tezukuri","artesanal"]
 ]},
 { id:"n3-adv", group:"JLPT N3", name:"Advérbios e expressões (N3)", words:[
  ["確かに", "たしかに", "tashika ni", "certamente / de fato"],["実際", "じっさい", "jissai", "na prática / realmente"],["結局", "けっきょく", "kekkyoku", "afinal / no fim"],
@@ -839,7 +854,8 @@ const CATEGORIES = [
  ["思わず", "おもわず", "omowazu", "sem querer / involuntariamente"],["決して", "けっして", "kesshite", "nunca / de modo algum"],["せっかく", "せっかく", "sekkaku", "com tanto esforço / já que"],
  ["つい", "つい", "tsui", "sem perceber / acabar fazendo"],["わざと", "わざと", "wazato", "de propósito"],["たまたま", "たまたま", "tamatama", "por acaso"],
  ["かなり", "かなり", "kanari", "bastante / consideravelmente"],["まもなく", "まもなく", "mamonaku", "em breve"],["なるほど", "なるほど", "naruhodo", "entendi / realmente"],["つまり", "つまり", "tsumari", "ou seja / em outras palavras"],["どうしても", "どうしても", "doushitemo", "de qualquer maneira / inevitavelmente"],["いよいよ", "いよいよ", "iyoiyo", "finalmente / cada vez mais"],["さっそく", "さっそく", "sassoku", "imediatamente / sem demora"],["ついに", "ついに", "tsuini", "finalmente"],["わざわざ", "わざわざ", "wazawaza", "especialmente / fazer algo de propósito para alguém"],
- ["とにかく", "とにかく", "tonikaku", "de qualquer forma; em todo caso"]
+ ["とにかく", "とにかく", "tonikaku", "de qualquer forma; em todo caso"],
+ ["意外と","いがいと","igaito","surpreendentemente"],["一斉に","いっせいに","isseini","todos ao mesmo tempo"],["遠く","とおく","tooku","longe"],["ふと","ふと","futo","de repente"],["なかなか","なかなか","nakanaka","bastante"],["じっくり","じっくり","jikkuri","devagar, com calma"]
 ]},
 { id:"n3-sociedade", group:"JLPT N3", name:"Sociedade e economia (N3)", words:[
  ["政府", "せいふ", "seifu", "governo"],["国民", "こくみん", "kokumin", "povo / cidadãos da nação"],["市民", "しみん", "shimin", "cidadão"],
@@ -850,13 +866,15 @@ const CATEGORIES = [
  ["交通事故", "こうつうじこ", "koutsuu jiko", "acidente de trânsito"],
  ["強盗","ごうとう","goutou","assaltante"],["犯人","はんにん","hannin","criminoso, suspeito"],["裁判所","さいばんしょ","saibansho","tribunal"],["石油","せきゆ","sekiyu","petróleo"],["輸出量","ゆしゅつりょう","yushutsuryou","volume de exportação"],["対策","たいさく","taisaku","medida; contramedida"],
  ["政策","せいさく","seisaku","política (governamental)"],
- ["判決","はんけつ","hanketsu","sentença"]
+ ["判決","はんけつ","hanketsu","sentença"],
+ ["命令","めいれい","meirei","ordem"],["ルール","るーる","ruuru","regra"],["リサイクル","りさいくる","risaikuru","reciclagem"],["停電","ていでん","teiden","queda de energia"]
 ]},
 { id:"n3-mente", group:"JLPT N3", name:"Mente, atitudes e relações (N3)", words:[
  ["感情", "かんじょう", "kanjou", "emoção / sentimento"],["感覚", "かんかく", "kankaku", "sensação / senso"],["態度", "たいど", "taido", "atitude"],
  ["判断", "はんだん", "handan", "julgamento / decisão"],["想像", "そうぞう", "souzou", "imaginação"],["理想", "りそう", "risou", "ideal"],
  ["現実", "げんじつ", "genjitsu", "realidade"],["意識", "いしき", "ishiki", "consciência"],["選択", "せんたく", "sentaku", "escolha"],
- ["協力", "きょうりょく", "kyouryoku", "cooperação"],["区別", "くべつ", "kubetsu", "distinção"]
+ ["協力", "きょうりょく", "kyouryoku", "cooperação"],["区別", "くべつ", "kubetsu", "distinção"],
+ ["夢中","むちゅう","muchuu","absorto"],["大好き","だいすき","daisuki","adorar"],["感じる","かんじる","kanjiru","sentir"],["観察","かんさつ","kansatsu","observação"],["最高","さいこう","saikou","o melhor"],["人気","にんき","ninki","popularidade"]
 ]},
 { id:"n3-fatos", group:"JLPT N3", name:"Fatos, tempo e resultados (N3)", words:[
  ["資料", "しりょう", "shiryou", "material / documentos de referência"],["現象", "げんしょう", "genshou", "fenômeno"],["事実", "じじつ", "jijitsu", "fato"],
@@ -865,11 +883,13 @@ const CATEGORIES = [
  ["程度", "ていど", "teido", "grau / nível"],["割合", "わりあい", "wariai", "proporção"],["偶然", "ぐうぜん", "guuzen", "coincidência"],
  ["過去", "かこ", "kako", "passado"],["現在", "げんざい", "genzai", "presente / atualmente"],["以前", "いぜん", "izen", "antes / anteriormente"],
  ["平均", "へいきん", "heikin", "média"],
- ["第一","だいいち","daiichi","primeiro"],["現状","げんじょう","genjou","situação atual"],["事前","じぜん","jizen","antecipado"],["未然","みぜん","mizen","antes de acontecer"]
+ ["第一","だいいち","daiichi","primeiro"],["現状","げんじょう","genjou","situação atual"],["事前","じぜん","jizen","antecipado"],["未然","みぜん","mizen","antes de acontecer"],
+ ["形","かたち","katachi","forma; formato"]
 ]},
 { id:"direcoes-caminho", group:"Vocabulário", name:"Direções e trânsito", words:[
  ["まっすぐ","まっすぐ","massugu","reto / em frente"],["角","かど","kado","esquina"],["突き当たり","つきあたり","tsukiatari","fim da rua"],["行き止まり","いきどまり","ikidomari","beco sem saída"],["次","つぎ","tsugi","próximo; seguinte"],["手前","てまえ","temae","antes (do ponto) / este lado"],["先","さき","saki","adiante / mais à frente"],["近道","ちかみち","chikamichi","atalho"],["遠回り","とおまわり","toomawari","desvio / caminho mais longo"],["道順","みちじゅん","michijun","trajeto / indicações do caminho"],["目的地","もくてきち","mokutekichi","destino"],["通行止め","つうこうどめ","tsuukoudome","via interditada"],
- ["反対","はんたい","hantai","oposto / contrário"],["真ん中","まんなか","mannaka","meio / centro"],["隅","すみ","sumi","canto"],["端","はし","hashi","ponta / beira"],["周り","まわり","mawari","em volta / arredores"],["通り","とおり","toori","rua / avenida"],["道路","どうろ","douro","estrada / via"],["歩道","ほどう","hodou","calçada"],["横断歩道","おうだんほどう","oudanhodou","faixa de pedestres"],["出口","でぐち","deguchi","saída"],["入口","いりぐち","iriguchi","entrada"],["乗り場","のりば","noriba","ponto de embarque"],["改札","かいさつ","kaisatsu","catraca (de estação)"],["地下","ちか","chika","subsolo"],["方向","ほうこう","houkou","direção"]
+ ["反対","はんたい","hantai","oposto / contrário"],["真ん中","まんなか","mannaka","meio / centro"],["隅","すみ","sumi","canto"],["端","はし","hashi","ponta / beira"],["周り","まわり","mawari","em volta / arredores"],["通り","とおり","toori","rua / avenida"],["道路","どうろ","douro","estrada / via"],["歩道","ほどう","hodou","calçada"],["横断歩道","おうだんほどう","oudanhodou","faixa de pedestres"],["出口","でぐち","deguchi","saída"],["入口","いりぐち","iriguchi","entrada"],["乗り場","のりば","noriba","ponto de embarque"],["改札","かいさつ","kaisatsu","catraca (de estação)"],["地下","ちか","chika","subsolo"],["方向","ほうこう","houkou","direção"],
+ ["奥","おく","oku","fundo"]
 ]},
 { id:"viagem", group:"Vocabulário", name:"Viagem e passeios", words:[
  ["パスポート","ぱすぽーと","pasupooto","passaporte"],["予約","よやく","yoyaku","reserva"],["観光","かんこう","kankou","turismo"],["旅館","りょかん","ryokan","pousada tradicional"],["温泉","おんせん","onsen","fonte termal"],
@@ -879,7 +899,8 @@ const CATEGORIES = [
  ["迷子","まいご","maigo","criança perdida"],["満席","まんせき","manseki","lotado; sem assentos"],["荷造り","にづくり","nizukuri","fazer as malas"],["日帰り","ひがえり","higaeri","ida e volta no mesmo dia"],["寄り道","よりみち","yorimichi","parada pelo caminho"],
  ["乗り過ごす","のりすごす","norisugosu","passar do ponto de descer"],["見送る","みおくる","miokuru","acompanhar na despedida"],["出迎える","でむかえる","demukaeru","receber na chegada"],["観光客","かんこうきゃく","kankoukyaku","turista"],
  ["貴重品","きちょうひん","kichouhin","objetos de valor"],
- ["旅","たび","tabi","viagem; jornada"]
+ ["旅","たび","tabi","viagem; jornada"],
+ ["ビザ","びざ","biza","visto"],["卒業旅行","そつぎょうりょこう","sotsugyouryokou","viagem de formatura"],["温泉旅館","おんせんりょかん","onsenryokan","pousada com águas termais"],["海外","かいがい","kaigai","exterior"],["ビーチ","びーち","biichi","praia"],["ボート","ぼーと","booto","barco"]
 ]},
 { id:"natureza", group:"Vocabulário", name:"Natureza, clima, mar e montanha", words:[
  ["天気","てんき","tenki","tempo (clima)"],["雨","あめ","ame","chuva"],["雪","ゆき","yuki","neve"],["風","かぜ","kaze","vento"],
@@ -935,7 +956,8 @@ const CATEGORIES = [
  ["野原","のはら","nohara","campo aberto"],
  ["草木","くさき","kusaki","plantas e árvores"],
  ["寒さ","さむさ","samusa","frio (sensação)"],
- ["地面","じめん","jimen","chão"],["零度","れいど","reido","zero grau"]
+ ["地面","じめん","jimen","chão"],["零度","れいど","reido","zero grau"],
+ ["ふもと","ふもと","fumoto","pé da montanha"],["田んぼ","たんぼ","tanbo","arrozal"],["満開","まんかい","mankai","plena floração"],["夜空","よぞら","yozora","céu noturno"],["実","み","mi","fruto; semente"],["道ばた","みちばた","michibata","beira da estrada"],["足あと","あしあと","ashiato","pegada"]
 ]},
 { id:"flores-arvores", group:"Vocabulário", name:"Flores e árvores", words:[
  ["薔薇", "ばら", "bara", "rosa (flor)"],
@@ -952,7 +974,8 @@ const CATEGORIES = [
  ["杉", "すぎ", "sugi", "cedro japonês"],
  ["柳", "やなぎ", "yanagi", "salgueiro"],
  ["稲", "いね", "ine", "arroz (planta)"],
- ["麦", "むぎ", "mugi", "trigo; cevada"]
+ ["麦", "むぎ", "mugi", "trigo; cevada"],
+ ["チューリップ","ちゅーりっぷ","chuurippu","tulipa"]
 ]},
 { id:"animais", group:"Vocabulário", name:"Animais", words:[
  ["犬","いぬ","inu","cachorro"],["猫","ねこ","neko","gato"],["鳥","とり","tori","pássaro"],["魚","さかな","sakana","peixe"],
@@ -992,7 +1015,8 @@ const CATEGORIES = [
  ["蛍", "ほたる", "hotaru", "vagalume"],
  ["蜻蛉", "とんぼ", "tonbo", "libélula"],
  ["蝸牛", "かたつむり", "katatsumuri", "caracol"],
- ["蚊","か","ka","mosquito"]
+ ["蚊","か","ka","mosquito"],
+ ["鶴","つる","tsuru","grou"]
 ]},
 { id:"animais-cuidados", group:"Vocabulário", name:"Animais: cuidados e partes do corpo", words:[
  ["餌", "えさ", "esa", "ração; comida de animal"],
@@ -1054,7 +1078,8 @@ const CATEGORIES = [
  ["釣り", "つり", "tsuri", "pesca"],
  ["剣道", "けんどう", "kendou", "kendo"],
  ["キャンプ", "きゃんぷ", "kyanpu", "acampamento; camping"],
- ["スケート", "すけーと", "sukeeto", "patinação (no gelo)"]
+ ["スケート", "すけーと", "sukeeto", "patinação (no gelo)"],
+ ["チーム","ちーむ","chiimu","time"],["ストレッチ","すとれっち","sutorecchi","alongamento"],["的","まと","mato","alvo"]
 ]},
 { id:"musica", group:"Vocabulário", name:"Música e mídia", words:[
  ["楽器", "がっき", "gakki", "instrumento musical"],
@@ -1067,7 +1092,8 @@ const CATEGORIES = [
  ["絵本","えほん","ehon","livro ilustrado"],["物語","ものがたり","monogatari","história; conto"],["テレビゲーム","てれびげーむ","terebigeemu","videogame"],
  ["ゲーム機","げーむき","geemuki","console de videogame"],["コントローラー","こんとろーらー","kontorooraa","controle (de videogame)"],["パズル","ぱずる","pazuru","quebra-cabeça"],
  ["カード","かーど","kaado","cartão; carta (de jogo)"],
- ["コンサート","こんさーと","konsaato","show, concerto"]
+ ["コンサート","こんさーと","konsaato","show, concerto"],
+ ["ショー","しょー","shoo","show"],["舞台","ぶたい","butai","palco, cenário"],["鐘","かね","kane","sino"]
 ]},
 { id:"brinquedos", group:"Vocabulário", name:"Brinquedos e jogos", words:[
  ["おもちゃ", "おもちゃ", "omocha", "brinquedo"],
@@ -1101,7 +1127,8 @@ const CATEGORIES = [
  ["ケーブル", "けーぶる", "keeburu", "cabo"],
  ["コピー","こぴー","kopii","cópia / fotocópia"],["ボタン","ぼたん","botan","botão"],["ビデオ","びでお","bideo","vídeo"],
  ["ゲーム","げーむ","geemu","jogo (eletrônico)"],["番号","ばんごう","bangou","número (de série, telefone)"],["電話番号","でんわばんごう","denwabangou","número de telefone"],
- ["コンピューター","こんぴゅーたー","konpyuutaa","computador"]
+ ["コンピューター","こんぴゅーたー","konpyuutaa","computador"],
+ ["コード","こーど","koodo","cabo (elétrico)"]
 ]},
 { id:"internet-redes", group:"Vocabulário", name:"Internet e redes sociais", words:[
  ["投稿", "とうこう", "toukou", "postagem; publicar"],
@@ -1117,7 +1144,8 @@ const CATEGORIES = [
  ["通信", "つうしん", "tsuushin", "comunicação; conexão"],
  ["電波", "でんぱ", "denpa", "onda de rádio"],
  ["流行る", "はやる", "hayaru", "estar na moda; ficar popular"],
- ["メッセージ","めっせーじ","messeeji","mensagem, recado"]
+ ["メッセージ","めっせーじ","messeeji","mensagem, recado"],
+ ["ネット","ねっと","netto","internet"],["メールアドレス","めーるあどれす","meeruadoresu","endereço de e-mail"]
 ]},
 { id:"heroi-fantasia", group:"Vocabulário", name:"Heróis, lendas e aventura", words:[
  ["英雄", "えいゆう", "eiyuu", "herói"],
@@ -1191,7 +1219,8 @@ const CATEGORIES = [
  ["呪い", "のろい", "noroi", "maldição"],
  ["魔力", "まりょく", "maryoku", "poder mágico"],
  ["闇", "やみ", "yami", "escuridão"],
- ["ドラゴン", "どらごん", "doragon", "dragão"]
+ ["ドラゴン", "どらごん", "doragon", "dragão"],
+ ["海賊","かいぞく","kaizoku","pirata"],["刀","かたな","katana","espada"],["馬車","ばしゃ","basha","carruagem"],["昔話","むかしばなし","mukashibanashi","conto antigo"]
 ]},
 { id:"cores", group:"Vocabulário", name:"Cores", words:[
  ["赤","あか","aka","vermelho"],["青","あお","ao","azul"],["黄色","きいろ","kiiro","amarelo"],["緑","みどり","midori","verde"],
@@ -1199,7 +1228,8 @@ const CATEGORIES = [
  ["ピンク","ぴんく","pinku","rosa"],["オレンジ","おれんじ","orenji","laranja"],["灰色","はいいろ","haiiro","cinza"],["金色","きんいろ","kiniro","dourado"],
  ["色","いろ","iro","cor"]]},
 { id:"onomatopeias", group:"Vocabulário", name:"Onomatopeias", words:[
- ["わくわく","わくわく","wakuwaku","empolgado"],["どきどき","どきどき","dokidoki","coração batendo forte"],["にこにこ","にこにこ","nikoniko","sorridente"],["いらいら","いらいら","iraira","irritado"],["ふわふわ","ふわふわ","fuwafuwa","macio e leve"],["ぴかぴか","ぴかぴか","pikapika","brilhando / reluzente"],["ぺらぺら","ぺらぺら","perapera","fluente (em idioma)"],["ざあざあ","ざあざあ","zaazaa","chuva forte"],["ぐるぐる","ぐるぐる","guruguru","girando em círculos"],["ごろごろ","ごろごろ","gorogoro","rolando / à toa"],["きらきら","きらきら","kirakira","cintilando"],["ぺこぺこ","ぺこぺこ","pekopeko","morrendo de fome"]]},
+ ["わくわく","わくわく","wakuwaku","empolgado"],["どきどき","どきどき","dokidoki","coração batendo forte"],["にこにこ","にこにこ","nikoniko","sorridente"],["いらいら","いらいら","iraira","irritado"],["ふわふわ","ふわふわ","fuwafuwa","macio e leve"],["ぴかぴか","ぴかぴか","pikapika","brilhando / reluzente"],["ぺらぺら","ぺらぺら","perapera","fluente (em idioma)"],["ざあざあ","ざあざあ","zaazaa","chuva forte"],["ぐるぐる","ぐるぐる","guruguru","girando em círculos"],["ごろごろ","ごろごろ","gorogoro","rolando / à toa"],["きらきら","きらきら","kirakira","cintilando"],["ぺこぺこ","ぺこぺこ","pekopeko","morrendo de fome"],
+ ["ぎゅっと","ぎゅっと","gyutto","com força"],["ぐらぐら","ぐらぐら","guragura","balançando"],["ひんやり","ひんやり","hin'yari","geladinho"],["びしょびしょ","びしょびしょ","bishobisho","encharcado"]]},
 { id:"palavrinhas-ligacao", group:"Vocabulário", name:"Palavrinhas de ligação e medida", words:[
  ["時", "とき", "toki", "tempo; momento; quando"],
  ["事", "こと", "koto", "coisa (abstrata); assunto; fato"],
