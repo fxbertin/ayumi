@@ -426,7 +426,7 @@ const CATEGORIES = [
  ["映画", "えいが", "eiga", "filme"],["音楽", "おんがく", "ongaku", "música"],["お金", "おかね", "okane", "dinheiro"],
  ["時間", "じかん", "jikan", "tempo / hora"],["朝", "あさ", "asa", "manhã"],["昼", "ひる", "hiru", "meio-dia / tarde"],
  ["夜", "よる", "yoru", "noite"],["今", "いま", "ima", "agora"],["国", "くに", "kuni", "país"],
- ["日本", "にほん", "nihon", "Japão"],["言葉", "ことば", "kotoba", "palavra / idioma"],["電話", "でんわ", "denwa", "telefone"],
+ ["言葉", "ことば", "kotoba", "palavra / idioma"],["電話", "でんわ", "denwa", "telefone"],
  ["荷物", "にもつ", "nimotsu", "bagagem"],["体", "からだ", "karada", "corpo"],["病気", "びょうき", "byouki", "doença"],
  ["薬", "くすり", "kusuri", "remédio"],["誕生日", "たんじょうび", "tanjoubi", "aniversário"],["旅行", "りょこう", "ryokou", "viagem"],
  ["趣味", "しゅみ", "shumi", "hobby"],["料理", "りょうり", "ryouri", "culinária / prato"],["買い物", "かいもの", "kaimono", "compras"],
@@ -821,6 +821,7 @@ const CATEGORIES = [
  ["居酒屋","いざかや","izakaya","izakaya (bar japonês)"],["駅前","えきまえ","ekimae","em frente à estação"],["牧場","ぼくじょう","bokujou","pasto; fazenda de criação"],["工事","こうじ","kouji","obra"]
 ]},
 { id:"paises-cidades", group:"Vocabulário", name:"Países, Estados e Cidades", words:[
+ ["日本","にほん","nihon","Japão"],
  ["東京","とうきょう","toukyou","Tóquio"],
  ["京都","きょうと","kyouto","Quioto"],
  ["北海道","ほっかいどう","hokkaidou","Hokkaido"],

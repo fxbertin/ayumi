@@ -202,7 +202,7 @@ const SENTENCES = [
  ["無駄な手続きを省いて効率化します。", "むだなてつづきをはぶいてこうりつかします。", "Cortamos processos desnecessários para aumentar a eficiência.", ["省く|はぶく","無駄|むだ","手続き|てつづき","効率化|こうりつか"]],
  ["消費者の購買意欲を強く促します。", "しょうひしゃのこうばいいよくをつよくうながします。", "Estimulamos fortemente a vontade de compra dos consumidores.", ["促す|うながす", "強い|つよい","消費者|しょうひしゃ","購買意欲|こうばいいよく"]],
  ["ゲストを豪華な宴会に招きます。", "ゲストをごうかなえんかいにまねきます。", "Convidamos os hóspedes para um banquete luxuoso.", ["招く|まねく","ゲスト|げすと","豪華|ごうか","宴会|えんかい"]],
- ["医師が患者の命を救いました。","いしがかんじゃのいのちをすくいました。","O médico salvou a vida do paciente.",["救う|すくう","医者|いしゃ","医師|いし","命|いのち"]],
+ ["医師が患者の命を救いました。","いしがかんじゃのいのちをすくいました。","O médico salvou a vida do paciente.",["救う|すくう","医師|いし","命|いのち"]],
  ["事前の対策で事故を未然に防ぎます。", "じぜんのたいさくでじこをみぜんにふせぎます。", "Prevenimos acidentes com medidas antecipadas.", ["防ぐ|ふせぐ", "事故|じこ", "事前|じぜん", "対策|たいさく", "未然|みぜん"]],
  ["目標までの距離を短期間で縮めます。","もくひょうまでのきょりをたんきかんでちぢめます。","Encurtamos a distância até a meta rapidamente.",["縮める|ちぢめる","目標|もくひょう","距離|きょり","短期間|たんきかん"]],
  ["毎日の義務や練習を怠ってはいけません。", "まいにちのぎむやれんしゅうをおこたってはいけません。", "Não se deve negligenciar os deveres e treinos diários.", ["怠る|おこたる", "毎日|まいにち", "義務|ぎむ", "練習|れんしゅう"]],
