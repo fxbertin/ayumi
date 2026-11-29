@@ -98,6 +98,13 @@ const KDHL = (() => {
       all.sort((a, b) => a[0] - b[0]);
       return counter ? [all[0]] : all;
     }
+    // 1 kanji colado em outro kanji (毎日本, 百円, 十歳): só quando nada casou acima e o trecho aparece uma única vez
+    for (const [jj] of cands) {
+      if (jj.length !== 1 || !KAN.test(jj)) continue;
+      const at = []; let i = jp.indexOf(jj);
+      while (i >= 0) { at.push([i, i + 1]); i = jp.indexOf(jj, i + 1); }
+      if (at.length === 1) return at;
+    }
     return null;
   }
 
