@@ -53,7 +53,8 @@ const CATEGORIES = [
  ["冷やす","ひやす","hiyasu","esfriar (algo) / refrigerar"],["並べる","ならべる","naraberu","enfileirar / dispor"],["建てる","たてる","tateru","construir"],
  ["植える","うえる","ueru","plantar"],["集まる","あつまる","atsumaru","reunir-se"],["決まる","きまる","kimaru","ficar decidido"],
  ["動かす","うごかす","ugokasu","mover (algo)"],["出来る","できる","dekiru","poder / ficar pronto"],["無くなる","なくなる","nakunaru","acabar / sumir"],
- ["掛かる","かかる","kakaru","levar (tempo) / custar"]
+ ["掛かる","かかる","kakaru","levar (tempo) / custar"],
+ ["立てる","たてる","tateru","pôr de pé; fazer (plano, barulho)"],["頑張る","がんばる","ganbaru","esforçar-se"],["連れる","つれる","tsureru","levar (alguém junto)"],["上がる","あがる","agaru","subir"],["描く","かく","kaku","desenhar; pintar"]
 ]},
 { id:"casa", group:"Vocabulário", name:"Casa: cômodos, móveis e objetos", words:[
  ["家","いえ","ie","casa"],["部屋","へや","heya","quarto / cômodo"],["台所","だいどころ","daidokoro","cozinha"],
@@ -170,7 +171,8 @@ const CATEGORIES = [
  ["助ける","たすける","tasukeru","ajudar; salvar"],["投げる","なげる","nageru","jogar; arremessar"],["分ける","わける","wakeru","dividir; separar"],["戦う","たたかう","tatakau","lutar; combater"],["得る","える","eru","obter; conseguir"],
  ["蹴る","ける","keru","chutar"],["組む","くむ","kumu","montar; cruzar (braços ou pernas)"],["倒す","たおす","taosu","derrubar; vencer"],["語る","かたる","kataru","contar; narrar"],["争う","あらそう","arasou","disputar; competir"],
  ["備える","そなえる","sonaeru","preparar-se; equipar"],["耐える","たえる","taeru","suportar"],
- ["想像する","そうぞうする","souzousuru","imaginar"],["利用する","りようする","riyousuru","usar, utilizar"]
+ ["想像する","そうぞうする","souzousuru","imaginar"],["利用する","りようする","riyousuru","usar, utilizar"],
+ ["覚める","さめる","sameru","despertar; acordar"],["貼る","はる","haru","colar (selo, cartaz)"],["釣る","つる","tsuru","pescar (com vara)"],["弾く","ひく","hiku","tocar (instrumento)"],["鳴く","なく","naku","cantar; piar (animais)"],["沈む","しずむ","shizumu","afundar"],["転ぶ","ころぶ","korobu","cair; tropeçar"],["閉じる","とじる","tojiru","fechar (livro, olhos, carta)"],["まとめる","まとめる","matomeru","juntar; resumir; organizar"],["切れる","きれる","kireru","acabar; esgotar-se; queimar (lâmpada)"],["振る","ふる","furu","agitar; balançar; acenar"],["替える","かえる","kaeru","trocar; substituir"]
 ]},
 { id:"n2-verbos", group:"JLPT N2", name:"Verbos", words:[
  ["訪ねる","たずねる","tazuneru","visitar"],["扱う","あつかう","atsukau","lidar com"],["補う","おぎなう","oginau","compensar / complementar"],
@@ -178,7 +180,8 @@ const CATEGORIES = [
  ["儲ける","もうける","moukeru","lucrar"],["省く","はぶく","habuku","omitir"],["促す","うながす","unagasu","incentivar"],
  ["招く","まねく","maneku","convidar"],["救う","すくう","sukuu","salvar"],["防ぐ","ふせぐ","fusegu","prevenir"],
  ["縮める","ちぢめる","chijimeru","encurtar"],["怠る","おこたる","okotaru","negligenciar"],
- ["受け付ける", "うけつける", "uketsukeru", "aceitar / receber solicitações"],["反省する", "はんせいする", "hansei suru", "refletir sobre os próprios erros"]]},
+ ["受け付ける", "うけつける", "uketsukeru", "aceitar / receber solicitações"],["反省する", "はんせいする", "hansei suru", "refletir sobre os próprios erros"],
+ ["刺す","さす","sasu","picar; espetar"],["囲む","かこむ","kakomu","cercar; reunir-se em volta de"],["締める","しめる","shimeru","apertar (cinto, nó)"],["整える","ととのえる","totonoeru","pôr em ordem"],["留める","とめる","tomeru","prender; fixar"]]},
 { id:"n1-verbos", group:"JLPT N1", name:"Verbos", words:[
  ["欺く","あざむく","azamuku","enganar"],["嘆く","なげく","nageku","lamentar"],["慎む","つつしむ","tsutsushimu","ser cauteloso"],
  ["遂げる","とげる","togeru","realizar / concluir"],["免れる","まぬがれる","manugareru","escapar de"],["称える","たたえる","tataeru","louvar"],
@@ -291,8 +294,7 @@ const CATEGORIES = [
  ["賑やか", "にぎやか", "nigiyaka", "animado"],["同じ", "おなじ", "onaji", "igual"],["色々", "いろいろ", "iroiro", "variado"],
  ["ない", "ない", "nai", "não ter; não haver"],
  ["いい", "いい", "ii", "bom; legal; ok"],
- ["黄色い","きいろい","kiiroi","amarelo"],
- ["大きな","おおきな","ookina","grande (antes de substantivo)"],["小さな","ちいさな","chiisana","pequeno (antes de substantivo)"]
+ ["黄色い","きいろい","kiiroi","amarelo"]
 ]},
 { id:"n4-adjetivos", group:"JLPT N4", name:"Adjetivos", words:[
  ["珍しい", "めずらしい", "mezurashii", "raro"],["厳しい", "きびしい", "kibishii", "severo"],["正しい", "ただしい", "tadashii", "correto"],
@@ -666,7 +668,8 @@ const CATEGORIES = [
  ["この","この","kono","este, esta (perto de mim)"],
  ["その","その","sono","esse, essa (perto de você)"],
  ["こちら","こちら","kochira","este lado, aqui"],
- ["あちら","あちら","achira","aquele lado, lá"],["どの","どの","dono","qual"]
+ ["あちら","あちら","achira","aquele lado, lá"],["どの","どの","dono","qual"],
+ ["大きな","おおきな","ookina","grande (antes de substantivo)"],["小さな","ちいさな","chiisana","pequeno (antes de substantivo)"]
 ]},
 { id:"n5-contadores", group:"JLPT N5", name:"Contadores", words:[
  ["一人","ひとり","hitori","uma pessoa"],["二人","ふたり","futari","duas pessoas"],["何人","なんにん","nannin","quantas pessoas"],["歳","さい","sai","anos de idade"],["〜枚","まい","mai","coisas planas (papel, camisa, prato)"],
