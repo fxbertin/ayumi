@@ -291,7 +291,8 @@ const CATEGORIES = [
  ["賑やか", "にぎやか", "nigiyaka", "animado"],["同じ", "おなじ", "onaji", "igual"],["色々", "いろいろ", "iroiro", "variado"],
  ["ない", "ない", "nai", "não ter; não haver"],
  ["いい", "いい", "ii", "bom; legal; ok"],
- ["黄色い","きいろい","kiiroi","amarelo"]
+ ["黄色い","きいろい","kiiroi","amarelo"],
+ ["大きな","おおきな","ookina","grande (antes de substantivo)"],["小さな","ちいさな","chiisana","pequeno (antes de substantivo)"]
 ]},
 { id:"n4-adjetivos", group:"JLPT N4", name:"Adjetivos", words:[
  ["珍しい", "めずらしい", "mezurashii", "raro"],["厳しい", "きびしい", "kibishii", "severo"],["正しい", "ただしい", "tadashii", "correto"],
@@ -461,7 +462,8 @@ const CATEGORIES = [
  ["よく", "よく", "yoku", "bem; com frequência"],
  ["あまり", "あまり", "amari", "não muito (com negativo)"],
  ["みんな", "みんな", "minna", "todos; todo mundo"],
- ["一緒","いっしょ","issho","juntos"]
+ ["一緒","いっしょ","issho","juntos"],
+ ["これから","これから","korekara","de agora em diante"],["もう少し","もうすこし","mou sukoshi","só mais um pouco"]
 ]},
 { id:"n4-subst", group:"JLPT N4", name:"Substantivos", words:[
  ["経験", "けいけん", "keiken", "experiência"],["意見", "いけん", "iken", "opinião"],["理由", "りゆう", "riyuu", "motivo"],
@@ -506,7 +508,8 @@ const CATEGORIES = [
  ["さっき", "さっき", "sakki", "agora há pouco"],
  ["ぜひ", "ぜひ", "zehi", "por favor; sem falta"],
  ["あとで", "あとで", "atode", "depois; mais tarde"],
- ["多く","おおく","ooku","muitos"]
+ ["多く","おおく","ooku","muitos"],
+ ["いかが","いかが","ikaga","que tal (polido)"]
 ]},
 { id:"emocoes", group:"Vocabulário", name:"Emoções e sentimentos", words:[
  ["嬉しい","うれしい","ureshii","feliz / contente"],["悲しい","かなしい","kanashii","triste"],["寂しい","さびしい","sabishii","solitário"],["怖い","こわい","kowai","assustador / com medo"],["驚く","おどろく","odoroku","surpreender-se"],
@@ -741,7 +744,8 @@ const CATEGORIES = [
 { id:"n4-contadores", group:"JLPT N4", name:"Contadores adicionais", words:[
  ["〜件","けん","ken","casos / ocorrências"],["〜号","ごう","gou","número (edição, quarto)"],["〜度","ど","do","vezes / graus"],["〜倍","ばい","bai","vezes (múltiplo)"],
  ["〜点","てん","ten","pontos"],["〜割","わり","wari","décimos (10%)"],["〜曲","きょく","kyoku","músicas"],["〜皿","さら","sara","pratos (porções)"],
- ["〜束","たば","taba","maços / feixes"],["〜通","つう","tsuu","cartas e documentos"],["〜組","くみ","kumi","grupos / conjuntos"],["〜部","ぶ","bu","exemplares (jornal, documento)"]]},
+ ["〜束","たば","taba","maços / feixes"],["〜通","つう","tsuu","cartas e documentos"],["〜組","くみ","kumi","grupos / conjuntos"],["〜部","ぶ","bu","exemplares (jornal, documento)"],
+ ["〜社","しゃ","sha","empresas"]]},
 { id:"n5-particulas", group:"JLPT N5", name:"Partículas e conjunções", words:[
  ["は", "は", "wa", "(partícula de tópico)"],["が", "が", "ga", "(partícula de sujeito)"],["を", "を", "o", "(partícula de objeto)"],
  ["に", "に", "ni", "(em / para: tempo e destino)"],["へ", "へ", "e", "(para: direção)"],["で", "で", "de", "(em / com: lugar e meio)"],
@@ -827,7 +831,8 @@ const CATEGORIES = [
  ["北海道","ほっかいどう","hokkaidou","Hokkaido"],
  ["沖縄","おきなわ","okinawa","Okinawa"],
  ["ブラジル","ぶらじる","burajiru","Brasil"],
- ["アメリカ","あめりか","amerika","Estados Unidos"],["インド","いんど","indo","Índia"]
+ ["アメリカ","あめりか","amerika","Estados Unidos"],["インド","いんど","indo","Índia"],
+ ["大阪","おおさか","oosaka","Osaka"],["新宿","しんじゅく","shinjuku","Shinjuku"],["鎌倉","かまくら","kamakura","Kamakura"]
 ]},
 { id:"transporte", group:"Vocabulário", name:"Transporte", words:[
  ["電車","でんしゃ","densha","trem"],["バス","ばす","basu","ônibus"],["タクシー","たくしー","takushii","táxi"],["自転車","じてんしゃ","jitensha","bicicleta"],
@@ -856,7 +861,8 @@ const CATEGORIES = [
  ["つい", "つい", "tsui", "sem perceber / acabar fazendo"],["わざと", "わざと", "wazato", "de propósito"],["たまたま", "たまたま", "tamatama", "por acaso"],
  ["かなり", "かなり", "kanari", "bastante / consideravelmente"],["まもなく", "まもなく", "mamonaku", "em breve"],["なるほど", "なるほど", "naruhodo", "entendi / realmente"],["つまり", "つまり", "tsumari", "ou seja / em outras palavras"],["どうしても", "どうしても", "doushitemo", "de qualquer maneira / inevitavelmente"],["いよいよ", "いよいよ", "iyoiyo", "finalmente / cada vez mais"],["さっそく", "さっそく", "sassoku", "imediatamente / sem demora"],["ついに", "ついに", "tsuini", "finalmente"],["わざわざ", "わざわざ", "wazawaza", "especialmente / fazer algo de propósito para alguém"],
  ["とにかく", "とにかく", "tonikaku", "de qualquer forma; em todo caso"],
- ["意外と","いがいと","igaito","surpreendentemente"],["一斉に","いっせいに","isseini","todos ao mesmo tempo"],["遠く","とおく","tooku","longe"],["ふと","ふと","futo","de repente"],["なかなか","なかなか","nakanaka","bastante"],["じっくり","じっくり","jikkuri","devagar, com calma"]
+ ["意外と","いがいと","igaito","surpreendentemente"],["一斉に","いっせいに","isseini","todos ao mesmo tempo"],["遠く","とおく","tooku","longe"],["ふと","ふと","futo","de repente"],["なかなか","なかなか","nakanaka","bastante"],["じっくり","じっくり","jikkuri","devagar, com calma"],
+ ["少しずつ","すこしずつ","sukoshizutsu","um pouco de cada vez"],["思い切り","おもいきり","omoikiri","à vontade; com toda a força"],["軽々しく","かるがるしく","karugarushiku","de forma leviana"]
 ]},
 { id:"n3-sociedade", group:"JLPT N3", name:"Sociedade e economia (N3)", words:[
  ["政府", "せいふ", "seifu", "governo"],["国民", "こくみん", "kokumin", "povo / cidadãos da nação"],["市民", "しみん", "shimin", "cidadão"],
@@ -901,7 +907,8 @@ const CATEGORIES = [
  ["乗り過ごす","のりすごす","norisugosu","passar do ponto de descer"],["見送る","みおくる","miokuru","acompanhar na despedida"],["出迎える","でむかえる","demukaeru","receber na chegada"],["観光客","かんこうきゃく","kankoukyaku","turista"],
  ["貴重品","きちょうひん","kichouhin","objetos de valor"],
  ["旅","たび","tabi","viagem; jornada"],
- ["ビザ","びざ","biza","visto"],["卒業旅行","そつぎょうりょこう","sotsugyouryokou","viagem de formatura"],["温泉旅館","おんせんりょかん","onsenryokan","pousada com águas termais"],["海外","かいがい","kaigai","exterior"],["ビーチ","びーち","biichi","praia"],["ボート","ぼーと","booto","barco"]
+ ["ビザ","びざ","biza","visto"],["卒業旅行","そつぎょうりょこう","sotsugyouryokou","viagem de formatura"],["温泉旅館","おんせんりょかん","onsenryokan","pousada com águas termais"],["海外","かいがい","kaigai","exterior"],["ビーチ","びーち","biichi","praia"],["ボート","ぼーと","booto","barco"],
+ ["奈良公園","ならこうえん","narakouen","Parque de Nara"]
 ]},
 { id:"natureza", group:"Vocabulário", name:"Natureza, clima, mar e montanha", words:[
  ["天気","てんき","tenki","tempo (clima)"],["雨","あめ","ame","chuva"],["雪","ゆき","yuki","neve"],["風","かぜ","kaze","vento"],
@@ -1282,7 +1289,8 @@ const CATEGORIES = [
  ["勉強","べんきょう","benkyou","estudo"],
  ["散歩","さんぽ","sanpo","passeio"],
  ["食事","しょくじ","shokuji","refeição"],
- ["参加","さんか","sanka","participação"]
+ ["参加","さんか","sanka","participação"],
+ ["疲れ","つかれ","tsukare","cansaço"]
 ]},
 { id:"interjeicoes", group:"Vocabulário", name:"Hesitações e interjeições", words:[
  ["あの", "あの", "ano", "aquele (ali); ahn… (para começar a falar)"],
