@@ -17,7 +17,7 @@ const FORMS = [
 ];
 
 // Verbos que terminam como ichidan (…iru/…eru) mas são godan.
-const GODAN_RU = new Set(["帰る|かえる","走る|はしる","切る|きる","入る|はいる","知る|しる","要る|いる","減る|へる"]);
+const GODAN_RU = new Set(["帰る|かえる","走る|はしる","切る|きる","入る|はいる","知る|しる","要る|いる","減る|へる","握る|にぎる","振り返る|ふりかえる","ひねる|ひねる"]);
 const IE = /[いきしちにひみりぎじぢびぴえけせてねへめれげぜでべぺ]る$/;
 
 // w = [japonês, kana, romaji, português]; devolve null se não for um verbo conjugável.

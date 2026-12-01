@@ -54,7 +54,8 @@ const CATEGORIES = [
  ["植える","うえる","ueru","plantar"],["集まる","あつまる","atsumaru","reunir-se"],["決まる","きまる","kimaru","ficar decidido"],
  ["動かす","うごかす","ugokasu","mover (algo)"],["出来る","できる","dekiru","poder / ficar pronto"],["無くなる","なくなる","nakunaru","acabar / sumir"],
  ["掛かる","かかる","kakaru","levar (tempo) / custar"],
- ["立てる","たてる","tateru","pôr de pé; fazer (plano, barulho)"],["頑張る","がんばる","ganbaru","esforçar-se"],["連れる","つれる","tsureru","levar (alguém junto)"],["上がる","あがる","agaru","subir"],["描く","かく","kaku","desenhar; pintar"]
+ ["立てる","たてる","tateru","pôr de pé; fazer (plano, barulho)"],["頑張る","がんばる","ganbaru","esforçar-se"],["連れる","つれる","tsureru","levar (alguém junto)"],["上がる","あがる","agaru","subir"],["描く","かく","kaku","desenhar; pintar"],
+ ["飼う","かう","kau","criar (animal)"],["数える","かぞえる","kazoeru","contar"],["取り込む","とりこむ","torikomu","recolher (roupa)"],["落ち着く","おちつく","ochitsuku","acalmar-se; ficar tranquilo"],["のせる","のせる","noseru","pôr em cima"],["いただく","いただく","itadaku","receber (humilde)"]
 ]},
 { id:"casa", group:"Vocabulário", name:"Casa: cômodos, móveis e objetos", words:[
  ["家","いえ","ie","casa"],["部屋","へや","heya","quarto / cômodo"],["台所","だいどころ","daidokoro","cozinha"],
@@ -172,7 +173,8 @@ const CATEGORIES = [
  ["蹴る","ける","keru","chutar"],["組む","くむ","kumu","montar; cruzar (braços ou pernas)"],["倒す","たおす","taosu","derrubar; vencer"],["語る","かたる","kataru","contar; narrar"],["争う","あらそう","arasou","disputar; competir"],
  ["備える","そなえる","sonaeru","preparar-se; equipar"],["耐える","たえる","taeru","suportar"],
  ["想像する","そうぞうする","souzousuru","imaginar"],["利用する","りようする","riyousuru","usar, utilizar"],
- ["覚める","さめる","sameru","despertar; acordar"],["貼る","はる","haru","colar (selo, cartaz)"],["釣る","つる","tsuru","pescar (com vara)"],["弾く","ひく","hiku","tocar (instrumento)"],["鳴く","なく","naku","cantar; piar (animais)"],["沈む","しずむ","shizumu","afundar"],["転ぶ","ころぶ","korobu","cair; tropeçar"],["閉じる","とじる","tojiru","fechar (livro, olhos, carta)"],["まとめる","まとめる","matomeru","juntar; resumir; organizar"],["切れる","きれる","kireru","acabar; esgotar-se; queimar (lâmpada)"],["振る","ふる","furu","agitar; balançar; acenar"],["替える","かえる","kaeru","trocar; substituir"]
+ ["覚める","さめる","sameru","despertar; acordar"],["貼る","はる","haru","colar (selo, cartaz)"],["釣る","つる","tsuru","pescar (com vara)"],["弾く","ひく","hiku","tocar (instrumento)"],["鳴く","なく","naku","cantar; piar (animais)"],["沈む","しずむ","shizumu","afundar"],["転ぶ","ころぶ","korobu","cair; tropeçar"],["閉じる","とじる","tojiru","fechar (livro, olhos, carta)"],["まとめる","まとめる","matomeru","juntar; resumir; organizar"],["切れる","きれる","kireru","acabar; esgotar-se; queimar (lâmpada)"],["振る","ふる","furu","agitar; balançar; acenar"],["替える","かえる","kaeru","trocar; substituir"],
+ ["座り込む","すわりこむ","suwarikomu","largar-se sentado"],["抑える","おさえる","osaeru","conter"],["落ち込む","おちこむ","ochikomu","ficar abatido"],["効く","きく","kiku","fazer efeito; ser eficaz"],["回す","まわす","mawasu","girar; rodar"],["敷く","しく","shiku","estender; pavimentar"],["干す","ほす","hosu","secar ao sol"],["詰める","つめる","tsumeru","encher; apertar"],["移す","うつす","utsusu","transferir; passar"],["掃く","はく","haku","varrer"],["取れる","とれる","toreru","sair; soltar-se"],["乗り遅れる","のりおくれる","noriokureru","perder (o trem)"],["ぬれる","ぬれる","nureru","molhar-se"],["巻く","まく","maku","enrolar"],["はめる","はめる","hameru","encaixar; pôr (anel, luva)"],["拭く","ふく","fuku","enxugar; limpar"],["取り替える","とりかえる","torikaeru","trocar; substituir"],["通す","とおす","toosu","fazer passar"],["保つ","たもつ","tamotsu","manter; conservar"],["当てる","あてる","ateru","encostar; acertar"],["握る","にぎる","nigiru","segurar; apertar"],["ぶつける","ぶつける","butsukeru","bater; esbarrar"],["測る","はかる","hakaru","medir"],["酔う","よう","you","embriagar-se; enjoar"],["振り返る","ふりかえる","furikaeru","olhar para trás; rever"],["助かる","たすかる","tasukaru","salvar-se; ser ajudado"],["配る","くばる","kubaru","distribuir"],["間に合わせる","まにあわせる","maniawaseru","fazer a tempo"],["目立つ","めだつ","medatsu","chamar a atenção; destacar-se"],["減らす","へらす","herasu","reduzir; diminuir"],["寝ころぶ","ねころぶ","nekorobu","deitar-se (à vontade)"],["止む","やむ","yamu","parar (chuva, vento)"],["ふくらむ","ふくらむ","fukuramu","inchar; inflar"],["張る","はる","haru","esticar"],["出会う","であう","deau","encontrar por acaso"],["広げる","ひろげる","hirogeru","abrir; espalhar"],["買い替える","かいかえる","kaikaeru","trocar por outro (comprando)"],["過ごす","すごす","sugosu","passar (o tempo)"],["つなぐ","つなぐ","tsunagu","conectar; ligar"],["散らかす","ちらかす","chirakasu","espalhar; bagunçar"],["片づける","かたづける","katazukeru","arrumar; guardar"],["指す","さす","sasu","apontar; indicar"],["抱く","だく","daku","abraçar"],["つながる","つながる","tsunagaru","conectar-se; ligar-se"],["受かる","うかる","ukaru","ser aprovado (em prova)"],["かむ","かむ","kamu","morder; mastigar"],["寄る","よる","yoru","passar (por um lugar); aproximar-se"]
 ]},
 { id:"n2-verbos", group:"JLPT N2", name:"Verbos", words:[
  ["訪ねる","たずねる","tazuneru","visitar"],["扱う","あつかう","atsukau","lidar com"],["補う","おぎなう","oginau","compensar / complementar"],
@@ -181,13 +183,15 @@ const CATEGORIES = [
  ["招く","まねく","maneku","convidar"],["救う","すくう","sukuu","salvar"],["防ぐ","ふせぐ","fusegu","prevenir"],
  ["縮める","ちぢめる","chijimeru","encurtar"],["怠る","おこたる","okotaru","negligenciar"],
  ["受け付ける", "うけつける", "uketsukeru", "aceitar / receber solicitações"],["反省する", "はんせいする", "hansei suru", "refletir sobre os próprios erros"],
- ["刺す","さす","sasu","picar; espetar"],["囲む","かこむ","kakomu","cercar; reunir-se em volta de"],["締める","しめる","shimeru","apertar (cinto, nó)"],["整える","ととのえる","totonoeru","pôr em ordem"],["留める","とめる","tomeru","prender; fixar"]]},
+ ["刺す","さす","sasu","picar; espetar"],["囲む","かこむ","kakomu","cercar; reunir-se em volta de"],["締める","しめる","shimeru","apertar (cinto, nó)"],["整える","ととのえる","totonoeru","pôr em ordem"],["留める","とめる","tomeru","prender; fixar"],
+ ["分かれる","わかれる","wakareru","dividir-se; separar-se"],["誤る","あやまる","ayamaru","errar; cometer um erro"],["すりおろす","すりおろす","suriorosu","ralar"],["浸かる","つかる","tsukaru","mergulhar; ficar de molho"],["ほどける","ほどける","hodokeru","desatar-se; soltar-se"],["緩む","ゆるむ","yurumu","afrouxar"],["産む","うむ","umu","dar à luz; botar ovo"],["渇く","かわく","kawaku","ter sede"],["ひねる","ひねる","hineru","torcer"],["刺さる","ささる","sasaru","cravar-se; ficar espetado"],["背負う","しょう","shou","carregar nas costas"],["まく","まく","maku","semear"],["舞う","まう","mau","dançar no ar; esvoaçar"],["覆う","おおう","oou","cobrir"],["腫れる","はれる","hareru","inchar (machucado)"],["生え変わる","はえかわる","haekawaru","trocar (dentes, penas)"],["見とれる","みとれる","mitoreru","ficar admirando"],["叩く","たたく","tataku","bater"],["やっつける","やっつける","yattsukeru","derrotar"],["ねらう","ねらう","nerau","mirar; ter como alvo"],["だます","だます","damasu","enganar"],["唱える","となえる","tonaeru","recitar; propor"],["浮かべる","うかべる","ukaberu","fazer flutuar; esboçar (sorriso)"],["響く","ひびく","hibiku","ecoar"],["静める","しずめる","shizumeru","acalmar; apaziguar"],["分かち合う","わかちあう","wakachiau","compartilhar"],["いやす","いやす","iyasu","curar; aliviar"]]},
 { id:"n1-verbos", group:"JLPT N1", name:"Verbos", words:[
  ["欺く","あざむく","azamuku","enganar"],["嘆く","なげく","nageku","lamentar"],["慎む","つつしむ","tsutsushimu","ser cauteloso"],
  ["遂げる","とげる","togeru","realizar / concluir"],["免れる","まぬがれる","manugareru","escapar de"],["称える","たたえる","tataeru","louvar"],
  ["崇める","あがめる","agameru","venerar"],["蔑む","さげすむ","sagesumu","desprezar"],["覆す","くつがえす","kutsugaesu","derrubar / reverter"],
  ["培う","つちかう","tsuchikau","cultivar (habilidade)"],["阻む","はばむ","habamu","impedir"],["貶す","けなす","kenasu","depreciar"],
- ["弄ぶ","もてあそぶ","moteasobu","brincar com / manipular"],["懐く","なつく","natsuku","afeiçoar-se"]]},
+ ["弄ぶ","もてあそぶ","moteasobu","brincar com / manipular"],["懐く","なつく","natsuku","afeiçoar-se"],
+ ["述べる","のべる","noberu","expor; declarar"],["高まる","たかまる","takamaru","crescer; aumentar"]]},
 { id:"higiene", group:"Vocabulário", name:"Higiene e banheiro", words:[
  ["歯ブラシ", "はぶらし", "haburashi", "escova de dentes"],["歯磨き粉", "はみがきこ", "hamigakiko", "pasta de dente"],["石鹸", "せっけん", "sekken", "sabonete"],
  ["シャンプー", "しゃんぷー", "shanpuu", "xampu"],["洗面所", "せんめんじょ", "senmenjo", "lavabo"],["鏡", "かがみ", "kagami", "espelho"],
@@ -316,7 +320,8 @@ const CATEGORIES = [
  ["可哀想", "かわいそう", "kawaisou", "coitado"],
  ["うるさい", "うるさい", "urusai", "barulhento / irritante"],["まずい", "まずい", "mazui", "ruim (sabor) / desagradável"],
  ["普通", "ふつう", "futsuu", "comum / normalmente"],
- ["熱い","あつい","atsui","quente (ao toque, líquidos)"]
+ ["熱い","あつい","atsui","quente (ao toque, líquidos)"],
+ ["仲良い","なかよい","nakayoi","em boa harmonia"]
 ]},
 { id:"n3-adjetivos", group:"JLPT N3", name:"Adjetivos", words:[
  ["激しい", "はげしい", "hageshii", "intenso"],["鋭い", "するどい", "surudoi", "afiado / agudo"],["鈍い", "にぶい", "nibui", "embotado / lento"],
@@ -327,7 +332,8 @@ const CATEGORIES = [
  ["緩い", "ゆるい", "yurui", "frouxo / folgado"],["貧しい", "まずしい", "mazushii", "pobre"],["親しい", "したしい", "shitashii", "íntimo / próximo"],
  ["荒い", "あらい", "arai", "bruto / agitado"],["痒い", "かゆい", "kayui", "com coceira"],["辛い", "つらい", "tsurai", "penoso / difícil de suportar"],
  ["かっこいい", "かっこいい", "kakkoii", "bonito / estiloso"],["細かい", "こまかい", "komakai", "pequeno / detalhado"],["ぬるい", "ぬるい", "nurui", "morno"],["しょっぱい", "しょっぱい", "shoppai", "salgado"],["ありがたい", "ありがたい", "arigatai", "grato / valioso"],["面倒くさい", "めんどうくさい", "mendoukusai", "trabalhoso / irritante"],["眠たい", "ねむたい", "nemutai", "sonolento"],["豊富", "ほうふ", "houfu", "abundante"],["不可能", "ふかのう", "fukanou", "impossível"],["可能", "かのう", "kanou", "possível"],["正確", "せいかく", "seikaku", "preciso / exato"],
- ["蒸し暑い", "むしあつい", "mushiatsui", "abafado (quente e úmido)"]
+ ["蒸し暑い", "むしあつい", "mushiatsui", "abafado (quente e úmido)"],
+ ["香ばしい","こうばしい","koubashii","aromático; dourado"]
 ]},
 { id:"ferramentas", group:"Vocabulário", name:"Ferramentas e materiais", words:[
  ["金槌", "かなづち", "kanazuchi", "martelo"],
@@ -604,7 +610,8 @@ const CATEGORIES = [
  ["大金","たいきん","taikin","muito dinheiro"],
  ["消費者","しょうひしゃ","shouhisha","consumidor"],
  ["行為","こうい","koui","ato"],
- ["美術品","びじゅつひん","bijutsuhin","obra de arte"],["お誘い","おさそい","osasoi","convite"],["悪さ","わるさ","warusa","travessura, bagunça"],["全力","ぜんりょく","zenryoku","todas as forças"],["予想","よそう","yosou","expectativa, previsão"],["個人","こじん","kojin","indivíduo; pessoal"],["距離","きょり","kyori","distância"],["指定","してい","shitei","designação; reserva"]
+ ["美術品","びじゅつひん","bijutsuhin","obra de arte"],["お誘い","おさそい","osasoi","convite"],["悪さ","わるさ","warusa","travessura, bagunça"],["全力","ぜんりょく","zenryoku","todas as forças"],["予想","よそう","yosou","expectativa, previsão"],["個人","こじん","kojin","indivíduo; pessoal"],["距離","きょり","kyori","distância"],["指定","してい","shitei","designação; reserva"],
+ ["不足","ふそく","fusoku","falta; faltar (不足する)"],["発表","はっぴょう","happyou","anúncio; apresentação"],["中止","ちゅうし","chuushi","cancelamento; cancelar (中止する)"],["乾燥","かんそう","kansou","secura; ficar seco (乾燥する)"],["やけど","やけど","yakedo","queimadura; queimar-se (やけどする)"],["噴火","ふんか","funka","erupção; entrar em erupção (噴火する)"],["用意","ようい","youi","preparo; preparar (用意する)"],["お断り","おことわり","okotowari","recusa; recusar (お断りする)"]
 ]},
 { id:"n2-subst", group:"JLPT N2", name:"Substantivos", words:[
  ["傾向","けいこう","keikou","tendência"],["状況","じょうきょう","joukyou","situação"],["影響","えいきょう","eikyou","influência"],["過程","かてい","katei","processo"],
