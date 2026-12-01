@@ -971,6 +971,61 @@ const GRAMMAR = [
   practice: [["Vocabulário (categoria Verbos)", "vocabulario.html"]]
 },
 
+{ id: "ga-suru", title: "Sons, cheiros e sensações: 音がする, 気がする…",
+  summary: "Como dizer “há um som”, “tem gosto de…” e “tenho a impressão de que…”: percepção + が + する.",
+  use: [
+    "Em {音|おと}が **する**, o する **não** quer dizer “fazer”. Aqui ele funciona como “haver, manifestar-se”: algo chega aos seus sentidos e **você percebe**. Não é você que faz o som, nem que escuta de propósito: o som, o cheiro ou a sensação simplesmente se apresentam.",
+    "O português diz “ouvi um barulho” ou “tem um cheiro bom”. O japonês prefere “**há** um som”, “**há** um cheiro”: o que é percebido leva **が** e o verbo é **する**. Por isso {聞|き}く (escutar de propósito) não serve para traduzir {音|おと}が する.",
+    "Este tópico é de consulta e curiosidade: volte a ele quando encontrar uma dessas expressões."
+  ],
+  form: [
+    "**Percepção + が + する**: {音|おと}が する, においが する, {味|あじ}が する. Pode haver um adjetivo antes: いい においが する, {変|へん}な {味|あじ}が する, {甘|あま}い においが する.",
+    "**O する conjuga normalmente**: します (educado), しました (passado), しません (negativo), して (forma て). Exemplos: {音|おと}が しました (houve um som), においが しません (não há cheiro).",
+    "**Com の ou ～そうな**, diz-se o que se percebe: レモンの {味|あじ}が する (tem gosto de limão), {雨|あめ}が {降|ふ}りそうな {気|き}が する (tenho a impressão de que vai chover). {気|き}が する quase sempre vem depois de uma frase inteira.",
+    "**Sintomas do corpo** usam o mesmo molde: {寒気|さむけ}が する, {頭痛|ずつう}が する, {吐|は}き{気|け}が する, めまいが する. O corpo “apresenta” a sensação."
+  ],
+  tables: [
+    { title: "O que se percebe",
+      head: ["Percebo…", "Digo…", "Sentido"],
+      rows: [
+        ["um som", "{音|おと}が する", "há um barulho; algo soa"],
+        ["uma voz", "{声|こえ}が する", "ouve-se uma voz"],
+        ["um cheiro", "においが する (かおりが する)", "sente-se um cheiro (um aroma)"],
+        ["um gosto", "{味|あじ}が する", "tem gosto de…"],
+        ["uma impressão", "{気|き}が する", "tenho a impressão de que…"],
+        ["calafrio", "{寒気|さむけ}が する", "sentir calafrios"],
+        ["dor de cabeça, enjoo, tontura", "{頭痛|ずつう}が する, {吐|は}き{気|け}が する, めまいが する", "estar com dor de cabeça, enjoo, tontura"]
+      ] },
+    { title: "Quatro jeitos de falar de som",
+      head: ["Expressão", "Ideia", "Exemplo"],
+      rows: [
+        ["{聞|き}く", "escutar de propósito", "{音楽|おんがく}を {聞|き}く"],
+        ["{聞|き}こえる", "o som chega aos ouvidos (dá para ouvir)", "{声|こえ}が {聞|き}こえる"],
+        ["{音|おと}が する", "há um som e você o percebe", "{外|そと}で {音|おと}が する"],
+        ["{音|おと}を {立|た}てる", "alguém ou algo faz o barulho", "ドアが {音|おと}を {立|た}てる"]
+      ] }
+  ],
+  ex: [
+    ["{外|そと}で {変|へん}な **{音|おと}が しました**。", "", "Ouvi um barulho estranho lá fora.", "Um som aparece e você percebe: {音|おと}が する."],
+    ["{台所|だいどころ}から いい **においが します**。", "", "Vem um cheiro bom da cozinha.", "Cheiro: においが する."],
+    ["この スープは {変|へん}な **{味|あじ}が します**。", "", "Esta sopa tem um gosto estranho.", "{味|あじ}が する: “tem gosto de…”."],
+    ["{隣|となり}の {部屋|へや}から {子供|こども}の **{声|こえ}が します**。", "", "Ouve-se uma voz de criança vindo do quarto ao lado.", "Voz que você percebe, sem estar escutando de propósito."],
+    ["{明日|あした}は {雨|あめ}が {降|ふ}りそうな **{気|き}が します**。", "", "Tenho a impressão de que vai chover amanhã.", "{気|き}が する: impressão, palpite."],
+    ["どこかで {会|あ}った **{気|き}が します**。", "", "Tenho a impressão de que já nos encontramos em algum lugar.", "Impressão sobre algo que já aconteceu: frase no passado + {気|き}が する."],
+    ["{朝|あさ}から **{寒気|さむけ}が する**ので、{早|はや}く {寝|ね}ます。", "", "Estou com calafrios desde a manhã, então vou dormir cedo.", "Sintoma do corpo."],
+    ["**{頭痛|ずつう}が する**ので、{薬|くすり}を {飲|の}みます。", "", "Estou com dor de cabeça, então tomo um remédio.", "O mesmo molde, com dor de cabeça."],
+    ["{電話|でんわ}の {声|こえ}が {小|ちい}さくて、よく **{聞|き}こえません**。", "", "A voz ao telefone está baixa e não consigo ouvir bem.", "{聞|き}こえる responde à pergunta “dá para ouvir?”."],
+    ["ドアが {大|おお}きな **{音|おと}を {立|た}てて** {閉|し}まりました。", "", "A porta se fechou fazendo um grande barulho.", "{音|おと}を {立|た}てる: o barulho é produzido por algo ou alguém."]
+  ],
+  care: [
+    "Não use を: ✗ {音|おと}を します; ✓ {音|おと}が します. O som é algo que você **percebe**, e por isso leva が. Para dizer que alguém **faz** barulho, o verbo é outro: {音|おと}を {立|た}てる.",
+    "**{聞|き}こえる** e **がする** se parecem, mas {聞|き}こえる responde “dá para ouvir?” ({聞|き}こえません = não consigo ouvir). {音|おと}が する só informa que há um som.",
+    "Para um cheiro agradável use {香|かお}り ou いい においが する; para um cheiro ruim, {臭|くさ}い ou いやな においが する.",
+    "{気|き}が する **não** é “ter vontade”. Para dizer que quer fazer algo, use ～たい."
+  ],
+  practice: [["Vocabulário (categoria Expressões com verbo)", "vocabulario.html"]]
+},
+
 { id: "ta", title: "Forma た (passado informal)",
   summary: "O passado sem ます: como falar com amigos e base de vários padrões.",
   use: [

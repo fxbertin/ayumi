@@ -611,7 +611,7 @@ const CATEGORIES = [
  ["消費者","しょうひしゃ","shouhisha","consumidor"],
  ["行為","こうい","koui","ato"],
  ["美術品","びじゅつひん","bijutsuhin","obra de arte"],["お誘い","おさそい","osasoi","convite"],["悪さ","わるさ","warusa","travessura, bagunça"],["全力","ぜんりょく","zenryoku","todas as forças"],["予想","よそう","yosou","expectativa, previsão"],["個人","こじん","kojin","indivíduo; pessoal"],["距離","きょり","kyori","distância"],["指定","してい","shitei","designação; reserva"],
- ["不足","ふそく","fusoku","falta; faltar (不足する)"],["発表","はっぴょう","happyou","anúncio; apresentação"],["中止","ちゅうし","chuushi","cancelamento; cancelar (中止する)"],["乾燥","かんそう","kansou","secura; ficar seco (乾燥する)"],["やけど","やけど","yakedo","queimadura; queimar-se (やけどする)"],["噴火","ふんか","funka","erupção; entrar em erupção (噴火する)"],["用意","ようい","youi","preparo; preparar (用意する)"],["お断り","おことわり","okotowari","recusa; recusar (お断りする)"]
+ ["不足","ふそく","fusoku","falta; faltar (不足する)"],["発表","はっぴょう","happyou","anúncio; apresentação"],["中止","ちゅうし","chuushi","cancelamento; cancelar (中止する)"],["乾燥","かんそう","kansou","secura; ficar seco (乾燥する)"],["やけど","やけど","yakedo","queimadura; queimar-se (やけどする)"],["噴火","ふんか","funka","erupção; entrar em erupção (噴火する)"],["用意","ようい","youi","preparo; preparar (用意する)"],["お断り","おことわり","okotowari","recusa; recusar (お断りする)"],["実","じつ","jitsu","verdade; realidade (実を言うと)"]
 ]},
 { id:"n2-subst", group:"JLPT N2", name:"Substantivos", words:[
  ["傾向","けいこう","keikou","tendência"],["状況","じょうきょう","joukyou","situação"],["影響","えいきょう","eikyou","influência"],["過程","かてい","katei","processo"],
@@ -1319,5 +1319,28 @@ const CATEGORIES = [
  ["そうか", "そうか", "souka", "ah, é?; entendi"],
  ["ねえ", "ねえ", "nee", "ei; ó (para chamar a atenção)"],
  ["よし", "よし", "yoshi", "certo!; vamos lá!"]
+]},
+{ id:"expressoes-verbais", group:"Vocabulário", name:"Expressões com verbo", words:[
+ ["風邪をひく", "かぜをひく", "kaze o hiku", "pegar resfriado"],
+ ["汗をかく", "あせをかく", "ase o kaku", "suar"],
+ ["喉が渇く", "のどがかわく", "nodo ga kawaku", "ter sede"],
+ ["熱がある", "ねつがある", "netsu ga aru", "ter febre"],
+ ["気をつける", "きをつける", "ki o tsukeru", "ter cuidado"],
+ ["薬を飲む", "くすりをのむ", "kusuri o nomu", "tomar remédio"],
+ ["お風呂に入る", "おふろにはいる", "ofuro ni hairu", "tomar banho"],
+ ["写真を撮る", "しゃしんをとる", "shashin o toru", "tirar foto"],
+ ["目が覚める", "めがさめる", "me ga sameru", "acordar"],
+ ["実がなる", "みがなる", "mi ga naru", "dar frutos"],
+ ["計画を立てる", "けいかくをたてる", "keikaku o tateru", "elaborar um plano"],
+ ["音を立てる", "おとをたてる", "oto o tateru", "fazer barulho"],
+ ["力が抜ける", "ちからがぬける", "chikara ga nukeru", "perder a força"],
+ ["息が切れる", "いきがきれる", "iki ga kireru", "ficar sem fôlego"],
+ ["時間がかかる", "じかんがかかる", "jikan ga kakaru", "levar tempo"],
+ ["音がする", "おとがする", "oto ga suru", "perceber um som; ouvir-se um barulho"],
+ ["匂いがする", "においがする", "nioi ga suru", "sentir um cheiro; haver cheiro"],
+ ["気がする", "きがする", "ki ga suru", "ter a impressão; ter a sensação"],
+ ["味がする", "あじがする", "aji ga suru", "ter gosto de"],
+ ["声がする", "こえがする", "koe ga suru", "ouvir-se uma voz"],
+ ["寒気がする", "さむけがする", "samuke ga suru", "sentir calafrios"]
 ]}
 ];
