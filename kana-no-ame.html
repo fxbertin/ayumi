@@ -169,7 +169,7 @@ function loadWords(sel){
       else e.forms.push({kj,base,pt,fn});
     };
     const VF=new Map(FORMS.map(f=>[f.id,short(f.name)])),AF=new Map(AFORMS.map(f=>[f.id,short(f.name)]));
-    for(const v of buildVerbs()){if(!inCat(v.cat))continue;for(const f of CONJ.v)for(const [kj,k] of conj(v,f))put(k,kj,v.j,v.pt,VF.get(f));}
+    for(const v of buildVerbs()){if(!inCat(v.cat))continue;for(const f of CONJ.v){if(!vok(v,f))continue;for(const [kj,k] of conj(v,f))put(k,kj,v.j,v.pt,VF.get(f));}}
     for(const a of buildAdjs()){if(!inCat(a.cat))continue;for(const f of CONJ.a){if(!aok(a,f))continue;for(const [kj,k] of aconj(a,f))put(k,kj,a.j,a.pt,AF.get(f));}}
   }
   WORDS=[...by.values()];

@@ -146,11 +146,14 @@ function start(){
   const forms = [...fm.querySelectorAll("input:checked")].map(x => x.value);
   const pool = VERBS.filter(v => lv.includes(v.lv));
   if (!pool.length || !forms.length) { $("#msg").textContent = "Escolha pelo menos um nível de verbos e uma forma."; return; }
+  const valid = forms.filter(f => pool.some(v => vok(v, f)));
+  if (!valid.length) { $("#msg").textContent = "Essas formas não se aplicam a esses verbos. Escolha outro nível ou outra forma."; return; }
   $("#msg").textContent = "";
   const q = [], used = new Set(); let tries = 0;
-  const n = Math.min(10, pool.length * forms.length);
+  const n = Math.min(10, valid.reduce((t, f) => t + pool.filter(v => vok(v, f)).length, 0));
   while (q.length < n && tries++ < 500) {
-    const v = pool[Math.floor(Math.random() * pool.length)], f = forms[Math.floor(Math.random() * forms.length)];
+    const f = valid[Math.floor(Math.random() * valid.length)], cand = pool.filter(v => vok(v, f));
+    const v = cand[Math.floor(Math.random() * cand.length)];
     const k = v.j + v.k + f; if (used.has(k)) continue; used.add(k); q.push({ v, f });
   }
   Object.assign(S, { q, i: 0, score: 0, wrong: [] });
@@ -210,7 +213,7 @@ function finish(ok, given, btn){
   } else { $("#ans").disabled = true; $("#check").hidden = true; }
   const trT = document.createElement("tr");
   trT.innerHTML = `<td colspan="3"><b>Tipo:</b> ${TIPO[v.cls]}</td>`;
-  $("#tb").replaceChildren(...($("#showtype").checked ? [trT] : []), ...FORMS.map(g => { const p = conj(v, g.id)[0], tr = document.createElement("tr"); if (g.id === f) tr.className = "hl";
+  $("#tb").replaceChildren(...($("#showtype").checked ? [trT] : []), ...FORMS.filter(g => vok(v, g.id)).map(g => { const p = conj(v, g.id)[0], tr = document.createElement("tr"); if (g.id === f) tr.className = "hl";
     tr.innerHTML = `<td>${g.name}</td><td lang="ja">${p[0]}</td><td lang="ja">${p[1] === p[0] ? "" : p[1]}</td>`; return tr; }));
   $("#tbl").hidden = false;
   $("#speak").hidden = !AyumiTTS.supported(); $("#speak").onclick = () => say(main[0]);
