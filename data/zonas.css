@@ -15,7 +15,9 @@ a{color:inherit}
 .pl.ok{fill:rgba(47,125,91,.38);stroke:#2f7d5b;animation:none}
 .pl.bad{fill:rgba(184,58,52,.38);stroke:#b83a34;animation:none}
 .h{fill:transparent;stroke:transparent;stroke-width:12;pointer-events:none;vector-effect:non-scaling-stroke;touch-action:manipulation}
-#stage.tap .h{pointer-events:all;cursor:pointer}
+.h2{fill:none;stroke:transparent;stroke-width:12;pointer-events:none;vector-effect:non-scaling-stroke;touch-action:manipulation}
+#stage.tap .h{pointer-events:fill;cursor:pointer}
+#stage.tap .h2{pointer-events:stroke;cursor:pointer}
 .h:focus{outline:none}
 .h:focus-visible{stroke:var(--stamp);stroke-width:5}
 .ask{margin:0 0 10px;color:var(--muted)}

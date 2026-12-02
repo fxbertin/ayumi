@@ -276,13 +276,16 @@ const Zonas = (() => {
     const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
     const SC = {};
     for (const s of D.ORDER) {
-      const g = mk("g", { class: "scene", style: "display:none" }, stage), vis = mk("g", {}, g), ov = mk("g", {}, g), hits = mk("g", {}, g);
+      const g = mk("g", { class: "scene", style: "display:none" }, stage), vis = mk("g", {}, g), ov = mk("g", {}, g), halos = mk("g", {}, g), hits = mk("g", {}, g);
       SC[s] = { g, ov, hits, hp: [] };
       const items = D.DECOR.filter(d => d.s === s).concat(ZONES.filter(z => z.s === s)).sort((a, b) => a.o - b.o);
       items.forEach(it => mk("path", { d: it.d, class: "v c-" + it.c, ...(it.eo ? { "fill-rule": "evenodd" } : {}) }, vis));
       const mine = ZONES.filter(z => z.s === s);
       mine.forEach((z, k) => {
         const h = mk("path", { d: z.d, class: "h", tabindex: -1, role: "button", "aria-label": `${T.unit[0].toUpperCase() + T.unit.slice(1)} ${k + 1} de ${mine.length}`, ...(z.eo ? { "fill-rule": "evenodd" } : {}) }, hits);
+        // halo de toque (faixa de 12 px ao redor, só fora do desenho): fica ABAIXO de todas as zonas, para que quem está sob o dedo
+        // ganhe da vizinha (antes o halo da mão tomava o toque do pulso, e o do pé tomava o do tornozelo)
+        mk("path", { d: z.d, class: "h2", ...(z.eo ? { "fill-rule": "evenodd" } : {}) }, halos).onclick = () => onTap(z);
         h.onclick = () => onTap(z);
         h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(z); } };
         SC[s].hp.push(h);
