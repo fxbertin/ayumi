@@ -59,6 +59,7 @@ a{color:inherit}
     <div id="recs" class="recs"></div>
   </section>
   <p id="deckline" class="hint"></p>
+  <p id="trkline" class="hint"></p>
   <p id="srsline" class="hint"></p>
   <h2>Backup do progresso</h2>
   <p class="hint">Baixe um arquivo com todo o seu progresso e preferências para guardar ou levar a outro aparelho (por exemplo, do navegador para o app instalado). Importar <b>substitui</b> o progresso deste aparelho pelo do arquivo.</p>
@@ -184,9 +185,15 @@ function srsLine() {
   $("#deckline").textContent = n ? `Meu deck: ${n} palavra${n === 1 ? "" : "s"} guardada${n === 1 ? "" : "s"} (para revisar, abra o Vocabulário).` : "Meu deck: vazio. No Vocabulário, toque em ☆ ao lado de uma palavra para guardá-la.";
 })();
 
+(function tracosLine() {
+  const t = ls.get("kd-tracos", {}), ks = t && typeof t === "object" && !Array.isArray(t) ? Object.keys(t).filter(k => t[k] && typeof t[k] === "object") : [];
+  const ok = ks.filter(k => t[k].l === "o").length;
+  $("#trkline").textContent = ks.length ? `書き方 (traços): ${ok} de ${ks.length} kana treinados estão certos na última tentativa (para treinar, abra o Kakikata).` : "書き方 (traços): nenhum kana treinado ainda. No Kakikata, use o modo De memória para gravar o progresso.";
+})();
+
 $("#reset").onclick = () => {
-  if (!confirm("Zerar TUDO: o histórico, a lista de palavras erradas, os recordes, as notas das provas de gramática, os tópicos de gramática marcados como estudados e os textos de leitura lidos e o registro de repetição espaçada? Suas preferências e o seu deck de palavras ficam. Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar progresso” antes.")) return;
-  try { ["stats", "miss", "kd-srs", "kd-gram-done", "kd-leitura-done", ...lsKeys().filter(k => k.startsWith("best:") || k.startsWith("kd-gram-quiz-"))].forEach(k => localStorage.removeItem(k)); } catch {}
+  if (!confirm("Zerar TUDO: o histórico, a lista de palavras erradas, os recordes, as notas das provas de gramática, os tópicos de gramática marcados como estudados e os textos de leitura lidos, o registro de repetição espaçada e o progresso do treino de traços (書き方)? Suas preferências e o seu deck de palavras ficam. Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar progresso” antes.")) return;
+  try { ["stats", "miss", "kd-srs", "kd-gram-done", "kd-leitura-done", "kd-tracos", ...lsKeys().filter(k => k.startsWith("best:") || k.startsWith("kd-gram-quiz-"))].forEach(k => localStorage.removeItem(k)); } catch {}
   $("#msg").textContent = "Progresso zerado."; render();
 };
 
@@ -258,6 +265,17 @@ function bkCheck(k, raw) {
       if (kk.length > 80 || !kk.includes("|") || !isObj(e) || !Number.isInteger(e.b) || e.b < 1 || e.b > 5 || typeof e.d !== "string" || !dt.test(e.d)
         || !Array.isArray(e.h) || e.h.length > 8 || e.h.some(x => !isObj(x) || typeof x.d !== "string" || !dt.test(x.d) || typeof x.a !== "boolean" || (x.r !== "j" && x.r !== "p"))) return "repetição espaçada inválida";
     }
+  } else if (k === "kd-tracos") {
+    if (!isObj(v) || Object.keys(v).length > 400) return "progresso dos traços inválido";
+    for (const [kk, e] of Object.entries(v)) if (kk.length > 2 || !isObj(e) || !Number.isInteger(e.a) || !Number.isInteger(e.t) || e.a < 0 || e.t < e.a || e.t > 100000 || !["o", "q", "e"].includes(e.l) || (e.d !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(String(e.d)))) return "progresso dos traços inválido";
+  } else if (k === "kd-tracos-sil") {
+    if (!["hira", "kata"].includes(v)) return "silabário do Kakikata inválido";
+  } else if (k === "kd-tracos-modo") {
+    if (!["ver", "tracar", "memoria"].includes(v)) return "modo do Kakikata inválido";
+  } else if (k === "kd-tracos-tol") {
+    if (!["facil", "normal", "rigido"].includes(v)) return "tolerância do Kakikata inválida";
+  } else if (k === "kd-tracos-pista") {
+    if (!["romaji", "audio"].includes(v)) return "dica do Kakikata inválida";
   } else if (k === "kd-leitura-done") {
     if (!isObj(v) || Object.values(v).some(d => !isObj(d) || typeof d.best !== "number")) return "leituras inválidas";
   }
@@ -304,10 +322,11 @@ $("#impfile").onchange = async e => {
   const gd = o.data["kd-gram-done"] ? j("kd-gram-done").length : 0;
   const dk = o.data["kd-deck"] ? j("kd-deck").length : 0;
   const sp = o.data["kd-srs"] ? Object.keys(j("kd-srs")).length : 0;
+  const tk = o.data["kd-tracos"] ? Object.keys(j("kd-tracos")).length : 0;
   const when = o.exportedAt && !isNaN(Date.parse(o.exportedAt)) ? new Date(o.exportedAt).toLocaleString("pt-BR") : "data desconhecida";
   const cur = bkSnapshot();
   bkPending = keys;
-  $("#impsum").textContent = `Backup de ${when}: ${st} respostas no histórico, ${ms} palavras na lista de erros, ${n(k => k.startsWith("best:"))} recordes, ${n(k => k.startsWith("kd-gram-quiz-best:"))} provas de gramática concluídas, ${gd} tópicos estudados, ${ld} textos lidos, ${dk} palavras no deck, ${sp} palavras na repetição espaçada e ${n(k => k.startsWith("kd-") && !k.startsWith("kd-gram-") && k !== "kd-leitura-done" && k !== "kd-deck" && k !== "kd-srs")} preferências. Ao confirmar, TUDO o que está salvo neste aparelho (${Object.keys(cur).length} itens) será substituído por isso. Não dá para desfazer.`;
+  $("#impsum").textContent = `Backup de ${when}: ${st} respostas no histórico, ${ms} palavras na lista de erros, ${n(k => k.startsWith("best:"))} recordes, ${n(k => k.startsWith("kd-gram-quiz-best:"))} provas de gramática concluídas, ${gd} tópicos estudados, ${ld} textos lidos, ${dk} palavras no deck, ${sp} palavras na repetição espaçada, ${tk} kana no treino de traços e ${n(k => k.startsWith("kd-") && !k.startsWith("kd-gram-") && k !== "kd-leitura-done" && k !== "kd-deck" && k !== "kd-srs" && k !== "kd-tracos")} preferências. Ao confirmar, TUDO o que está salvo neste aparelho (${Object.keys(cur).length} itens) será substituído por isso. Não dá para desfazer.`;
   $("#impbox").hidden = false; bkFile = o;
 };
 let bkFile = null;

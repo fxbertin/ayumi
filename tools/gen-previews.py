@@ -74,6 +74,18 @@ with sync_playwright() as p:
         q.evaluate("(()=>{S.q=[{h:4,m:15}];S.i=0;render()})()"); q.fill("#ja", "yoji juugofun"); q.wait_for_timeout(300)
         g = q.locator("#game .card").bounding_box()
         out["relogio"] = crop16x10(q.screenshot(clip={"x": 0, "y": g["y"] - 14, "width": 520, "height": 340}), "top")
+    if want("tracos"):
+        q = page(); q.goto(base + "tracos.html"); q.click("#go")
+        q.evaluate("(()=>{P.modo='tracar';S.queue=['あ'];S.i=0;S.res=[];show()})()")
+        dense = q.evaluate("Tracos.ref('あ').dense"); box = q.locator("#pad").bounding_box()
+        for i in range(2):                                   # desenha os dois primeiros traços com o mouse
+            pts = dense[i][::5] + [dense[i][-1]]
+            sp = [(box["x"] + x / 109 * box["width"], box["y"] + y / 109 * box["height"]) for x, y in pts]
+            q.mouse.move(*sp[0]); q.mouse.down()
+            for pt in sp[1:]: q.mouse.move(*pt)
+            q.mouse.up()
+        q.wait_for_timeout(300)
+        out["tracos"] = crop16x10(q.screenshot(clip={"x": 0, "y": box["y"] + 18, "width": 520, "height": 325}), "top")
     b.close()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.makedirs(ROOT + "/img", exist_ok=True)
 for n, im in out.items(): im.save(f"{ROOT}/img/prev-{n}.webp", "WEBP", quality=72, method=6)

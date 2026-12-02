@@ -1,0 +1,212 @@
+// 書き方 Kakikata: motor de comparação de traços (JS puro, sem DOM; roda no navegador e no Node).
+// Usa os caminhos de data/kana-tracos.js (KANA_TRACOS, KanjiVG, CC BY-SA 3.0). Espaço de desenho: 109 x 109.
+// Um traço do usuário é uma lista de pontos [x, y] nesse espaço. A comparação é traço a traço:
+// forma (distância média e máxima entre pontos igualmente espaçados), direção (ângulo início→fim), ordem e contagem.
+const Tracos = (function () {
+  const N = 32;
+  // Tolerâncias em unidades do espaço 109x109. m = distância média, x = distância máxima, a = ângulo início→fim (graus).
+  const TOL = {
+    facil:  { m: 15, x: 32, a: 55 },
+    normal: { m: 11, x: 24, a: 42 },
+    rigido: { m: 8,  x: 17, a: 30 },
+  };
+  let DATA = (typeof KANA_TRACOS !== "undefined") ? KANA_TRACOS : null;
+  const cache = {};
+
+  function setData(d) { DATA = d; for (const k in cache) delete cache[k]; }
+
+  // Caminho do KanjiVG (só M e c) → polilinha densa.
+  function parse(d) {
+    const tk = d.match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+    const out = []; let i = 0, x = 0, y = 0;
+    while (i < tk.length) {
+      const c = tk[i++];
+      if (c === "M") { x = +tk[i++]; y = +tk[i++]; out.push([x, y]); }
+      else if (c === "c") {
+        while (i < tk.length && !/[A-Za-z]/.test(tk[i])) {
+          const a = tk.slice(i, i + 6).map(Number); i += 6;
+          const p0 = [x, y], p1 = [x + a[0], y + a[1]], p2 = [x + a[2], y + a[3]], p3 = [x + a[4], y + a[5]];
+          for (let s = 1; s <= 24; s++) {
+            const t = s / 24, u = 1 - t;
+            out.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+                      u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]);
+          }
+          x = p3[0]; y = p3[1];
+        }
+      } else throw new Error("comando de caminho não suportado: " + c);
+    }
+    return out;
+  }
+
+  function length(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); return L; }
+
+  // n pontos igualmente espaçados ao longo do comprimento.
+  function resample(p, n) {
+    n = n || N;
+    const L = length(p);
+    if (p.length === 1 || L < 1e-6) return Array.from({ length: n }, () => [p[0][0], p[0][1]]);
+    const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i-1] + Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]));
+    const out = []; let j = 1;
+    for (let k = 0; k < n; k++) {
+      const t = L * k / (n - 1);
+      while (j < p.length - 1 && cum[j] < t) j++;
+      const seg = cum[j] - cum[j-1], f = seg > 0 ? (t - cum[j-1]) / seg : 0;
+      out.push([p[j-1][0] + (p[j][0] - p[j-1][0]) * f, p[j-1][1] + (p[j][1] - p[j-1][1]) * f]);
+    }
+    return out;
+  }
+
+  function bbox(strokes) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const s of strokes) for (const q of s) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  }
+
+  function chord(r) { return [r[r.length-1][0] - r[0][0], r[r.length-1][1] - r[0][1]]; }
+
+  // Modelo de um caractere: traços densos (para desenhar) e reamostrados (para comparar).
+  function ref(ch) {
+    if (cache[ch]) return cache[ch];
+    if (!DATA || !DATA[ch]) return null;
+    const dense = DATA[ch].map(parse);
+    const strokes = dense.map(p => { const r = resample(p, N); return { pts: r, len: length(p), chord: chord(r) }; });
+    return (cache[ch] = { ch, d: DATA[ch], dense, strokes, bbox: bbox(dense) });
+  }
+
+  function has(ch) { return !!(DATA && DATA[ch]); }
+  function script(ch) { const c = ch.charCodeAt(0); return c >= 0x3040 && c <= 0x309f ? "hira" : c >= 0x30a0 && c <= 0x30ff ? "kata" : "?"; }
+
+  // Ajusta o desenho (todos os traços) ao tamanho e à posição do modelo: escala uniforme + translação, sem rotação.
+  function normalize(user, rb) {
+    const ub = bbox(user), ud = Math.max(ub.w, ub.h), rd = Math.max(rb.w, rb.h);
+    const s = ud < 1e-6 ? 1 : rd / ud;
+    const ucx = (ub.x0 + ub.x1) / 2, ucy = (ub.y0 + ub.y1) / 2, rcx = (rb.x0 + rb.x1) / 2, rcy = (rb.y0 + rb.y1) / 2;
+    const tx = rcx - s * ucx, ty = rcy - s * ucy;
+    return { strokes: user.map(st => st.map(q => [q[0] * s + tx, q[1] * s + ty])), s, tx, ty, size: ud };
+  }
+
+  function angDiff(a, b) {
+    const la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]);
+    if (la < 3 || lb < 3) return 0; // traço quase pontual: sem direção útil
+    let d = Math.abs(Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])) * 180 / Math.PI;
+    return d > 180 ? 360 - d : d;
+  }
+  const meanD = (u, r) => { let s = 0; for (let i = 0; i < u.length; i++) s += Math.hypot(u[i][0] - r[i][0], u[i][1] - r[i][1]); return s / u.length; };
+  const maxD = (u, r) => { let s = 0; for (let i = 0; i < u.length; i++) s = Math.max(s, Math.hypot(u[i][0] - r[i][0], u[i][1] - r[i][1])); return s; };
+
+  // Compara um traço do usuário (já reamostrado) com um traço do modelo.
+  function cmpStroke(u, r, tol) {
+    const short = r.len < 30;
+    const m = short ? Math.min(tol.m, 3 + 0.4 * r.len) : tol.m;
+    const x = short ? Math.min(tol.x, 6 + 0.8 * r.len) : tol.x;
+    const pos = meanD(u, r.pts), mx = maxD(u, r.pts), ang = angDiff(chord(u), r.chord);
+    const ok = pos <= m && mx <= x && ang <= tol.a;
+    const soft = !ok && pos <= m * 1.35 && mx <= x * 1.35 && ang <= tol.a * 1.35;
+    let rev = false;
+    if (!ok && !soft && r.len >= 12) {
+      const rr = r.pts.slice().reverse();
+      rev = meanD(u, rr) <= m * 1.1 && maxD(u, rr) <= x * 1.1;
+    }
+    return { ok, soft, rev, pos, mx, ang };
+  }
+
+  const prep = u => ({ pts: resample(u, N), len: length(u) });
+
+  // Julgamento ao vivo (modo Traçar): o traço idx contra o modelo, sem ajuste de tamanho (o modelo está na tela).
+  function checkStroke(u, ch, idx, tolName) {
+    const R = ref(ch), tol = TOL[tolName] || TOL.normal;
+    const up = prep(u), c = cmpStroke(up.pts, R.strokes[idx], tol);
+    // toque curto (pontinho) vale para traços curtos do modelo
+    if (!c.ok && !c.soft && up.len < 5 && R.strokes[idx].len < 14) {
+      const p = up.pts[0], q = R.strokes[idx].pts, mid = q[Math.floor(q.length / 2)];
+      if (Math.hypot(p[0] - mid[0], p[1] - mid[1]) <= Math.min(tol.m * 1.2, 12)) return Object.assign(c, { ok: true });
+    }
+    return c;
+  }
+
+  // Comparação final (modo De memória): todos os traços, com ajuste de tamanho e posição.
+  function compare(user, ch, tolName, opts) {
+    opts = opts || {};
+    const R = ref(ch), tol = TOL[tolName] || TOL.normal;
+    const n = R.strokes.length, m = user.length;
+    if (!m) return { verdict: "vazio", strokes: [], notes: ["Nada desenhado ainda."] };
+    const nm = normalize(user, R.bbox);
+    const tiny = nm.size < 16 && m > 0 && n > 1;
+    const U = nm.strokes.map(prep);
+    const st = [], notes = [];
+    for (let j = 0; j < m; j++) {
+      if (j >= n) { st.push({ status: "extra" }); continue; }
+      const c = cmpStroke(U[j].pts, R.strokes[j], tol);
+      // pontinho: toque curto perto do lugar certo
+      if (!c.ok && !c.soft && U[j].len < 5 && R.strokes[j].len < 14) {
+        const q = R.strokes[j].pts, mid = q[Math.floor(q.length / 2)], p = U[j].pts[0];
+        if (Math.hypot(p[0] - mid[0], p[1] - mid[1]) <= Math.min(tol.m * 1.2, 12)) { c.ok = true; }
+      }
+      st.push({ status: c.ok ? "ok" : c.soft ? "soft" : c.rev ? "rev" : "wrong", m: c });
+    }
+    // ordem: um traço errado que combina bem com outro traço do modelo ainda não "pago"
+    const taken = new Set(st.map((s, j) => s.status === "ok" ? j : -1).filter(j => j >= 0));
+    for (let j = 0; j < Math.min(m, n); j++) {
+      if (st[j].status === "ok" || st[j].status === "soft") continue;
+      for (let k = 0; k < n; k++) {
+        if (k === j || taken.has(k)) continue;
+        const c = cmpStroke(U[j].pts, R.strokes[k], tol);
+        if (c.ok) { st[j] = { status: "ordem", k }; break; }
+      }
+    }
+    const bad = st.filter(s => s.status === "wrong" || s.status === "rev" || s.status === "extra");
+    const misordered = st.filter(s => s.status === "ordem"), soft = st.filter(s => s.status === "soft");
+    st.forEach((s, j) => {
+      if (s.status === "rev") notes.push(`Traço ${j + 1}: está ao contrário (comece pela outra ponta).`);
+      else if (s.status === "wrong") notes.push(`Traço ${j + 1}: a forma ou a posição está longe do modelo.`);
+      else if (s.status === "ordem") notes.push(`Traço ${j + 1}: esse é o traço ${s.k + 1} do modelo (ordem trocada).`);
+      else if (s.status === "soft") notes.push(`Traço ${j + 1}: quase, mas um pouco torto.`);
+    });
+    if (m < n) notes.push(`${n - m > 1 ? "Faltaram " + (n - m) + " traços" : "Faltou 1 traço"} (o modelo tem ${n}).`);
+    if (m > n) notes.push(`Sobr${m - n > 1 ? "aram " + (m - n) + " traços" : "ou 1 traço"} (o modelo tem ${n}).`);
+    if (tiny) notes.push("O desenho ficou muito pequeno; use mais espaço.");
+    let verdict = "erro";
+    if (m === n && !tiny && !bad.length && !misordered.length && !soft.length) verdict = "ok";
+    else if (m === n && !tiny && !bad.length && (misordered.length <= 2 && soft.length <= 1)) verdict = "quase";
+    let similar = null;
+    if (!tiny && m === n) {
+      const own = fit(U, R, tol), alt = findSimilar(U, ch, tol);
+      // um desenho certo para outro caractere, bem mais próximo do que do pedido, vale como erro (ex.: れ no lugar de わ)
+      if (alt && (verdict !== "ok" || alt.mean < 0.6 * own.mean)) { similar = alt.ch; if (verdict !== "erro" && alt.mean < 0.6 * own.mean) { verdict = "erro"; } }
+      else if (alt) similar = alt.ch;
+    } else if (!tiny && verdict !== "ok") similar = findSimilar(U, ch, tol, true) ? findSimilar(U, ch, tol, true).ch : null;
+    if (similar) notes.push(`O desenho se parece mais com ${similar}.`);
+    if (SMALL.has(ch)) notes.push("Kana pequeno: escreva menor e mais baixo, no canto inferior esquerdo da casa (aqui só a forma é conferida).");
+    return { verdict, strokes: st, notes, similar, transform: { s: nm.s, tx: nm.tx, ty: nm.ty }, n, m };
+  }
+
+  const SMALL = new Set([..."ぁぃぅぇぉゃゅょっァィゥェォャュョッ"]);
+
+  // Distância média do desenho (ajustado ao modelo R) e se todos os traços passam.
+  function fit(U, R, tol) {
+    const n2 = normalize(U.map(u => u.pts), R.bbox);
+    let tot = 0, all = true;
+    for (let j = 0; j < U.length; j++) {
+      const c = cmpStroke(resample(n2.strokes[j], N), R.strokes[j], tol);
+      if (!c.ok) all = false; tot += c.pos;
+    }
+    return { all, mean: tot / U.length };
+  }
+
+  // Outro caractere do mesmo silabário, com o mesmo número de traços, que o desenho reproduz por inteiro (ex.: ツ no lugar de シ).
+  function findSimilar(U, ch, tol, loose) {
+    if (!DATA) return null;
+    let best = null;
+    for (const c2 of Object.keys(DATA)) {
+      if (c2 === ch || script(c2) !== script(ch) || DATA[c2].length !== U.length) continue;
+      if (SMALL.has(c2) !== SMALL.has(ch)) continue; // pequeno × normal só difere no tamanho
+      const f = fit(U, ref(c2), tol);
+      if (f.all && (!best || f.mean < best.mean)) best = { ch: c2, mean: f.mean };
+    }
+    return best;
+  }
+
+  const api = { N, TOL, setData, parse, resample, length, bbox, ref, has, script, normalize, checkStroke, compare, cmpStroke };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  return api;
+})();

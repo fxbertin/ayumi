@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>書き方 Kakikata: treino de traços de hiragana e katakana – Ayumi</title>
+<!-- seo:início -->
+<meta name="description" content="Desenhe hiragana e katakana com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<link rel="canonical" href="https://fxbertin.github.io/ayumi/tracos.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ayumi">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="書き方 Kakikata: treino de traços de hiragana e katakana – Ayumi">
+<meta property="og:description" content="Desenhe hiragana e katakana com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta property="og:url" content="https://fxbertin.github.io/ayumi/tracos.html">
+<meta property="og:image" content="https://fxbertin.github.io/ayumi/img/og-tracos.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="書き方 Kakikata: treino de traços de hiragana e katakana – Ayumi">
+<meta name="twitter:description" content="Desenhe hiragana e katakana com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta name="twitter:image" content="https://fxbertin.github.io/ayumi/img/og-tracos.jpg">
+<!-- seo:fim -->
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d2742">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="pwa.js" defer></script>
+<script src="tts.js"></script>
+<style>
+.setrow{margin:12px 0}
+.setrow h2{margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink)}
+.chips .g{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;min-width:4.6rem}
+.chips .g .k{font-size:1.2rem;letter-spacing:.05em}
+.chips .g .r{font-size:.72rem;opacity:.8}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tiles span{width:2.3rem;height:2.3rem;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:1.25rem}
+.tiles .t-ok{background:var(--ok-bg);border-color:var(--ok)}
+.tiles .t-q{border-color:var(--muted);border-style:dashed}
+.tiles .t-bad{background:var(--bad-bg);border-color:var(--bad)}
+.prompt{padding:14px 16px}
+.prompt .big{margin:0}
+.prompt .sub{color:var(--muted);margin-top:4px}
+#pad{display:block;width:min(100%,360px);aspect-ratio:1/1;margin:14px auto 6px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#pad .gr{stroke:var(--line);stroke-width:.5;stroke-dasharray:2 2;fill:none}
+#pad path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#pad .ghost{stroke:var(--muted);stroke-width:7;opacity:.22}
+#pad .nx{stroke:var(--stamp);stroke-width:7;opacity:.28;stroke-dasharray:1 6}
+#pad .ink{stroke:var(--ink);stroke-width:3.2}
+#pad .ink.bad{stroke:var(--bad)}
+#pad .ink.soft{stroke:var(--muted)}
+#pad .ink.flash{stroke:var(--bad);opacity:.8}
+#pad .mdl{stroke:var(--ok);stroke-width:5;opacity:.5}
+#pad .anim{stroke:var(--ink);stroke-width:3.4}
+#pad .dot{fill:var(--stamp);stroke:none}
+#pad text{fill:#fff;font:700 6px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fb{min-height:3em;margin:6px 0 4px;text-align:center}
+.fb b{font-size:1.15rem}
+.fb.ok b{color:var(--ok)}
+.fb.q b{color:var(--muted)}
+.fb.bad b{color:var(--bad)}
+.fb ul{margin:6px 0 0;padding:0;list-style:none;color:var(--muted);text-align:left;max-width:360px;margin-inline:auto}
+.fb li{margin:2px 0}
+.cnt{text-align:center;color:var(--muted);min-height:1.4em}
+.mini{font-size:.9rem;padding:6px 12px}
+#dbg{font-size:.75rem;color:var(--muted);white-space:pre-wrap;max-width:360px;margin:6px auto}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1><span lang="ja">書き方</span> Kakikata</h1>
+  <p>Desenhe hiragana e katakana com o dedo ou o mouse e veja se os traços, a direção e a ordem estão certos. · <a href="index.html">← Ayumi</a></p>
+</header>
+
+<main>
+  <section id="menu">
+    <div class="setrow">
+      <h2>Silabário</h2>
+      <div id="sil" class="chips" role="group" aria-label="Silabário"></div>
+      <h2>Modo</h2>
+      <div id="modo" class="chips" role="group" aria-label="Modo"></div>
+      <p id="mdesc" class="hint"></p>
+      <h2>Quais kana</h2>
+      <p class="hint">Toque nos grupos que quer treinar. Cada rodada tem até 10 kana, sorteados entre os escolhidos.</p>
+      <div id="grp" class="chips" role="group" aria-label="Quais kana"></div>
+      <div class="row" style="margin-top:8px"><button id="all" type="button" class="ghost mini">Todos</button><button id="none" type="button" class="ghost mini">Nenhum</button></div>
+      <div id="opt-memoria">
+        <h2>Dica do que desenhar</h2>
+        <div id="pista" class="chips" role="group" aria-label="Dica do que desenhar"></div>
+      </div>
+      <div id="opt-tol">
+        <h2>Tolerância</h2>
+        <div id="tol" class="chips" role="group" aria-label="Tolerância"></div>
+        <p id="tdesc" class="hint"></p>
+      </div>
+    </div>
+    <div class="row">
+      <button id="go" type="button" class="primary">Começar</button>
+      <button id="rev" type="button" class="ghost" hidden>Revisar os que errei</button>
+    </div>
+    <p id="msg" class="feedback" aria-live="polite"></p>
+    <h2 id="th">Seu progresso</h2>
+    <div id="tiles" class="tiles" aria-label="Situação de cada kana"></div>
+    <p class="hint" id="tleg"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="top">
+      <button id="quit" type="button" class="ghost">Sair</button>
+      <span id="score"></span>
+      <span class="stamp" lang="ja">書</span>
+    </div>
+    <div class="card prompt">
+      <div id="pbig" class="big" lang="ja"></div>
+      <div id="psub" class="sub"></div>
+    </div>
+    <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="Área de desenho">
+      <g id="grid"><rect class="gr" x="1" y="1" width="107" height="107"/><line class="gr" x1="54.5" y1="1" x2="54.5" y2="108"/><line class="gr" x1="1" y1="54.5" x2="108" y2="54.5"/></g>
+      <g id="ghost"></g>
+      <g id="mdl"></g>
+      <g id="ink"></g>
+      <g id="hint"></g>
+    </svg>
+    <div id="cnt" class="cnt"></div>
+    <div id="fb" class="fb" aria-live="polite"></div>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <button id="undo" type="button" class="ghost mini">Desfazer traço</button>
+      <button id="clear" type="button" class="ghost mini">Limpar</button>
+      <button id="show" type="button" class="ghost mini">Ver o modelo</button>
+      <button id="speak" type="button" class="ghost mini" hidden>🔊 Ouvir</button>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button id="check" type="button" class="primary">Conferir</button>
+      <button id="next" type="button" class="primary" hidden>Próximo</button>
+    </div>
+    <div id="dbg" hidden></div>
+  </section>
+
+  <section id="end" hidden>
+    <div class="card"><div id="endbig" class="big"></div><div id="endsub" class="hint"></div></div>
+    <div id="endtiles" class="tiles"></div>
+    <div class="row"><button id="again" type="button" class="primary" hidden>Treinar os que errei</button><button id="back" type="button" class="ghost">Voltar ao menu</button></div>
+  </section>
+</main>
+
+<footer>
+  O sistema compara cada traço com o modelo: forma, direção e ordem (o tamanho e a posição do desenho são ajustados). Não avalia o acabamento do traço (parar, saltar ou varrer). Em <i>De memória</i>, o progresso fica salvo neste aparelho.
+  <br>Os traços vêm do <a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a> (© Ulrich Apel), licença <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>. O arquivo <code>data/kana-tracos.js</code> é uma adaptação desses dados e segue a mesma licença.
+</footer>
+
+<script src="data/kana-tracos.js"></script>
+<script src="data/tracos.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); return e; };
+const ls = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+             set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const DEBUG = /[?&]debug\b/.test(location.search);
+const TTS = typeof AyumiTTS !== "undefined" && AyumiTTS.supported && AyumiTTS.supported();
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const toK = s => s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+
+// ---- dados: grupos de kana e romaji ----
+const GRUPOS = [
+  ["a", "あいうえお"], ["ka", "かきくけこ"], ["sa", "さしすせそ"], ["ta", "たちつてと"], ["na", "なにぬねの"],
+  ["ha", "はひふへほ"], ["ma", "まみむめも"], ["ya", "やゆよ"], ["ra", "らりるれろ"], ["wa", "わをん"],
+  ["ga", "がぎぐげご"], ["za", "ざじずぜぞ"], ["da", "だぢづでど"], ["ba", "ばびぶべぼ"], ["pa", "ぱぴぷぺぽ"], ["sm", "ゃゅょっ"],
+];
+const ROMA = {};
+{ const k = "あいうえお かきくけこ さしすせそ たちつてと なにぬねの はひふへほ まみむめも やゆよ らりるれろ わをん がぎぐげご ざじずぜぞ だぢづでど ばびぶべぼ ぱぴぷぺぽ".split(" ");
+  const r = "a i u e o|ka ki ku ke ko|sa shi su se so|ta chi tsu te to|na ni nu ne no|ha hi fu he ho|ma mi mu me mo|ya yu yo|ra ri ru re ro|wa wo n|ga gi gu ge go|za ji zu ze zo|da ji zu de do|ba bi bu be bo|pa pi pu pe po".split("|");
+  k.forEach((row, i) => [...row].forEach((c, j) => ROMA[c] = r[i].split(" ")[j]));
+  ROMA["ゃ"] = "ya (pequeno)"; ROMA["ゅ"] = "yu (pequeno)"; ROMA["ょ"] = "yo (pequeno)"; ROMA["っ"] = "tsu (pequeno): pausa"; ROMA["ー"] = "ー: alonga a vogal";
+  ROMA["ぢ"] = "ji (di)"; ROMA["づ"] = "zu (du)"; ROMA["を"] = "wo (o)"; ROMA["は"] = "ha"; }
+const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)" };
+const MODOS = { ver: "Ver o traço", tracar: "Traçar", memoria: "De memória" };
+const MDESC = { ver: "Veja o caractere ser escrito traço a traço, na ordem certa, com os números. Não vale ponto.",
+                tracar: "O modelo aparece em cinza e cada traço é conferido na hora. Siga a ordem dos números. Não grava progresso.",
+                memoria: "Sem modelo: você recebe uma dica, desenha de memória e confere no fim. É o modo que grava o progresso." };
+const PISTAS = { romaji: "Romaji", audio: "Só áudio" };
+const TOLS = { facil: "Iniciante", normal: "Normal", rigido: "Rígido" };
+const TDESC = { facil: "Aceita traços mais tortos e fora do lugar.", normal: "Equilíbrio: aceita o tremor normal do dedo.", rigido: "Exige o traço bem parecido com o modelo." };
+
+const P = { sil: ls.get("kd-tracos-sil", "hira"), modo: ls.get("kd-tracos-modo", "memoria"), tol: ls.get("kd-tracos-tol", "normal"), pista: ls.get("kd-tracos-pista", "romaji"), sel: new Set(["a"]) };
+if (!SILS[P.sil]) P.sil = "hira"; if (!MODOS[P.modo]) P.modo = "memoria"; if (!TOLS[P.tol]) P.tol = "normal"; if (!PISTAS[P.pista]) P.pista = "romaji";
+const S = { queue: [], i: 0, ch: "", strokes: [], idx: 0, fails: 0, drawing: false, checked: false, res: [], tmr: [] };
+
+const conv = (c) => P.sil === "kata" ? toK(c) : c;
+const chars = g => { const base = [...GRUPOS.find(x => x[0] === g)[1]].map(conv); if (g === "sm" && P.sil === "kata") base.push("ー"); return base.filter(c => Tracos.has(c)); };
+const short = c => c === "ー" ? "longa" : romaOf(c).split(" ")[0];
+const prog = () => ls.get("kd-tracos", {});
+const hoje = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const romaOf = c => ROMA[c] || ROMA[c.replace(/[\u30a1-\u30f6]/g, x => String.fromCharCode(x.charCodeAt(0) - 0x60))] || c;
+
+function chipset(el, map, cur, on) {
+  el.replaceChildren();
+  for (const k in map) { const b = document.createElement("button"); b.type = "button"; b.textContent = map[k]; b.setAttribute("aria-pressed", k === cur); b.onclick = () => on(k); el.append(b); }
+}
+function renderMenu() {
+  chipset($("#sil"), SILS, P.sil, k => { P.sil = k; ls.set("kd-tracos-sil", k); renderMenu(); });
+  chipset($("#modo"), MODOS, P.modo, k => { P.modo = k; ls.set("kd-tracos-modo", k); renderMenu(); });
+  chipset($("#pista"), PISTAS, P.pista, k => { P.pista = k; ls.set("kd-tracos-pista", k); renderMenu(); });
+  chipset($("#tol"), TOLS, P.tol, k => { P.tol = k; ls.set("kd-tracos-tol", k); renderMenu(); });
+  $("#mdesc").textContent = MDESC[P.modo]; $("#tdesc").textContent = TDESC[P.tol];
+  $("#opt-memoria").hidden = P.modo !== "memoria"; $("#opt-tol").hidden = P.modo === "ver";
+  const g = $("#grp"); g.replaceChildren();
+  for (const [id] of GRUPOS) {
+    const cs = chars(id), b = document.createElement("button"), k = document.createElement("span"), r = document.createElement("span");
+    b.type = "button"; b.className = "g"; b.setAttribute("aria-pressed", P.sel.has(id));
+    k.lang = "ja"; k.className = "k"; k.textContent = cs.join(" "); r.className = "r"; r.textContent = cs.map(short).join(" "); b.append(k, r);
+    b.onclick = () => { P.sel.has(id) ? P.sel.delete(id) : P.sel.add(id); renderMenu(); }; g.append(b); }
+  const n = pool().length;
+  $("#go").textContent = n ? `Começar (${Math.min(n, 10)} kana)` : "Escolha ao menos um grupo"; $("#go").disabled = !n;
+  const pr = prog(), all = GRUPOS.flatMap(x => chars(x[0]));
+  const miss = all.filter(c => pr[c] && pr[c].l !== "o");
+  $("#rev").hidden = !miss.length; $("#rev").textContent = `Revisar os que errei (${miss.length})`;
+  const t = $("#tiles"); t.replaceChildren();
+  for (const c of all) { const s = document.createElement("span"); s.lang = "ja"; s.textContent = c; const e = pr[c];
+    s.className = !e ? "" : e.l === "o" ? "t-ok" : e.l === "q" ? "t-q" : "t-bad"; s.title = e ? `${e.a} acertos em ${e.t} tentativas` : "ainda não treinado"; t.append(s); }
+  $("#th").textContent = `Seu progresso: ${P.sil === "hira" ? "hiragana" : "katakana"}`;
+  $("#tleg").textContent = "Verde: certo na última vez · tracejado: quase · vermelho: errou · sem cor: ainda não treinado (só o modo De memória grava).";
+}
+const pool = () => [...P.sel].flatMap(chars);
+
+// ---- sessão ----
+function start(list) {
+  S.queue = shuffle(list.slice()).slice(0, 10); S.i = 0; S.res = [];
+  if (!S.queue.length) return;
+  $("#menu").hidden = true; $("#end").hidden = true; $("#game").hidden = false; show();
+}
+function clearTimers() { S.tmr.forEach(clearTimeout); S.tmr = []; }
+function show() {
+  clearTimers();
+  S.ch = S.queue[S.i]; S.strokes = []; S.idx = 0; S.fails = 0; S.checked = false; S.drawing = false;
+  ["#ghost", "#mdl", "#ink", "#hint"].forEach(s => { $(s).replaceChildren(); $(s).removeAttribute("transform"); });
+  $("#fb").className = "fb"; $("#fb").replaceChildren(); $("#dbg").hidden = true;
+  $("#score").textContent = `${S.i + 1} de ${S.queue.length}`;
+  const R = Tracos.ref(S.ch), n = R.strokes.length, m = P.modo;
+  $("#next").hidden = true; $("#check").hidden = m !== "memoria";
+  $("#undo").hidden = m === "ver"; $("#clear").hidden = m === "ver"; $("#show").hidden = m === "ver";
+  $("#show").textContent = m === "memoria" ? "Ver o modelo (perde o ponto)" : "Ver o modelo";
+  const canSpeak = TTS && !/[っッー]/.test(S.ch); $("#speak").hidden = !canSpeak;
+  const big = $("#pbig"), sub = $("#psub");
+  if (m === "memoria") {
+    big.removeAttribute("lang");
+    if (P.pista === "audio" && canSpeak) { big.textContent = "🔊"; sub.textContent = `Ouça e desenhe (${n === 1 ? "1 traço" : n + " traços"}).`; say(); }
+    else { big.textContent = romaOf(S.ch); sub.textContent = `Desenhe em ${P.sil === "hira" ? "hiragana" : "katakana"} (${n === 1 ? "1 traço" : n + " traços"}).`; }
+  } else { big.lang = "ja"; big.textContent = S.ch; sub.textContent = `${romaOf(S.ch)} · ${n === 1 ? "1 traço" : n + " traços"}`; }
+  if (m === "ver") { S.drawing = false; $("#check").hidden = true; animate(); $("#next").hidden = false; $("#show").hidden = false; $("#show").textContent = "Ver de novo"; }
+  if (m === "tracar") { drawGhost(); nextHint(); S.drawing = true; }
+  if (m === "memoria") S.drawing = true;
+  updCnt();
+}
+function say() { if (TTS) AyumiTTS.speak(S.ch, { rate: 0.8, onnovoice: () => AyumiTTS.voiceHelp && AyumiTTS.voiceHelp($("#fb")) }); }
+function updCnt() {
+  const R = Tracos.ref(S.ch);
+  $("#cnt").textContent = P.modo === "tracar" ? `Traço ${Math.min(S.idx + 1, R.strokes.length)} de ${R.strokes.length}` : P.modo === "memoria" ? `Traços feitos: ${S.strokes.length}` : "";
+}
+function pathEl(d, cls) { return svg("path", { d, class: cls }); }
+function drawGhost() { const g = $("#ghost"); g.replaceChildren(); Tracos.ref(S.ch).d.forEach(d => g.append(pathEl(d, "ghost"))); }
+function nextHint() {
+  const h = $("#hint"); h.replaceChildren(); const R = Tracos.ref(S.ch); if (S.idx >= R.strokes.length) return;
+  h.append(pathEl(R.d[S.idx], "nx"));
+  const p = R.dense[S.idx][0]; h.append(svg("circle", { class: "dot", cx: p[0], cy: p[1], r: 4.2 }));
+  const t = svg("text", { x: p[0], y: p[1] }); t.textContent = S.idx + 1; h.append(t);
+}
+function animate() {
+  clearTimers(); const m = $("#mdl"); m.replaceChildren(); const R = Tracos.ref(S.ch); let at = 0;
+  R.d.forEach((d, i) => {
+    const el = pathEl(d, "anim"); m.append(el);
+    const L = el.getTotalLength(); el.style.strokeDasharray = L; 
+    if (RM) { el.style.strokeDashoffset = 0; } else {
+      el.style.strokeDashoffset = L; const dur = Math.max(350, Math.min(1000, L * 11));
+      S.tmr.push(setTimeout(() => { el.style.transition = `stroke-dashoffset ${dur}ms linear`; el.style.strokeDashoffset = 0; }, at + 30)); at += dur + 250;
+    }
+    const p = R.dense[i][0], g = svg("g"); g.append(svg("circle", { class: "dot", cx: p[0], cy: p[1], r: 4.2 })); const t = svg("text", { x: p[0], y: p[1] }); t.textContent = i + 1; g.append(t);
+    g.style.opacity = RM ? 1 : 0; if (!RM) S.tmr.push(setTimeout(() => { g.style.transition = "opacity .2s"; g.style.opacity = 1; }, (at - Math.max(350, Math.min(1000, L * 11)) - 250) + 30)); m.append(g);
+  });
+}
+
+// ---- desenho com o dedo ou o mouse ----
+const pad = $("#pad"); let cur = null;
+const toPt = e => { const p = pad.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(pad.getScreenCTM().inverse()); return [q.x, q.y]; };
+const dstr = pts => pts.length === 1 ? `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}l0.01,0` : "M" + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L");
+pad.addEventListener("pointerdown", e => {
+  if (!S.drawing || !e.isPrimary || cur || (e.pointerType === "mouse" && e.button !== 0)) return;
+  e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch {}
+  cur = { id: e.pointerId, pts: [toPt(e)], el: pathEl("", "ink") }; $("#ink").append(cur.el); cur.el.setAttribute("d", dstr(cur.pts));
+});
+pad.addEventListener("pointermove", e => {
+  if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
+  for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { const q = toPt(ev), l = cur.pts[cur.pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= 0.6) cur.pts.push(q); }
+  cur.el.setAttribute("d", dstr(cur.pts));
+});
+const endStroke = e => {
+  if (!cur || e.pointerId !== cur.id) return; const c = cur; cur = null; strokeDone(c);
+};
+pad.addEventListener("pointerup", endStroke); pad.addEventListener("pointercancel", endStroke);
+pad.addEventListener("contextmenu", e => e.preventDefault());
+
+function strokeDone(c) {
+  if (!S.drawing) return;
+  if (P.modo === "memoria") {
+    if (S.strokes.length >= 14) { c.el.remove(); return; }
+    S.strokes.push(c.pts); c.el.dataset.i = S.strokes.length - 1; updCnt(); return;
+  }
+  // Traçar: confere o traço na hora
+  const R = Tracos.ref(S.ch), r = Tracos.checkStroke(c.pts, S.ch, S.idx, P.tol), fb = $("#fb");
+  if (DEBUG) { $("#dbg").hidden = false; $("#dbg").textContent = `traço ${S.idx + 1}: média ${r.pos.toFixed(1)} máx ${r.mx.toFixed(1)} ângulo ${r.ang.toFixed(0)}° ${r.ok ? "ok" : r.soft ? "quase" : r.rev ? "invertido" : "fora"}`; }
+  if (r.ok || r.soft) {
+    c.el.remove(); $("#ink").append(pathEl(R.d[S.idx], "ink")); S.idx++; S.fails = 0; fb.className = "fb"; fb.replaceChildren();
+    if (S.idx >= R.strokes.length) return tracarFim();
+    nextHint(); updCnt();
+  } else {
+    S.fails++; S.anyFail = true; c.el.classList.add("flash"); setTimeout(() => c.el.remove(), 450);
+    fb.className = "fb bad"; fb.replaceChildren(); const b = document.createElement("b");
+    b.textContent = r.rev ? "Esse traço vai no outro sentido: comece pela ponta com o número." : "Esse traço ficou longe do modelo. Tente de novo.";
+    fb.append(b);
+    if (S.fails >= 3) { const L = R.d[S.idx]; const a = pathEl(L, "anim"); $("#hint").append(a); const len = a.getTotalLength(); a.style.strokeDasharray = len; a.style.strokeDashoffset = len; requestAnimationFrame(() => requestAnimationFrame(() => { a.style.transition = "stroke-dashoffset .9s linear"; a.style.strokeDashoffset = 0; })); S.tmr.push(setTimeout(() => a.remove(), 1500)); }
+  }
+}
+function tracarFim() {
+  S.drawing = false; $("#hint").replaceChildren(); const fb = $("#fb"); fb.className = "fb ok"; fb.replaceChildren();
+  const b = document.createElement("b"); b.textContent = S.anyFail ? "Pronto! Alguns traços precisaram de nova tentativa." : "Certo! Todos os traços na ordem."; fb.append(b);
+  S.anyFail = false; updCnt(); $("#next").hidden = false; $("#next").focus();
+}
+
+// ---- conferir (De memória) ----
+function conferir() {
+  if (P.modo !== "memoria" || S.checked) return;
+  const fb = $("#fb"); fb.replaceChildren();
+  if (!S.strokes.length) { fb.className = "fb"; fb.textContent = "Desenhe o caractere antes de conferir."; return; }
+  const r = Tracos.compare(S.strokes, S.ch, P.tol);
+  S.checked = true; S.drawing = false; $("#check").hidden = true; $("#next").hidden = false; $("#next").focus();
+  // mostra o modelo por baixo e o desenho ajustado por cima
+  const R = Tracos.ref(S.ch), mdl = $("#mdl"); mdl.replaceChildren(); R.d.forEach(d => mdl.append(pathEl(d, "mdl")));
+  const ink = $("#ink"); ink.setAttribute("transform", `translate(${r.transform.tx.toFixed(2)} ${r.transform.ty.toFixed(2)}) scale(${r.transform.s.toFixed(4)})`);
+  [...ink.children].forEach((el, j) => { const s = r.strokes[j] && r.strokes[j].status; el.classList.toggle("bad", s === "wrong" || s === "rev" || s === "extra" || s === "ordem"); el.classList.toggle("soft", s === "soft"); el.style.strokeWidth = (3.2 / r.transform.s).toFixed(2); });
+  const titulo = { ok: "Certo!", quase: "Quase!", erro: "Ainda não", vazio: "" }[r.verdict];
+  fb.className = "fb " + (r.verdict === "ok" ? "ok" : r.verdict === "quase" ? "q" : "bad");
+  const b = document.createElement("b"); b.textContent = `${titulo} `; const k = document.createElement("span"); k.lang = "ja"; k.style.fontSize = "1.4rem"; k.textContent = S.ch; fb.append(b, k);
+  if (r.notes.length) { const ul = document.createElement("ul"); r.notes.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.append(li); }); fb.append(ul); }
+  $("#pbig").lang = "ja"; $("#pbig").textContent = S.ch; $("#psub").textContent = `${romaOf(S.ch)} · verde: o modelo · preto: o seu desenho · vermelho: traço com problema`;
+  if (DEBUG) { $("#dbg").hidden = false; $("#dbg").textContent = r.strokes.map((s, j) => s.m ? `traço ${j + 1}: ${s.status} média ${s.m.pos.toFixed(1)} máx ${s.m.mx.toFixed(1)} ângulo ${s.m.ang.toFixed(0)}°` : `traço ${j + 1}: ${s.status}`).join("\n") + `\nescala ${r.transform.s.toFixed(2)}`; }
+  // progresso
+  const pr = prog(), e = pr[S.ch] || { a: 0, t: 0, l: "e", d: "" };
+  e.t++; if (r.verdict === "ok") e.a++; e.l = r.verdict === "ok" ? "o" : r.verdict === "quase" ? "q" : "e"; e.d = hoje(); pr[S.ch] = e; ls.set("kd-tracos", pr);
+  S.res.push({ ch: S.ch, v: r.verdict });
+}
+function proximo() {
+  if (P.modo === "tracar" || P.modo === "ver") S.res.push({ ch: S.ch, v: "ok" });
+  S.i++; if (S.i >= S.queue.length) return fim(); show();
+}
+function fim() {
+  clearTimers(); $("#game").hidden = true; $("#end").hidden = false;
+  const certos = S.res.filter(x => x.v === "ok").length, ruins = S.res.filter(x => x.v !== "ok").map(x => x.ch);
+  $("#endbig").textContent = P.modo === "memoria" ? `${certos} de ${S.res.length} certos` : "Rodada concluída";
+  $("#endsub").textContent = P.modo === "memoria" ? (ruins.length ? "Os kana abaixo precisam de mais treino." : "Tudo certo nesta rodada!") : `${S.res.length} kana vistos.`;
+  const t = $("#endtiles"); t.replaceChildren();
+  for (const x of S.res) { const s = document.createElement("span"); s.lang = "ja"; s.textContent = x.ch; s.className = P.modo !== "memoria" ? "" : x.v === "ok" ? "t-ok" : x.v === "quase" ? "t-q" : "t-bad"; t.append(s); }
+  S.ruins = ruins; $("#again").hidden = !(P.modo === "memoria" && ruins.length);
+}
+
+// ---- botões ----
+$("#all").onclick = () => { GRUPOS.forEach(g => P.sel.add(g[0])); renderMenu(); };
+$("#none").onclick = () => { P.sel.clear(); renderMenu(); };
+$("#go").onclick = () => start(pool());
+$("#rev").onclick = () => { const pr = prog(); start(GRUPOS.flatMap(x => chars(x[0])).filter(c => pr[c] && pr[c].l !== "o")); };
+$("#quit").onclick = () => { clearTimers(); $("#game").hidden = true; $("#menu").hidden = false; renderMenu(); };
+$("#back").onclick = () => { $("#end").hidden = true; $("#menu").hidden = false; renderMenu(); };
+$("#again").onclick = () => start(S.ruins);
+$("#check").onclick = conferir; $("#next").onclick = proximo;
+$("#speak").onclick = say;
+$("#clear").onclick = () => { if (S.checked) { S.checked = false; S.drawing = true; $("#check").hidden = false; $("#next").hidden = true; $("#mdl").replaceChildren(); $("#ink").removeAttribute("transform"); $("#fb").className = "fb"; $("#fb").replaceChildren(); $("#dbg").hidden = true; } 
+  S.strokes = []; S.idx = 0; S.fails = 0; $("#ink").replaceChildren(); if (P.modo === "tracar") { S.drawing = true; $("#next").hidden = true; $("#fb").replaceChildren(); nextHint(); } updCnt(); };
+$("#undo").onclick = () => { if (S.checked) return; if (P.modo === "memoria") { S.strokes.pop(); const k = $("#ink").lastElementChild; if (k) k.remove(); } else if (P.modo === "tracar" && S.idx > 0 && S.drawing) { S.idx--; $("#ink").lastElementChild && $("#ink").lastElementChild.remove(); nextHint(); } updCnt(); };
+$("#show").onclick = () => {
+  if (P.modo === "ver") return animate();
+  if (P.modo === "memoria" && !S.checked) { S.res.push({ ch: S.ch, v: "erro" }); const pr = prog(), e = pr[S.ch] || { a: 0, t: 0, l: "e", d: "" }; e.t++; e.l = "e"; e.d = hoje(); pr[S.ch] = e; ls.set("kd-tracos", pr); S.checked = true; S.drawing = false; $("#check").hidden = true; $("#next").hidden = false; }
+  animate();
+};
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || $("#game").hidden || e.target.tagName === "BUTTON") return;
+  if (!$("#next").hidden) proximo(); else if (!$("#check").hidden) conferir();
+});
+renderMenu();
+</script>
+</body>
+</html>
