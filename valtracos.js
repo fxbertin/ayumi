@@ -110,5 +110,35 @@ console.log(`modo Traçar (normal): traço certo aceito ${pct(aceito, at)} de ${
 if (100 * aceito / at < 97) err("modo Traçar aceita pouco");
 if (100 * recus / rt < 90) err("modo Traçar recusa pouco");
 
+// 7. kanji N5 (data/kanji-tracos-n5.js): estrutura, grupos da página e o mesmo motor
+{
+  const N5 = new Function(fs.readFileSync("data/kanji-tracos-n5.js", "utf8") + ";return KANJI_TRACOS_N5")();
+  T.addData(N5);
+  const KANJI = new Function(fs.readFileSync("data/kanji.js", "utf8") + ";return KANJI")();
+  const lista = KANJI.filter(e => e[1] === "N5").map(e => e[0]), kc = Object.keys(N5);
+  if (kc.length !== lista.length || lista.some(c => !N5[c])) err("kanji-tracos-n5.js não cobre exatamente os kanji N5 de kanji.js");
+  for (const c of kc) { const r = T.ref(c), b = r.bbox; if (!r.strokes.length) err("sem traços: " + c); if (b.x0 < 0 || b.y0 < 0 || b.x1 > 109 || b.y1 > 109) err("fora de 0..109: " + c); }
+  const html = fs.readFileSync("tracos.html", "utf8"), m = html.match(/const KGRUPOS = (\[[\s\S]*?\n\]);/);
+  const KG = m ? new Function("return " + m[1])() : [];
+  const todos = KG.flatMap(g => [...g[1]]);
+  if (todos.length !== lista.length || new Set(todos).size !== todos.length || lista.some(c => !todos.includes(c))) err(`grupos de kanji da página (${todos.length}) não são uma partição dos ${lista.length} kanji N5`);
+  console.log(`kanji N5: ${kc.length} caracteres, ${kc.reduce((a, c) => a + N5[c].length, 0)} traços, ${KG.length} grupos na página`);
+  const out = [];
+  for (const tol of ["facil", "normal", "rigido"]) {
+    const linha = [];
+    for (const perfil of ["bom", "medio", "ruim"]) { let ok = 0, tt = 0; for (const c of kc) for (let i = 0; i < NSIM; i++) { tt++; if (T.compare(desenho(c, PERFIS[perfil]), c, tol).verdict !== "erro") ok++; } linha.push(`${perfil} ${pct(ok, tt)}`); const lim = { facil: { bom: 99, medio: 93 }, normal: { bom: 98, medio: 88 }, rigido: { bom: 88, medio: 55 } }[tol][perfil]; if (lim && 100 * ok / tt < lim) err(`kanji ${tol}/${perfil}: aceitos ${pct(ok, tt)} (mínimo ${lim}%)`); }
+    out.push(`${tol}: ${linha.join(" | ")}`);
+  }
+  console.log("kanji N5, desenho certo aceito (não \"erro\"): " + out.join(" ; "));
+  const f = (nome, fn, min) => { let pego = 0, tt = 0; for (const c of kc) for (let i = 0; i < NSIM; i++) { const r = fn(c, desenho(c, PERFIS.bom)); if (r === null) continue; tt++; if (r) pego++; } console.log(`kanji N5, ${nome}: pegos ${pct(pego, tt)} de ${tt}`); if (100 * pego / tt < min) err(`kanji ${nome}: pegos ${pct(pego, tt)} (mínimo ${min}%)`); };
+  f("traço faltando", (c, u) => u.length < 2 ? null : T.compare(u.slice(0, -1), c, "normal").verdict === "erro", 100);
+  f("traço a mais", (c, u) => T.compare(u.concat([u[0]]), c, "normal").verdict === "erro", 100);
+  f("um traço ao contrário (traço longo)", (c, u) => { const R = T.ref(c), j = R.strokes.findIndex(s => s.len >= 30); if (j < 0) return null; u[j] = u[j].slice().reverse(); return T.compare(u, c, "normal").verdict !== "ok"; }, 95);
+  let b = 0, tt = 0; const vz = [];
+  for (const par of ["人入", "右左", "九力", "十七", "日白", "大天", "木本", "小少", "中子", "目日", "千午", "分今", "母毎", "名多"]) for (const [x, y] of [[par[0], par[1]], [par[1], par[0]]]) { if (!N5[x] || !N5[y]) continue; for (let i = 0; i < NSIM; i++) { tt++; if (T.compare(desenho(x, PERFIS.bom), y, "normal").verdict === "erro") b++; else vz.push(x + "→" + y); } }
+  console.log(`kanji N5, pares parecidos: desenho de X recusado como Y em ${pct(b, tt)} de ${tt}` + (vz.length ? `; passam: ${[...new Set(vz)].join(" ")}` : ""));
+  if (100 * b / tt < 95) err("kanji: pares parecidos recusados abaixo de 95%");
+}
+
 console.log(erros ? `erros ${erros}` : "erros 0");
 process.exit(erros ? 1 : 0);

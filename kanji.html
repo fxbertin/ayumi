@@ -52,6 +52,7 @@ a{color:inherit}
 #feed-list .sk-k{font-size:3rem}
 #feed-list .sk-m{font-size:1.15rem}
 #feed-list .sk .rd-box{grid-column:2}
+.sk-w{grid-column:2;font-size:.9rem;justify-self:start}
 .rd-list{margin:2px 0 10px 4px;font-size:.95rem}
 </style>
 </head>
@@ -265,6 +266,7 @@ function studyRow(e, open) {
   const m = document.createElement("span"); m.className = "sk-m"; m.lang = "pt-BR"; m.textContent = e.mean + " · " + e.lv;
   const rd = document.createElement("span"); rd.className = "sk-r"; rd.textContent = `kun: ${e.kun.join("、") || "—"}　on: ${e.on.join("、") || "—"}`;
   r.append(k, m, rd);
+  if (e.lv === "N5") { const w = document.createElement("a"); w.className = "sk-w"; w.lang = "pt-BR"; w.href = "tracos.html?k=" + encodeURIComponent(e.k); w.textContent = "✍ Escrever"; r.append(w); }   // treino de traços (data/kanji-tracos-n5.js)
   if (KEX[e.k] && open) r.append(readingsBox(e));
   else if (KEX[e.k]) {
     const d = document.createElement("details"), sm = document.createElement("summary"); sm.textContent = "exemplos"; sm.lang = "pt-BR";

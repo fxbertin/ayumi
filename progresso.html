@@ -188,7 +188,7 @@ function srsLine() {
 (function tracosLine() {
   const t = ls.get("kd-tracos", {}), ks = t && typeof t === "object" && !Array.isArray(t) ? Object.keys(t).filter(k => t[k] && typeof t[k] === "object") : [];
   const ok = ks.filter(k => t[k].l === "o").length;
-  $("#trkline").textContent = ks.length ? `書き方 (traços): ${ok} de ${ks.length} kana treinados estão certos na última tentativa (para treinar, abra o Kakikata).` : "書き方 (traços): nenhum kana treinado ainda. No Kakikata, use o modo De memória para gravar o progresso.";
+  $("#trkline").textContent = ks.length ? `書き方 (traços): ${ok} de ${ks.length} caracteres treinados estão certos na última tentativa (para treinar, abra o Kakikata).` : "書き方 (traços): nenhum caractere treinado ainda. No Kakikata, use o modo De memória para gravar o progresso.";
 })();
 
 $("#reset").onclick = () => {
@@ -266,10 +266,10 @@ function bkCheck(k, raw) {
         || !Array.isArray(e.h) || e.h.length > 8 || e.h.some(x => !isObj(x) || typeof x.d !== "string" || !dt.test(x.d) || typeof x.a !== "boolean" || (x.r !== "j" && x.r !== "p"))) return "repetição espaçada inválida";
     }
   } else if (k === "kd-tracos") {
-    if (!isObj(v) || Object.keys(v).length > 400) return "progresso dos traços inválido";
+    if (!isObj(v) || Object.keys(v).length > 2000) return "progresso dos traços inválido";
     for (const [kk, e] of Object.entries(v)) if (kk.length > 2 || !isObj(e) || !Number.isInteger(e.a) || !Number.isInteger(e.t) || e.a < 0 || e.t < e.a || e.t > 100000 || !["o", "q", "e"].includes(e.l) || (e.d !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(String(e.d)))) return "progresso dos traços inválido";
   } else if (k === "kd-tracos-sil") {
-    if (!["hira", "kata"].includes(v)) return "silabário do Kakikata inválido";
+    if (!["hira", "kata", "kanji"].includes(v)) return "silabário do Kakikata inválido";
   } else if (k === "kd-tracos-modo") {
     if (!["ver", "tracar", "memoria"].includes(v)) return "modo do Kakikata inválido";
   } else if (k === "kd-tracos-tol") {
@@ -326,7 +326,7 @@ $("#impfile").onchange = async e => {
   const when = o.exportedAt && !isNaN(Date.parse(o.exportedAt)) ? new Date(o.exportedAt).toLocaleString("pt-BR") : "data desconhecida";
   const cur = bkSnapshot();
   bkPending = keys;
-  $("#impsum").textContent = `Backup de ${when}: ${st} respostas no histórico, ${ms} palavras na lista de erros, ${n(k => k.startsWith("best:"))} recordes, ${n(k => k.startsWith("kd-gram-quiz-best:"))} provas de gramática concluídas, ${gd} tópicos estudados, ${ld} textos lidos, ${dk} palavras no deck, ${sp} palavras na repetição espaçada, ${tk} kana no treino de traços e ${n(k => k.startsWith("kd-") && !k.startsWith("kd-gram-") && k !== "kd-leitura-done" && k !== "kd-deck" && k !== "kd-srs" && k !== "kd-tracos")} preferências. Ao confirmar, TUDO o que está salvo neste aparelho (${Object.keys(cur).length} itens) será substituído por isso. Não dá para desfazer.`;
+  $("#impsum").textContent = `Backup de ${when}: ${st} respostas no histórico, ${ms} palavras na lista de erros, ${n(k => k.startsWith("best:"))} recordes, ${n(k => k.startsWith("kd-gram-quiz-best:"))} provas de gramática concluídas, ${gd} tópicos estudados, ${ld} textos lidos, ${dk} palavras no deck, ${sp} palavras na repetição espaçada, ${tk} caracteres no treino de traços e ${n(k => k.startsWith("kd-") && !k.startsWith("kd-gram-") && k !== "kd-leitura-done" && k !== "kd-deck" && k !== "kd-srs" && k !== "kd-tracos")} preferências. Ao confirmar, TUDO o que está salvo neste aparelho (${Object.keys(cur).length} itens) será substituído por isso. Não dá para desfazer.`;
   $("#impbox").hidden = false; bkFile = o;
 };
 let bkFile = null;

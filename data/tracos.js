@@ -1,5 +1,5 @@
 // 書き方 Kakikata: motor de comparação de traços (JS puro, sem DOM; roda no navegador e no Node).
-// Usa os caminhos de data/kana-tracos.js (KANA_TRACOS, KanjiVG, CC BY-SA 3.0). Espaço de desenho: 109 x 109.
+// Usa os caminhos de data/kana-tracos.js (KANA_TRACOS) e, se carregados, de data/kanji-tracos-*.js (KanjiVG, CC BY-SA 3.0). Espaço de desenho: 109 x 109.
 // Um traço do usuário é uma lista de pontos [x, y] nesse espaço. A comparação é traço a traço:
 // forma (distância média e máxima entre pontos igualmente espaçados), direção (ângulo início→fim), ordem e contagem.
 const Tracos = (function () {
@@ -14,25 +14,32 @@ const Tracos = (function () {
   const cache = {};
 
   function setData(d) { DATA = d; for (const k in cache) delete cache[k]; }
+  // Junta mais caracteres aos já carregados (ex.: kanji de um nível, carregados sob demanda).
+  function addData(d) { DATA = Object.assign({}, DATA || {}, d); for (const k in cache) delete cache[k]; }
 
-  // Caminho do KanjiVG (só M e c) → polilinha densa.
+  // Caminho do KanjiVG (M/m, C/c e S/s) → polilinha densa.
   function parse(d) {
     const tk = d.match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
-    const out = []; let i = 0, x = 0, y = 0;
+    const out = []; let i = 0, x = 0, y = 0, lx = null, ly = null; // lx,ly: 2º ponto de controle anterior (para s/S)
+    const seg = (p1, p2, p3) => {
+      const p0 = [x, y];
+      for (let k = 1; k <= 24; k++) { const t = k / 24, u = 1 - t;
+        out.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]); }
+      lx = p2[0]; ly = p2[1]; x = p3[0]; y = p3[1];
+    };
+    const num = () => i < tk.length && !/[A-Za-z]/.test(tk[i]);
     while (i < tk.length) {
       const c = tk[i++];
-      if (c === "M") { x = +tk[i++]; y = +tk[i++]; out.push([x, y]); }
-      else if (c === "c") {
-        while (i < tk.length && !/[A-Za-z]/.test(tk[i])) {
-          const a = tk.slice(i, i + 6).map(Number); i += 6;
-          const p0 = [x, y], p1 = [x + a[0], y + a[1]], p2 = [x + a[2], y + a[3]], p3 = [x + a[4], y + a[5]];
-          for (let s = 1; s <= 24; s++) {
-            const t = s / 24, u = 1 - t;
-            out.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
-                      u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]);
-          }
-          x = p3[0]; y = p3[1];
-        }
+      if (c === "M" || c === "m") { x = +tk[i++] + (c === "m" ? x : 0); y = +tk[i++] + (c === "m" ? y : 0); out.push([x, y]); lx = null; }
+      else if (c === "c" || c === "C") {
+        const r = c === "c";
+        while (num()) { const a = tk.slice(i, i + 6).map(Number); i += 6;
+          seg([a[0] + (r ? x : 0), a[1] + (r ? y : 0)], [a[2] + (r ? x : 0), a[3] + (r ? y : 0)], [a[4] + (r ? x : 0), a[5] + (r ? y : 0)]); }
+      } else if (c === "s" || c === "S") {
+        const r = c === "s";
+        while (num()) { const a = tk.slice(i, i + 4).map(Number); i += 4;
+          const p1 = lx === null ? [x, y] : [2 * x - lx, 2 * y - ly];
+          seg(p1, [a[0] + (r ? x : 0), a[1] + (r ? y : 0)], [a[2] + (r ? x : 0), a[3] + (r ? y : 0)]); }
       } else throw new Error("comando de caminho não suportado: " + c);
     }
     return out;
@@ -74,7 +81,7 @@ const Tracos = (function () {
   }
 
   function has(ch) { return !!(DATA && DATA[ch]); }
-  function script(ch) { const c = ch.charCodeAt(0); return c >= 0x3040 && c <= 0x309f ? "hira" : c >= 0x30a0 && c <= 0x30ff ? "kata" : "?"; }
+  function script(ch) { const c = ch.charCodeAt(0); return c >= 0x3040 && c <= 0x309f ? "hira" : c >= 0x30a0 && c <= 0x30ff ? "kata" : c >= 0x4e00 && c <= 0x9fff ? "kanji" : "?"; }
 
   // Ajusta o desenho (todos os traços) ao tamanho e à posição do modelo: escala uniforme + translação, sem rotação.
   function normalize(user, rb) {
@@ -206,7 +213,7 @@ const Tracos = (function () {
     return best;
   }
 
-  const api = { N, TOL, setData, parse, resample, length, bbox, ref, has, script, normalize, checkStroke, compare, cmpStroke };
+  const api = { N, TOL, setData, addData, parse, resample, length, bbox, ref, has, script, normalize, checkStroke, compare, cmpStroke };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   return api;
 })();

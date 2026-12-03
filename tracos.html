@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>書き方 Kakikata: treino de traços de hiragana e katakana – Ayumi</title>
+<title>書き方 Kakikata: treino de traços de hiragana, katakana e kanji N5 – Ayumi</title>
 <!-- seo:início -->
-<meta name="description" content="Desenhe hiragana e katakana com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta name="description" content="Desenhe hiragana, katakana e kanji N5 com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
 <link rel="canonical" href="https://fxbertin.github.io/ayumi/tracos.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ayumi">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="書き方 Kakikata: treino de traços de hiragana e katakana – Ayumi">
-<meta property="og:description" content="Desenhe hiragana e katakana com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta property="og:title" content="書き方 Kakikata: treino de traços de hiragana, katakana e kanji N5 – Ayumi">
+<meta property="og:description" content="Desenhe hiragana, katakana e kanji N5 com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
 <meta property="og:url" content="https://fxbertin.github.io/ayumi/tracos.html">
 <meta property="og:image" content="https://fxbertin.github.io/ayumi/img/og-tracos.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="書き方 Kakikata: treino de traços de hiragana e katakana – Ayumi">
-<meta name="twitter:description" content="Desenhe hiragana e katakana com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta name="twitter:title" content="書き方 Kakikata: treino de traços de hiragana, katakana e kanji N5 – Ayumi">
+<meta name="twitter:description" content="Desenhe hiragana, katakana e kanji N5 com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
 <meta name="twitter:image" content="https://fxbertin.github.io/ayumi/img/og-tracos.jpg">
 <!-- seo:fim -->
 <link rel="stylesheet" href="style.css">
@@ -76,7 +76,7 @@ a{color:inherit}
 <body>
 <header>
   <h1><span lang="ja">書き方</span> Kakikata</h1>
-  <p>Desenhe hiragana e katakana com o dedo ou o mouse e veja se os traços, a direção e a ordem estão certos. · <a href="index.html">← Ayumi</a></p>
+  <p>Desenhe hiragana, katakana e kanji N5 com o dedo ou o mouse e veja se os traços, a direção e a ordem estão certos. · <a href="index.html">← Ayumi</a></p>
 </header>
 
 <main>
@@ -87,7 +87,7 @@ a{color:inherit}
       <h2>Modo</h2>
       <div id="modo" class="chips" role="group" aria-label="Modo"></div>
       <p id="mdesc" class="hint"></p>
-      <h2>Quais kana</h2>
+      <h2 id="ghd">Quais kana</h2>
       <p class="hint">Toque nos grupos que quer treinar. Cada rodada tem até 10 kana, sorteados entre os escolhidos.</p>
       <div id="grp" class="chips" role="group" aria-label="Quais kana"></div>
       <div class="row" style="margin-top:8px"><button id="all" type="button" class="ghost mini">Todos</button><button id="none" type="button" class="ghost mini">Nenhum</button></div>
@@ -106,6 +106,7 @@ a{color:inherit}
       <button id="rev" type="button" class="ghost" hidden>Revisar os que errei</button>
     </div>
     <p id="msg" class="feedback" aria-live="polite"></p>
+    <p id="ktip" class="hint" hidden>Em kanji, a dica é o significado e as leituras (kun e on).</p>
     <h2 id="th">Seu progresso</h2>
     <div id="tiles" class="tiles" aria-label="Situação de cada kana"></div>
     <p class="hint" id="tleg"></p>
@@ -180,7 +181,14 @@ const ROMA = {};
   k.forEach((row, i) => [...row].forEach((c, j) => ROMA[c] = r[i].split(" ")[j]));
   ROMA["ゃ"] = "ya (pequeno)"; ROMA["ゅ"] = "yu (pequeno)"; ROMA["ょ"] = "yo (pequeno)"; ROMA["っ"] = "tsu (pequeno): pausa"; ROMA["ー"] = "ー: alonga a vogal";
   ROMA["ぢ"] = "ji (di)"; ROMA["づ"] = "zu (du)"; ROMA["を"] = "wo (o)"; ROMA["は"] = "ha"; }
-const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)" };
+// Kanji N5 em grupos por tema (a união tem de ser exatamente o N5 de data/kanji.js; valtracos.js confere).
+const KGRUPOS = [
+  ["k-num", "一二三四五六七八九十百千万円", "Números"], ["k-dia", "日月火水木金土曜", "Dias da semana"], ["k-tem", "年時分半今毎週前後午間先", "Tempo"],
+  ["k-lug", "上下中外右左北南東西", "Lugares e direções"], ["k-adj", "大小長高安新古白多少", "Adjetivos"],
+  ["k-v1", "入出行来見聞読", "Verbos 1"], ["k-v2", "書話食飲買休会立", "Verbos 2"], ["k-pes", "人子女男友父母", "Pessoas"],
+  ["k-cor", "手目耳口足力", "Corpo"], ["k-esc", "生学校本名国語", "Escola"], ["k-nat", "気天雨電車山川何", "Natureza e coisas"],
+];
+const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)", kanji: "Kanji N5 (漢字)" };
 const MODOS = { ver: "Ver o traço", tracar: "Traçar", memoria: "De memória" };
 const MDESC = { ver: "Veja o caractere ser escrito traço a traço, na ordem certa, com os números. Não vale ponto.",
                 tracar: "O modelo aparece em cinza e cada traço é conferido na hora. Siga a ordem dos números. Não grava progresso.",
@@ -193,40 +201,59 @@ const P = { sil: ls.get("kd-tracos-sil", "hira"), modo: ls.get("kd-tracos-modo",
 if (!SILS[P.sil]) P.sil = "hira"; if (!MODOS[P.modo]) P.modo = "memoria"; if (!TOLS[P.tol]) P.tol = "normal"; if (!PISTAS[P.pista]) P.pista = "romaji";
 const S = { queue: [], i: 0, ch: "", strokes: [], idx: 0, fails: 0, drawing: false, checked: false, res: [], tmr: [] };
 
+// kanji: carregados sob demanda (data/kanji.js para significado e leituras, data/kanji-tracos-n5.js para os traços)
+const loadJs = src => new Promise((ok, no) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = () => no(new Error(src)); document.head.append(e); });
+let KLOAD = null, KMETA = null;
+function ensureKanji() {
+  if (!KLOAD) KLOAD = Promise.all([typeof KANJI === "undefined" ? loadJs("data/kanji.js") : 0, typeof KANJI_TRACOS_N5 === "undefined" ? loadJs("data/kanji-tracos-n5.js") : 0])
+    .then(() => { Tracos.addData(KANJI_TRACOS_N5); KMETA = new Map(KANJI.map(e => [e[0], e])); }).catch(e => { KLOAD = null; throw e; });
+  return KLOAD;
+}
+const kanjiOk = () => !!KMETA;
+const groupsFor = () => P.sil === "kanji" ? KGRUPOS : GRUPOS;
 const conv = (c) => P.sil === "kata" ? toK(c) : c;
-const chars = g => { const base = [...GRUPOS.find(x => x[0] === g)[1]].map(conv); if (g === "sm" && P.sil === "kata") base.push("ー"); return base.filter(c => Tracos.has(c)); };
+const chars = g => { const gr = groupsFor().find(x => x[0] === g); if (!gr) return []; const base = [...gr[1]].map(conv); if (g === "sm" && P.sil === "kata") base.push("ー"); return base.filter(c => Tracos.has(c)); };
 const short = c => c === "ー" ? "longa" : romaOf(c).split(" ")[0];
 const prog = () => ls.get("kd-tracos", {});
 const hoje = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const romaOf = c => ROMA[c] || ROMA[c.replace(/[\u30a1-\u30f6]/g, x => String.fromCharCode(x.charCodeAt(0) - 0x60))] || c;
+const kinfo = c => { const e = KMETA && KMETA.get(c); return e ? { mean: e[4], kun: e[2].join("、") || "—", on: e[3].join("、") || "—" } : null; };
+const romaOf = c => (kinfo(c) ? kinfo(c).mean : null) || ROMA[c] || ROMA[c.replace(/[\u30a1-\u30f6]/g, x => String.fromCharCode(x.charCodeAt(0) - 0x60))] || c;
 
 function chipset(el, map, cur, on) {
   el.replaceChildren();
   for (const k in map) { const b = document.createElement("button"); b.type = "button"; b.textContent = map[k]; b.setAttribute("aria-pressed", k === cur); b.onclick = () => on(k); el.append(b); }
 }
+function loadKanjiMenu() {
+  ensureKanji().then(() => renderMenu()).catch(() => { $("#msg").textContent = "Não consegui carregar os kanji. Conecte-se uma vez para baixá-los; depois funcionam offline."; $("#go").textContent = "Kanji indisponíveis"; });
+}
 function renderMenu() {
-  chipset($("#sil"), SILS, P.sil, k => { P.sil = k; ls.set("kd-tracos-sil", k); renderMenu(); });
+  chipset($("#sil"), SILS, P.sil, k => { P.sil = k; ls.set("kd-tracos-sil", k); renderMenu(); if (k === "kanji") loadKanjiMenu(); });
   chipset($("#modo"), MODOS, P.modo, k => { P.modo = k; ls.set("kd-tracos-modo", k); renderMenu(); });
   chipset($("#pista"), PISTAS, P.pista, k => { P.pista = k; ls.set("kd-tracos-pista", k); renderMenu(); });
   chipset($("#tol"), TOLS, P.tol, k => { P.tol = k; ls.set("kd-tracos-tol", k); renderMenu(); });
   $("#mdesc").textContent = MDESC[P.modo]; $("#tdesc").textContent = TDESC[P.tol];
-  $("#opt-memoria").hidden = P.modo !== "memoria"; $("#opt-tol").hidden = P.modo === "ver";
+  const gs = groupsFor();
+  $("#ghd").textContent = P.sil === "kanji" ? "Quais kanji" : "Quais kana";
+  if (!gs.some(x => P.sel.has(x[0]))) P.sel.add(gs[0][0]);
+  $("#opt-memoria").hidden = P.modo !== "memoria" || P.sil === "kanji"; $("#opt-tol").hidden = P.modo === "ver";
+  $("#ktip").hidden = P.sil !== "kanji" || P.modo !== "memoria";
   const g = $("#grp"); g.replaceChildren();
-  for (const [id] of GRUPOS) {
-    const cs = chars(id), b = document.createElement("button"), k = document.createElement("span"), r = document.createElement("span");
+  for (const gr of gs) {
+    const id = gr[0], cs = chars(id), kj = P.sil === "kanji", b = document.createElement("button"), k = document.createElement("span"), r = document.createElement("span");
     b.type = "button"; b.className = "g"; b.setAttribute("aria-pressed", P.sel.has(id));
-    k.lang = "ja"; k.className = "k"; k.textContent = cs.join(" "); r.className = "r"; r.textContent = cs.map(short).join(" "); b.append(k, r);
+    k.lang = "ja"; k.className = "k"; k.textContent = kj ? [...gr[1]].join("") : cs.join(" "); r.className = "r"; r.textContent = kj ? gr[2] : cs.map(short).join(" "); b.append(k, r);
     b.onclick = () => { P.sel.has(id) ? P.sel.delete(id) : P.sel.add(id); renderMenu(); }; g.append(b); }
   const n = pool().length;
-  $("#go").textContent = n ? `Começar (${Math.min(n, 10)} kana)` : "Escolha ao menos um grupo"; $("#go").disabled = !n;
-  const pr = prog(), all = GRUPOS.flatMap(x => chars(x[0]));
+  const un = P.sil === "kanji" ? "kanji" : "kana";
+  $("#go").textContent = P.sil === "kanji" && !kanjiOk() ? "Carregando os kanji…" : n ? `Começar (${Math.min(n, 10)} ${un})` : "Escolha ao menos um grupo"; $("#go").disabled = !n;
+  const pr = prog(), all = gs.flatMap(x => chars(x[0]));
   const miss = all.filter(c => pr[c] && pr[c].l !== "o");
   $("#rev").hidden = !miss.length; $("#rev").textContent = `Revisar os que errei (${miss.length})`;
   const t = $("#tiles"); t.replaceChildren();
   for (const c of all) { const s = document.createElement("span"); s.lang = "ja"; s.textContent = c; const e = pr[c];
     s.className = !e ? "" : e.l === "o" ? "t-ok" : e.l === "q" ? "t-q" : "t-bad"; s.title = e ? `${e.a} acertos em ${e.t} tentativas` : "ainda não treinado"; t.append(s); }
-  $("#th").textContent = `Seu progresso: ${P.sil === "hira" ? "hiragana" : "katakana"}`;
+  $("#th").textContent = `Seu progresso: ${P.sil === "hira" ? "hiragana" : P.sil === "kata" ? "katakana" : "kanji N5"}`;
   $("#tleg").textContent = "Verde: certo na última vez · tracejado: quase · vermelho: errou · sem cor: ainda não treinado (só o modo De memória grava).";
 }
 const pool = () => [...P.sel].flatMap(chars);
@@ -248,13 +275,17 @@ function show() {
   $("#next").hidden = true; $("#check").hidden = m !== "memoria";
   $("#undo").hidden = m === "ver"; $("#clear").hidden = m === "ver"; $("#show").hidden = m === "ver";
   $("#show").textContent = m === "memoria" ? "Ver o modelo (perde o ponto)" : "Ver o modelo";
-  const canSpeak = TTS && !/[っッー]/.test(S.ch); $("#speak").hidden = !canSpeak;
+  const kj = Tracos.script(S.ch) === "kanji", canSpeak = TTS && !kj && !/[っッー]/.test(S.ch); $("#speak").hidden = !canSpeak;
   const big = $("#pbig"), sub = $("#psub");
-  if (m === "memoria") {
+  sub.removeAttribute("lang");
+  const ki = kj ? kinfo(S.ch) : null, nt = n === 1 ? "1 traço" : n + " traços";
+  if (kj && m === "memoria") { big.lang = "pt-BR"; big.textContent = ki.mean; sub.lang = "ja"; sub.textContent = `kun: ${ki.kun}　on: ${ki.on} · ${nt}`; }
+  else if (kj) { big.lang = "ja"; big.textContent = S.ch; sub.lang = "pt-BR"; sub.textContent = `${ki.mean} · kun: ${ki.kun} · on: ${ki.on} · ${nt}`; }
+  else if (m === "memoria") {
     big.removeAttribute("lang");
     if (P.pista === "audio" && canSpeak) { big.textContent = "🔊"; sub.textContent = `Ouça e desenhe (${n === 1 ? "1 traço" : n + " traços"}).`; say(); }
     else { big.textContent = romaOf(S.ch); sub.textContent = `Desenhe em ${P.sil === "hira" ? "hiragana" : "katakana"} (${n === 1 ? "1 traço" : n + " traços"}).`; }
-  } else { big.lang = "ja"; big.textContent = S.ch; sub.textContent = `${romaOf(S.ch)} · ${n === 1 ? "1 traço" : n + " traços"}`; }
+  } else { big.lang = "ja"; big.textContent = S.ch; sub.textContent = `${romaOf(S.ch)} · ${nt}`; }
   if (m === "ver") { S.drawing = false; $("#check").hidden = true; animate(); $("#next").hidden = false; $("#show").hidden = false; $("#show").textContent = "Ver de novo"; }
   if (m === "tracar") { drawGhost(); nextHint(); S.drawing = true; }
   if (m === "memoria") S.drawing = true;
@@ -349,7 +380,7 @@ function conferir() {
   fb.className = "fb " + (r.verdict === "ok" ? "ok" : r.verdict === "quase" ? "q" : "bad");
   const b = document.createElement("b"); b.textContent = `${titulo} `; const k = document.createElement("span"); k.lang = "ja"; k.style.fontSize = "1.4rem"; k.textContent = S.ch; fb.append(b, k);
   if (r.notes.length) { const ul = document.createElement("ul"); r.notes.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.append(li); }); fb.append(ul); }
-  $("#pbig").lang = "ja"; $("#pbig").textContent = S.ch; $("#psub").textContent = `${romaOf(S.ch)} · verde: o modelo · preto: o seu desenho · vermelho: traço com problema`;
+  $("#pbig").lang = "ja"; $("#pbig").textContent = S.ch; $("#psub").lang = "pt-BR"; $("#psub").textContent = `${romaOf(S.ch)} · verde: o modelo · preto: o seu desenho · vermelho: traço com problema`;
   if (DEBUG) { $("#dbg").hidden = false; $("#dbg").textContent = r.strokes.map((s, j) => s.m ? `traço ${j + 1}: ${s.status} média ${s.m.pos.toFixed(1)} máx ${s.m.mx.toFixed(1)} ângulo ${s.m.ang.toFixed(0)}°` : `traço ${j + 1}: ${s.status}`).join("\n") + `\nescala ${r.transform.s.toFixed(2)}`; }
   // progresso
   const pr = prog(), e = pr[S.ch] || { a: 0, t: 0, l: "e", d: "" };
@@ -374,7 +405,7 @@ function fim() {
 $("#all").onclick = () => { GRUPOS.forEach(g => P.sel.add(g[0])); renderMenu(); };
 $("#none").onclick = () => { P.sel.clear(); renderMenu(); };
 $("#go").onclick = () => start(pool());
-$("#rev").onclick = () => { const pr = prog(); start(GRUPOS.flatMap(x => chars(x[0])).filter(c => pr[c] && pr[c].l !== "o")); };
+$("#rev").onclick = () => { const pr = prog(); start(groupsFor().flatMap(x => chars(x[0])).filter(c => pr[c] && pr[c].l !== "o")); };
 $("#quit").onclick = () => { clearTimers(); $("#game").hidden = true; $("#menu").hidden = false; renderMenu(); };
 $("#back").onclick = () => { $("#end").hidden = true; $("#menu").hidden = false; renderMenu(); };
 $("#again").onclick = () => start(S.ruins);
@@ -393,6 +424,13 @@ document.addEventListener("keydown", e => {
   if (!$("#next").hidden) proximo(); else if (!$("#check").hidden) conferir();
 });
 renderMenu();
+(function init() {
+  const k = new URLSearchParams(location.search).get("k");   // atalho vindo da página de kanji: ?k=日 abre o kanji no modo Traçar
+  if (k || P.sil === "kanji") ensureKanji().then(() => {
+    if (k && [...k].length === 1 && Tracos.has(k)) { P.sil = "kanji"; P.modo = "tracar"; P.sel = new Set([KGRUPOS.find(g => g[1].includes(k))[0]]); renderMenu(); start([k]); }
+    else renderMenu();
+  }).catch(() => { P.sil = "hira"; renderMenu(); });
+})();
 </script>
 </body>
 </html>
