@@ -115,13 +115,16 @@ const KANJI = new Function(fs.readFileSync("data/kanji.js", "utf8") + ";return K
 const html = fs.readFileSync("tracos.html", "utf8"), mg = html.match(/const KGRUPOS = (\{[\s\S]*?\n\});/);
 const KGRUPOS = mg ? new Function("return " + mg[1])() : {};
 const PARES_K = { N5: ["人入", "右左", "九力", "十七", "日白", "大天", "木本", "小少", "中子", "目日", "千午", "分今", "母毎", "名多"],
+                  N3: ["最取", "相想", "割害", "求球", "付何", "夫失", "他化", "常堂", "位置", "回国"],
                   N4: ["土士", "字学", "池地", "味妹", "洋羊", "思息", "別列", "待持", "終冬", "有右", "場湯", "借貸", "買売", "紙組", "牛午", "犬太", "夕外", "広仏", "体休", "問間"] };
-for (const lv of ["N5", "N4"]) {
+for (const lv of ["N5", "N4", "N3"]) {
   const N = new Function(fs.readFileSync(`data/kanji-tracos-${lv.toLowerCase()}.js`, "utf8") + `;return KANJI_TRACOS_${lv}`)();
   T.addData(N);
   const lista = KANJI.filter(e => e[1] === lv).map(e => e[0]), kc = Object.keys(N);
   if (kc.length !== lista.length || lista.some(c => !N[c])) err(`kanji-tracos-${lv.toLowerCase()}.js não cobre exatamente os kanji ${lv} de kanji.js`);
   for (const c of kc) { const r = T.ref(c), bb = r.bbox; if (!r.strokes.length) err("sem traços: " + c); if (bb.x0 < 0 || bb.y0 < 0 || bb.x1 > 109 || bb.y1 > 109) err("fora de 0..109: " + c); }
+  const cap = +(html.match(/S\.strokes\.length >= (\d+)/) || [])[1], mx = Math.max(...kc.map(c => N[c].length));
+  if (!(cap > mx)) err(`o limite de traços do modo De memória (${cap}) não cobre o kanji de ${mx} traços do nível ${lv}`);
   const KG = KGRUPOS[lv] || [], todos = KG.flatMap(g => [...g[1]]);
   if (todos.length !== lista.length || new Set(todos).size !== todos.length || lista.some(c => !todos.includes(c))) err(`grupos de kanji ${lv} da página (${todos.length}) não são uma partição dos ${lista.length} kanji`);
   if (new Set(Object.values(KGRUPOS).flatMap(g => g.map(x => x[0]))).size !== Object.values(KGRUPOS).flat().length) err("ids de grupos de kanji repetidos entre níveis");
@@ -141,6 +144,11 @@ for (const lv of ["N5", "N4"]) {
   for (const par of PARES_K[lv]) for (const [x, y] of [[par[0], par[1]], [par[1], par[0]]]) { if (!N[x] || !N[y]) continue; for (let i = 0; i < NSIM; i++) { tt++; if (T.compare(desenho(x, PERFIS.bom), y, "normal").verdict === "erro") bl++; else vz.push(x + "→" + y); } }
   console.log(`kanji ${lv}, pares parecidos (${tt ? tt / NSIM / 2 : 0} pares do mesmo nível): desenho de X recusado como Y em ${pct(bl, tt)} de ${tt}` + (vz.length ? `; passam: ${[...new Set(vz)].join(" ")}` : ""));
   if (tt && 100 * bl / tt < 95) err(`kanji ${lv}: pares parecidos recusados abaixo de 95%`);
+  // todos os pares do nível com o mesmo número de traços: o desenho PERFEITO de X não pode valer como Y (tolerância Normal)
+  let pares = 0; const vaza = [];
+  for (const x of kc) for (const y of kc) { if (x >= y || N[x].length !== N[y].length) continue; pares++; if (T.compare(T.ref(x).dense, y, "normal").verdict !== "erro" || T.compare(T.ref(y).dense, x, "normal").verdict !== "erro") vaza.push(x + y); }
+  console.log(`kanji ${lv}, ${pares} pares com o mesmo número de traços: confundíveis com desenho perfeito ${vaza.length}` + (vaza.length ? ` (${vaza.join(" ")})` : ""));
+  if (vaza.length) err(`kanji ${lv}: pares confundíveis: ${vaza.join(" ")}`);
 }
 
 console.log(erros ? `erros ${erros}` : "erros 0");

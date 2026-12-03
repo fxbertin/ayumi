@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>書き方 Kakikata: traços de hiragana, katakana e kanji – Ayumi</title>
 <!-- seo:início -->
-<meta name="description" content="Desenhe hiragana, katakana e kanji (N5 e N4) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta name="description" content="Desenhe hiragana, katakana e kanji (N5, N4 e N3) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
 <link rel="canonical" href="https://fxbertin.github.io/ayumi/tracos.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ayumi">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="書き方 Kakikata: traços de hiragana, katakana e kanji – Ayumi">
-<meta property="og:description" content="Desenhe hiragana, katakana e kanji (N5 e N4) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta property="og:description" content="Desenhe hiragana, katakana e kanji (N5, N4 e N3) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
 <meta property="og:url" content="https://fxbertin.github.io/ayumi/tracos.html">
 <meta property="og:image" content="https://fxbertin.github.io/ayumi/img/og-tracos.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="書き方 Kakikata: traços de hiragana, katakana e kanji – Ayumi">
-<meta name="twitter:description" content="Desenhe hiragana, katakana e kanji (N5 e N4) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
+<meta name="twitter:description" content="Desenhe hiragana, katakana e kanji (N5, N4 e N3) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.">
 <meta name="twitter:image" content="https://fxbertin.github.io/ayumi/img/og-tracos.jpg">
 <!-- seo:fim -->
 <link rel="stylesheet" href="style.css">
@@ -76,7 +76,7 @@ a{color:inherit}
 <body>
 <header>
   <h1><span lang="ja">書き方</span> Kakikata</h1>
-  <p>Desenhe hiragana, katakana e kanji (N5 e N4) com o dedo ou o mouse e veja se os traços, a direção e a ordem estão certos. · <a href="index.html">← Ayumi</a></p>
+  <p>Desenhe hiragana, katakana e kanji (N5, N4 e N3) com o dedo ou o mouse e veja se os traços, a direção e a ordem estão certos. · <a href="index.html">← Ayumi</a></p>
 </header>
 
 <main>
@@ -199,8 +199,18 @@ const KGRUPOS = {
     ["n4-cos", "物紙画図台建銀", "Coisas"], ["n4-qua", "近早広重急悪楽明真正質", "Qualidades"], ["n4-ab1", "不以同度自方別便", "Palavras abstratas 1"],
     ["n4-ab2", "界主代世元有特", "Palavras abstratas 2"], ["n4-v4", "持集計運用研究映", "Verbos 3"],
   ],
+  N3: [
+    ["n3-pol", "政議民治権法制選官局", "Governo e política"], ["n3-soc", "部組係務職役任構規", "Sociedade e cargos"], ["n3-cid", "市都内港宅席路", "Cidade e lugares"],
+    ["n3-gue", "戦争勝敗負打害警守突", "Conflito e disputa"], ["n3-eco", "経財資費商値利産済積", "Economia"], ["n3-qtd", "数点全両他増加差満限最", "Quantidade"],
+    ["n3-tem", "期初末次昭歳予際候", "Tempo"], ["n3-fal", "談告報申呼論説示表記", "Falar e informar"], ["n3-pen", "感情想念望疑認信観察識", "Pensar e sentir"],
+    ["n3-jul", "定決判確必断調", "Julgar e decidir"], ["n3-mud", "化変成現当然状在常", "Mudar e ser"], ["n3-v1", "取受続進指支得交引放", "Verbos 1"],
+    ["n3-v2", "投置落流過渡失追訪乗残", "Verbos 2"], ["n3-v3", "解収与供配備消育助働伝", "Verbos 3"], ["n3-jun", "連対相共合関参反", "Relacionar e juntar"],
+    ["n3-qua", "良優美難若深平直好福", "Qualidades"], ["n3-for", "形景面様式容格程種例", "Forma e aspecto"], ["n3-nat", "石光球葉米神命首頭", "Natureza e coisas"],
+    ["n3-met", "術能性的由果原要件", "Método e causa"], ["n3-pos", "位側横向段番回", "Posição e ordem"], ["n3-mp1", "実約和機活演達求科", "Mais palavras 1"],
+    ["n3-mp2", "夫労違退非処保修割付", "Mais palavras 2"],
+  ],
 };
-const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)", kanji5: "Kanji N5 (漢字)", kanji4: "Kanji N4 (漢字)" };
+const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)", kanji5: "Kanji N5 (漢字)", kanji4: "Kanji N4 (漢字)", kanji3: "Kanji N3 (漢字)" };
 const MODOS = { ver: "Ver o traço", tracar: "Traçar", memoria: "De memória" };
 const MDESC = { ver: "Veja o caractere ser escrito traço a traço, na ordem certa, com os números. Não vale ponto.",
                 tracar: "O modelo aparece em cinza e cada traço é conferido na hora. Siga a ordem dos números. Não grava progresso.",
@@ -215,7 +225,7 @@ const S = { queue: [], i: 0, ch: "", strokes: [], idx: 0, fails: 0, drawing: fal
 
 // kanji: carregados sob demanda por nível (data/kanji.js para significado e leituras, data/kanji-tracos-<nível>.js para os traços)
 const loadJs = src => new Promise((ok, no) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = () => no(new Error(src)); document.head.append(e); });
-const KT = { N5: () => typeof KANJI_TRACOS_N5 === "undefined" ? null : KANJI_TRACOS_N5, N4: () => typeof KANJI_TRACOS_N4 === "undefined" ? null : KANJI_TRACOS_N4 };
+const KT = { N5: () => typeof KANJI_TRACOS_N5 === "undefined" ? null : KANJI_TRACOS_N5, N4: () => typeof KANJI_TRACOS_N4 === "undefined" ? null : KANJI_TRACOS_N4, N3: () => typeof KANJI_TRACOS_N3 === "undefined" ? null : KANJI_TRACOS_N3 };
 let KMETA = null, METAP = null; const KDATA = {}, KREADY = new Set();
 const loadMeta = () => METAP || (METAP = (typeof KANJI === "undefined" ? loadJs("data/kanji.js") : Promise.resolve()).then(() => { KMETA = new Map(KANJI.map(e => [e[0], e])); }).catch(e => { METAP = null; throw e; }));
 function ensureKanji(lv) {
@@ -355,7 +365,7 @@ pad.addEventListener("contextmenu", e => e.preventDefault());
 function strokeDone(c) {
   if (!S.drawing) return;
   if (P.modo === "memoria") {
-    if (S.strokes.length >= 14) { c.el.remove(); return; }
+    if (S.strokes.length >= 30) { c.el.remove(); return; }   // o kanji com mais traços (N1) tem menos de 30
     S.strokes.push(c.pts); c.el.dataset.i = S.strokes.length - 1; updCnt(); return;
   }
   // Traçar: confere o traço na hora
