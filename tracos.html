@@ -218,12 +218,15 @@ const KGRUPOS = {
     ["n2-sen", "悩憎恋勇快敬尊賢恵泣", "Sentimentos"], ["n2-num", "倍均億秒枚個周幅量率", "Números e medidas"], ["n2-tem", "季節旧永久翌歴史齢昇", "Tempo"],
     ["n2-qua", "低短厚浅狭軟硬鈍鋭柔", "Qualidades físicas"], ["n2-sco", "授練課級卒児童幼坊孫", "Escola e crianças"], ["n2-fes", "祈拝祝祭宝仏", "Festas e fé"],
     ["n2-v1", "担含接移復換延囲略伸", "Verbos 1"], ["n2-v2", "掘捨掃踊刷溶叫拾塗埋", "Verbos 2"], ["n2-v3", "届巻燃包傾依触震沈召", "Verbos 3"],
-    ["n2-v4", "採捜並超競介救承了", "Verbos 4"], ["n2-adj", "純清汚荒乱仮複逆極異", "Aparência e estado"], ["n2-m1", "設改第結査案策革村勢", "Mais kanji 1"],
-    ["n2-m2", "減再営比防補境導算述", "Mais kanji 2"], ["n2-m3", "線農武域欧準辺造被蔵", "Mais kanji 3"], ["n2-m4", "況専階管兵細効丸央将", "Mais kanji 4"],
-    ["n2-m5", "爆玉帯郵仲栄珍基応無", "Mais kanji 5"], ["n2-m6", "可展条独張環評批拡故", "Mais kanji 6"], ["n2-m7", "般講諸劇禁印標油暴輪", "Mais kanji 7"],
-    ["n2-m8", "占圧芸固則普豊善順層", "Mais kanji 8"], ["n2-m9", "角絡裏績築志混温像香", "Mais kanji 9"], ["n2-m10", "坂底宇巨希板紹簡律照", "Mais kanji 10"],
-    ["n2-m11", "宙薄群操奥詰双刺看片", "Mais kanji 11"], ["n2-m12", "漁柱訓浴封較兆殿濃液", "Mais kanji 12"], ["n2-m13", "衣零荷泊黄臣郊喫干湯", "Mais kanji 13"],
-    ["n2-m14", "暖毒乾棒湿咲隅灯磨姓", "Mais kanji 14"], ["n2-m15", "粒畳机濯帽涼舟符肯燥", "Mais kanji 15"], ["n2-m16", "挟滴伺", "Mais kanji 16"],
+    ["n2-v4", "採捜並超競介救承了", "Verbos 4"], ["n2-adj", "純清汚荒乱仮複逆極異", "Aparência e estado"],
+    ["n2-x1", "設案策営造築基改革導", "Planejar e construir"], ["n2-x2", "査述評批講訓比較紹照", "Pesquisar e opinar"],
+    ["n2-x3", "減再拡展張圧勢効補層", "Aumentar e diminuir"], ["n2-x4", "域境辺央隅角底奥裏郊坂", "Lugar e posição"],
+    ["n2-x5", "線丸玉輪環帯棒柱板片細", "Linhas e formas"], ["n2-x6", "村兵将武臣殿姓仲志独希", "Pessoas e aspirações"],
+    ["n2-x7", "条律則禁印標符順第可", "Regras e sinais"], ["n2-x8", "善豊珍巨固普般諸簡栄暴", "Qualidades"],
+    ["n2-x9", "暖温涼乾湿燥干濃薄", "Clima e temperatura"], ["n2-x10", "湯液滴浴濯漁油舟混", "Água e líquidos"],
+    ["n2-x11", "衣帽机畳灯荷泊郵蔵階", "Casa e roupa"], ["n2-x12", "農咲粒刺毒香黄宇宙群", "Natureza e universo"],
+    ["n2-x13", "操詰看伺挟肯喫磨占封絡", "Ações do dia a dia"], ["n2-x14", "結況績像専管応無故兆", "Situação e resultado"],
+    ["n2-x15", "欧準被爆劇芸算防双零", "Mundo e variados"],
   ],
   N1: [
     ["n1-1", "氏統提挙企藤沢裁証援", "Kanji 1"], ["n1-2", "施井護態鮮視幹宮衛監", "Kanji 2"], ["n1-3", "審義訴株姿閣衆影松撃", "Kanji 3"],
@@ -497,7 +500,8 @@ document.addEventListener("keydown", e => {
 });
 renderMenu();
 (function init() {
-  const k = new URLSearchParams(location.search).get("k");   // atalho vindo da página de kanji: ?k=日 abre o kanji no modo Traçar
+  const qs = new URLSearchParams(location.search), k = qs.get("k"), sil = qs.get("s");   // atalhos: ?k=日 (da página de kanji) abre o kanji no modo Traçar; ?s=hira ou ?s=kata (da gramática) abre o silabário
+  if (!k && (sil === "hira" || sil === "kata")) { P.sil = sil; renderMenu(); return; }
   if (k) loadMeta().then(() => { const e = KMETA.get(k), lv = e && KGRUPOS[e[1]] ? e[1] : null; if (!lv || [...k].length !== 1) throw 0; return ensureKanji(lv).then(() => lv); })
     .then(lv => { P.sil = "kanji" + lv.slice(1); P.modo = "tracar"; P.sel = new Set([KGRUPOS[lv].find(g => g[1].includes(k))[0]]); renderMenu(); start([k]); })
     .catch(() => { if (isK()) loadKanjiMenu(); else renderMenu(); });

@@ -43,7 +43,7 @@ function desenho(ch, p, opts) {
   const sc = p.esc[0] + rnd() * (p.esc[1] - p.esc[0]), ax = 1 + (rnd() * 2 - 1) * p.asp, ay = 1 + (rnd() * 2 - 1) * p.asp;
   const ox = (rnd() * 2 - 1) * p.off, oy = (rnd() * 2 - 1) * p.off;
   const out = [];
-  for (const dense of R.dense) {
+  for (const dense of (opts.dense || R.dense)) {
     const L = T.length(dense), t0 = rnd() * p.trim, t1 = 1 - rnd() * p.trim, npts = 14 + Math.floor(rnd() * 30);
     const base = T.resample(dense, 200), nz = noiseFn(L, p.sig), pts = [];
     for (let i = 0; i < npts; i++) {
@@ -154,6 +154,46 @@ for (const lv of ["N5", "N4", "N3", "N2", "N1"]) {
   const reais = vaza.filter(p => T.compare(T.ref(p[0]).dense, p[1], "normal").verdict !== "erro" || T.compare(T.ref(p[1]).dense, p[0], "normal").verdict !== "erro");
   console.log(`kanji ${lv}, ${pares} pares com o mesmo número de traços: traço a traço não separa ${vaza.length}` + (vaza.length ? ` (${vaza.join(" ")})` : "") + `; ainda confundíveis pelo caminho completo: ${reais.length}` + (reais.length ? ` (${reais.join(" ")})` : ""));
   if (reais.length) err(`kanji ${lv}: pares confundíveis: ${reais.join(" ")}`);
+}
+
+// 8. formas alternativas (き, ぎ, さ, ざ com dois traços ligados): o desenho ligado vale; o resto não muda
+function ligado(ch) {   // modelo ligado: o traço i, uma curva de ligação (com barriga, para os dois lados) e o traço i+1, como num desenho real
+  const R = T.ref(ch), i = T.ALT[ch], a = R.dense[i], b = R.dense[i + 1], e = a[a.length - 1], s = b[0];
+  const dx = s[0] - e[0], dy = s[1] - e[1], bulge = (rnd() * 2 - 1) * 0.5;
+  const cx = (e[0] + s[0]) / 2 - dy * bulge, cy = (e[1] + s[1]) / 2 + dx * bulge, con = [];
+  for (let k = 1; k < 12; k++) { const t = k / 12, u = 1 - t; con.push([u * u * e[0] + 2 * u * t * cx + t * t * s[0], u * u * e[1] + 2 * u * t * cy + t * t * s[1]]); }
+  return R.dense.slice(0, i).concat([a.concat(con, b)], R.dense.slice(i + 2));
+}
+{
+  const ALTS = Object.keys(T.ALT), NA = 40;
+  for (const ch of ALTS) if (!T.has(ch) || T.ref(ch).strokes.length < T.ALT[ch] + 2) err("forma alternativa sem traços suficientes: " + ch);
+  for (const tol of ["facil", "normal", "rigido"]) {
+    const linha = [];
+    for (const perfil of ["bom", "medio", "ruim"]) {
+      let ok = 0, tot = 0, alt = 0;
+      for (const ch of ALTS) for (let i = 0; i < NA; i++) { tot++; const r = T.compare(desenho(ch, PERFIS[perfil], { dense: ligado(ch) }), ch, tol); if (r.verdict !== "erro") ok++; if (r.alt) alt++; }
+      linha.push(`${perfil} ${pct(ok, tot)}${alt < ok ? " (" + pct(alt, tot) + " como forma alternativa)" : ""}`);
+      const lim = LIMITES[tol][perfil]; if (lim && 100 * ok / tot < lim) err(`forma alternativa, ${tol}/${perfil}: aceitos ${pct(ok, tot)} (mínimo ${lim}%)`);
+    }
+    console.log(`formas alternativas ligadas (${ALTS.join("")}), aceitas em ${tol}: ${linha.join(" | ")}`);
+  }
+  // a forma padrão continua valendo e não é tratada como alternativa
+  { let ok = 0, tot = 0; for (const ch of ALTS) for (let i = 0; i < NA; i++) { tot++; const r = T.compare(desenho(ch, PERFIS.bom), ch, "normal"); if (r.verdict === "ok" && !r.alt) ok++; }
+    console.log(`forma padrão (${ALTS.join("")}), perfil bom, normal: "Certo" sem aviso de alternativa ${pct(ok, tot)}`); if (100 * ok / tot < 90) err("forma padrão dos kana com alternativa aceita pouco"); }
+  // sem vazamento: o desenho ligado de ch não vale como outro kana; o desenho padrão de outro kana não vale como forma ligada de ch
+  let vaz = 0, vt = 0; const lista = [], peq = [], PEQ = new Set([..."ぁぃぅぇぉゃゅょっァィゥェォャュョッ"]);   // kana pequenos: só a forma é conferida (limite antigo, não vem das formas alternativas)
+  for (const ch of ALTS) { const n1 = T.ref(ch).strokes.length - 1;
+    for (const o of chars) { if (o === ch || T.ref(o).strokes.length !== n1) continue;
+      for (let i = 0; i < 8; i++) {
+        vt += 2;
+        if (T.compare(desenho(ch, PERFIS.bom, { dense: ligado(ch) }), o, "normal").verdict !== "erro") { if (PEQ.has(o)) peq.push(ch + "→" + o); else { vaz++; lista.push(ch + "→" + o); } }
+        if (T.compare(desenho(o, PERFIS.bom), ch, "normal").verdict !== "erro") { vaz++; lista.push(o + "→" + ch); }
+      } } }
+  console.log(`formas alternativas: desenho valendo como outro kana (e o contrário): ${vaz} de ${vt}` + (vaz ? `; passam: ${[...new Set(lista)].join(" ")}` : "") + (peq.length ? `; à parte, kana pequeno (só a forma é conferida): ${[...new Set(peq)].join(" ")}` : ""));
+  if (vaz) err("forma alternativa vaza para outros kana: " + [...new Set(lista)].join(" "));
+  // o traço de ligação não pode ser exigido nem deixar passar um traço errado: sem o 2º traço (só o 1º, ligado a nada) continua recusado
+  { let rec = 0, tot = 0; for (const ch of ALTS) for (let i = 0; i < NA; i++) { tot++; const u = desenho(ch, PERFIS.bom, { dense: ligado(ch) }); u.pop(); if (T.compare(u, ch, "normal").verdict === "erro") rec++; }
+    console.log(`forma alternativa sem o último traço: recusada em ${pct(rec, tot)}`); if (rec < tot) err("forma alternativa aceita com traço faltando"); }
 }
 
 console.log(erros ? `erros ${erros}` : "erros 0");
