@@ -334,7 +334,7 @@ const pool = () => [...P.sel].flatMap(chars);
 function start(list) {
   S.queue = shuffle(list.slice()).slice(0, 10); S.i = 0; S.res = [];
   if (!S.queue.length) return;
-  $("#menu").hidden = true; $("#end").hidden = true; $("#game").hidden = false; show();
+  $("#menu").hidden = true; $("#end").hidden = true; $("#game").hidden = false; window.scrollTo(0, 0); show();   // o menu longo deixa a página rolada: sem isto o topo do campo de desenho fica fora da tela
 }
 function clearTimers() { S.tmr.forEach(clearTimeout); S.tmr = []; }
 function show() {
