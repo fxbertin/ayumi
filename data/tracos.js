@@ -177,11 +177,11 @@ const Tracos = (function () {
     else if (m === n && !tiny && !bad.length && (misordered.length <= 2 && soft.length <= 1)) verdict = "quase";
     let similar = null;
     if (!tiny && m === n) {
-      const own = fit(U, R, tol), alt = findSimilar(U, ch, tol);
+      const own = fit(U, R, tol), alt = opts.noSimilar ? null : findSimilar(U, ch, tol);
       // um desenho certo para outro caractere, bem mais próximo do que do pedido, vale como erro (ex.: れ no lugar de わ)
       if (alt && (verdict !== "ok" || alt.mean < 0.6 * own.mean)) { similar = alt.ch; if (verdict !== "erro" && alt.mean < 0.6 * own.mean) { verdict = "erro"; } }
       else if (alt) similar = alt.ch;
-    } else if (!tiny && verdict !== "ok") similar = findSimilar(U, ch, tol, true) ? findSimilar(U, ch, tol, true).ch : null;
+    } else if (!tiny && verdict !== "ok" && !opts.noSimilar) similar = findSimilar(U, ch, tol, true) ? findSimilar(U, ch, tol, true).ch : null;
     if (similar) notes.push(`O desenho se parece mais com ${similar}.`);
     if (SMALL.has(ch)) notes.push("Kana pequeno: escreva menor e mais baixo, no canto inferior esquerdo da casa (aqui só a forma é conferida).");
     return { verdict, strokes: st, notes, similar, transform: { s: nm.s, tx: nm.tx, ty: nm.ty }, n, m };

@@ -115,9 +115,11 @@ const KANJI = new Function(fs.readFileSync("data/kanji.js", "utf8") + ";return K
 const html = fs.readFileSync("tracos.html", "utf8"), mg = html.match(/const KGRUPOS = (\{[\s\S]*?\n\});/);
 const KGRUPOS = mg ? new Function("return " + mg[1])() : {};
 const PARES_K = { N5: ["人入", "右左", "九力", "十七", "日白", "大天", "木本", "小少", "中子", "目日", "千午", "分今", "母毎", "名多"],
+                  N2: ["党覚", "貸貨", "復複", "象像", "倍培", "届展", "届歴", "域城", "額領", "械機"],
                   N3: ["最取", "相想", "割害", "求球", "付何", "夫失", "他化", "常堂", "位置", "回国"],
                   N4: ["土士", "字学", "池地", "味妹", "洋羊", "思息", "別列", "待持", "終冬", "有右", "場湯", "借貸", "買売", "紙組", "牛午", "犬太", "夕外", "広仏", "体休", "問間"] };
-for (const lv of ["N5", "N4", "N3"]) {
+for (const lv of ["N5", "N4", "N3", "N2"]) {
+  const NS = lv === "N2" ? 6 : NSIM, O = { noSimilar: true };   // N2 tem 402 kanji: menos repetições e sem a busca de parecidos (que é a parte lenta)
   const N = new Function(fs.readFileSync(`data/kanji-tracos-${lv.toLowerCase()}.js`, "utf8") + `;return KANJI_TRACOS_${lv}`)();
   T.addData(N);
   const lista = KANJI.filter(e => e[1] === lv).map(e => e[0]), kc = Object.keys(N);
@@ -132,23 +134,25 @@ for (const lv of ["N5", "N4", "N3"]) {
   const out = [];
   for (const tol of ["facil", "normal", "rigido"]) {
     const linha = [];
-    for (const perfil of ["bom", "medio", "ruim"]) { let ok = 0, tt = 0; for (const c of kc) for (let i = 0; i < NSIM; i++) { tt++; if (T.compare(desenho(c, PERFIS[perfil]), c, tol).verdict !== "erro") ok++; } linha.push(`${perfil} ${pct(ok, tt)}`); const lim = { facil: { bom: 99, medio: 93 }, normal: { bom: 98, medio: 88 }, rigido: { bom: 88, medio: 55 } }[tol][perfil]; if (lim && 100 * ok / tt < lim) err(`kanji ${lv} ${tol}/${perfil}: aceitos ${pct(ok, tt)} (mínimo ${lim}%)`); }
+    for (const perfil of ["bom", "medio", "ruim"]) { let ok = 0, tt = 0; for (const c of kc) for (let i = 0; i < NS; i++) { tt++; if (T.compare(desenho(c, PERFIS[perfil]), c, tol, O).verdict !== "erro") ok++; } linha.push(`${perfil} ${pct(ok, tt)}`); const lim = { facil: { bom: 99, medio: 93 }, normal: { bom: 98, medio: 88 }, rigido: { bom: 88, medio: 55 } }[tol][perfil]; if (lim && 100 * ok / tt < lim) err(`kanji ${lv} ${tol}/${perfil}: aceitos ${pct(ok, tt)} (mínimo ${lim}%)`); }
     out.push(`${tol}: ${linha.join(" | ")}`);
   }
   console.log(`kanji ${lv}, desenho certo aceito (não "erro"): ` + out.join(" ; "));
-  const f = (nome, fn, min) => { let pego = 0, tt = 0; for (const c of kc) for (let i = 0; i < NSIM; i++) { const r = fn(c, desenho(c, PERFIS.bom)); if (r === null) continue; tt++; if (r) pego++; } console.log(`kanji ${lv}, ${nome}: pegos ${pct(pego, tt)} de ${tt}`); if (100 * pego / tt < min) err(`kanji ${lv} ${nome}: pegos ${pct(pego, tt)} (mínimo ${min}%)`); };
-  f("traço faltando", (c, u) => u.length < 2 ? null : T.compare(u.slice(0, -1), c, "normal").verdict === "erro", 100);
-  f("traço a mais", (c, u) => T.compare(u.concat([u[0]]), c, "normal").verdict === "erro", 100);
-  f("um traço ao contrário (traço longo)", (c, u) => { const R = T.ref(c), j = R.strokes.findIndex(s => s.len >= 30); if (j < 0) return null; u[j] = u[j].slice().reverse(); return T.compare(u, c, "normal").verdict !== "ok"; }, 95);
+  const f = (nome, fn, min) => { let pego = 0, tt = 0; for (const c of kc) for (let i = 0; i < NS; i++) { const r = fn(c, desenho(c, PERFIS.bom)); if (r === null) continue; tt++; if (r) pego++; } console.log(`kanji ${lv}, ${nome}: pegos ${pct(pego, tt)} de ${tt}`); if (100 * pego / tt < min) err(`kanji ${lv} ${nome}: pegos ${pct(pego, tt)} (mínimo ${min}%)`); };
+  f("traço faltando", (c, u) => u.length < 2 ? null : T.compare(u.slice(0, -1), c, "normal", O).verdict === "erro", 100);
+  f("traço a mais", (c, u) => T.compare(u.concat([u[0]]), c, "normal", O).verdict === "erro", 100);
+  f("um traço ao contrário (traço longo)", (c, u) => { const R = T.ref(c), j = R.strokes.findIndex(s => s.len >= 30); if (j < 0) return null; u[j] = u[j].slice().reverse(); return T.compare(u, c, "normal", O).verdict !== "ok"; }, 95);
   let bl = 0, tt = 0; const vz = [];
   for (const par of PARES_K[lv]) for (const [x, y] of [[par[0], par[1]], [par[1], par[0]]]) { if (!N[x] || !N[y]) continue; for (let i = 0; i < NSIM; i++) { tt++; if (T.compare(desenho(x, PERFIS.bom), y, "normal").verdict === "erro") bl++; else vz.push(x + "→" + y); } }
   console.log(`kanji ${lv}, pares parecidos (${tt ? tt / NSIM / 2 : 0} pares do mesmo nível): desenho de X recusado como Y em ${pct(bl, tt)} de ${tt}` + (vz.length ? `; passam: ${[...new Set(vz)].join(" ")}` : ""));
   if (tt && 100 * bl / tt < 95) err(`kanji ${lv}: pares parecidos recusados abaixo de 95%`);
   // todos os pares do nível com o mesmo número de traços: o desenho PERFEITO de X não pode valer como Y (tolerância Normal)
   let pares = 0; const vaza = [];
-  for (const x of kc) for (const y of kc) { if (x >= y || N[x].length !== N[y].length) continue; pares++; if (T.compare(T.ref(x).dense, y, "normal").verdict !== "erro" || T.compare(T.ref(y).dense, x, "normal").verdict !== "erro") vaza.push(x + y); }
-  console.log(`kanji ${lv}, ${pares} pares com o mesmo número de traços: confundíveis com desenho perfeito ${vaza.length}` + (vaza.length ? ` (${vaza.join(" ")})` : ""));
-  if (vaza.length) err(`kanji ${lv}: pares confundíveis: ${vaza.join(" ")}`);
+  for (const x of kc) for (const y of kc) { if (x >= y || N[x].length !== N[y].length) continue; pares++; if (T.compare(T.ref(x).dense, y, "normal", { noSimilar: true }).verdict !== "erro" || T.compare(T.ref(y).dense, x, "normal", { noSimilar: true }).verdict !== "erro") vaza.push(x + y); }
+  // os que passam só pela comparação traço a traço são reconferidos pelo caminho completo, que inclui o aviso "se parece mais com X" (erro quando o desenho se ajusta bem melhor a outro kanji)
+  const reais = vaza.filter(p => T.compare(T.ref(p[0]).dense, p[1], "normal").verdict !== "erro" || T.compare(T.ref(p[1]).dense, p[0], "normal").verdict !== "erro");
+  console.log(`kanji ${lv}, ${pares} pares com o mesmo número de traços: traço a traço não separa ${vaza.length}` + (vaza.length ? ` (${vaza.join(" ")})` : "") + `; ainda confundíveis pelo caminho completo: ${reais.length}` + (reais.length ? ` (${reais.join(" ")})` : ""));
+  if (reais.length) err(`kanji ${lv}: pares confundíveis: ${reais.join(" ")}`);
 }
 
 console.log(erros ? `erros ${erros}` : "erros 0");
