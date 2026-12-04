@@ -116,10 +116,11 @@ const html = fs.readFileSync("tracos.html", "utf8"), mg = html.match(/const KGRU
 const KGRUPOS = mg ? new Function("return " + mg[1])() : {};
 const PARES_K = { N5: ["人入", "右左", "九力", "十七", "日白", "大天", "木本", "小少", "中子", "目日", "千午", "分今", "母毎", "名多"],
                   N2: ["党覚", "貸貨", "復複", "象像", "倍培", "届展", "届歴", "域城", "額領", "械機"],
+                  N1: ["侵浸", "殻穀", "賓浜", "栽裁", "嬢壌", "稼嫁", "鎮慎", "偵慎", "眺跳", "微徴", "酬酔", "兼謙", "概慨", "偏遍", "貢項", "紡妨", "懐壊"],
                   N3: ["最取", "相想", "割害", "求球", "付何", "夫失", "他化", "常堂", "位置", "回国"],
                   N4: ["土士", "字学", "池地", "味妹", "洋羊", "思息", "別列", "待持", "終冬", "有右", "場湯", "借貸", "買売", "紙組", "牛午", "犬太", "夕外", "広仏", "体休", "問間"] };
-for (const lv of ["N5", "N4", "N3", "N2"]) {
-  const NS = lv === "N2" ? 6 : NSIM, O = { noSimilar: true };   // N2 tem 402 kanji: menos repetições e sem a busca de parecidos (que é a parte lenta)
+for (const lv of ["N5", "N4", "N3", "N2", "N1"]) {
+  const NS = lv === "N1" ? 3 : lv === "N2" ? 6 : NSIM, O = { noSimilar: true };   // N2 (402 kanji) e N1 (879): menos repetições e sem a busca de parecidos (que é a parte lenta)
   const N = new Function(fs.readFileSync(`data/kanji-tracos-${lv.toLowerCase()}.js`, "utf8") + `;return KANJI_TRACOS_${lv}`)();
   T.addData(N);
   const lista = KANJI.filter(e => e[1] === lv).map(e => e[0]), kc = Object.keys(N);
