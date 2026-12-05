@@ -196,6 +196,7 @@ const Zonas = (() => {
         <button type="button" data-modo="escolher">Escolher</button>
         <button type="button" data-modo="digitar">Digitar</button>
         <button type="button" data-modo="tocar">${T.tocarBtn}</button>
+        ${T.explorarBtn ? `<button type="button" data-modo="explorar">${T.explorarBtn}</button>` : ""}
       </div>
     </div>
     <div class="setrow">
@@ -226,6 +227,10 @@ const Zonas = (() => {
             <button id="tapspeak" type="button" class="ghost" aria-label="Ouvir a palavra">🔊</button>
             <button id="tiphint" type="button" class="ghost">Ver o significado (sem ponto)</button>
           </div>
+        </div>
+        <div id="xbox" hidden>
+          <div id="xscenes" class="seg" role="group" aria-label="Ver outra parte do desenho"></div>
+          <div id="xinfo" class="xinfo" aria-live="polite"></div>
         </div>
         <div id="fb" class="fb" aria-live="polite"></div>
         <div class="row">
@@ -350,6 +355,8 @@ const Zonas = (() => {
     }
 
     // estado e rodada
+    const MODES = ["escolher", "digitar", "tocar"].concat(T.explorarBtn ? ["explorar"] : []);   // "explorar" só nos jogos que ligam o botão (T.explorarBtn)
+    const QUIT0 = $("#quit").textContent;
     const S = { vista: D.VORDER[0], modo: "escolher", furi: true, scene: null, qs: [], qi: 0, right: 0, wrong: [], locked: true, answered: false, hinted: false };
     function makeRound() {
       const vs = D.VISTAS[S.vista]; let pick;
@@ -365,7 +372,7 @@ const Zonas = (() => {
       const pf = D.PREFER || [];       // PREFER: grupos usados primeiro ao completar (ordem estável)
       return same.concat(shuffle(ZONES.filter(x => x.g !== z.g && ok(x))).sort((a, b) => (pf.includes(a.g) ? 0 : 1) - (pf.includes(b.g) ? 0 : 1))).slice(0, 3);
     }
-    const setPanel = m => { $("#opts").hidden = m !== "escolher"; $("#typed").hidden = m !== "digitar"; $("#tapbox").hidden = m !== "tocar"; };
+    const setPanel = m => { $("#opts").hidden = m !== "escolher"; $("#typed").hidden = m !== "digitar"; $("#tapbox").hidden = m !== "tocar"; $("#xbox").hidden = m !== "explorar"; };
     function hud() { $("#prog").textContent = `${T.unit[0].toUpperCase() + T.unit.slice(1)} ${S.qi + 1} de ${S.qs.length}`; $("#score").textContent = `${S.right} acerto${S.right === 1 ? "" : "s"}`; }
     function speakBtn(w) {
       const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = "🔊"; b.setAttribute("aria-label", "Ouvir " + w.kana);
@@ -422,7 +429,53 @@ const Zonas = (() => {
       if (!ok) { const al = (ALIAS.get(z.k) || []).find(w => matchWord(w, raw)); if (al) { ok = true; note = `Certo! (${al.kj} também vale)`; } }
       $("#ans").disabled = true; $("#send").disabled = true; clearOv(); putOv(z, ok ? "ok" : "bad"); conclude(ok, z, { note });
     }
+    // ---------- modo Explorar (sem jogo: sem pergunta, ponto, recorde nem stats) ----------
+    const X = { busy: false };
+    const scenesFor = v => { const vs = D.VISTAS[v]; if (vs.scenes) return vs.scenes.slice(); const ks = Object.keys(vs.quota || {}); return D.ORDER.filter(s => ks.includes(s) || ks.includes(D.GROUP[s])); };
+    function xSentence(z) {
+      if (typeof SENTENCES === "undefined" || typeof KDHL === "undefined") return null;
+      for (const s of SENTENCES) if (s[3].includes(z.k)) { const sp = KDHL.find(s[0], z.k); if (sp && sp.length) return { s, sp }; }
+      return null;
+    }
+    function xInfo(z) {
+      const bx = $("#xinfo"); bx.replaceChildren();
+      if (!z) { const p = document.createElement("p"); p.className = "xhint"; p.textContent = T.xhint || "Toque numa parte do desenho para ver o nome."; bx.append(p); return; }
+      const a = document.createElement("div"); a.className = "xword"; a.append(wordEl(z.w, S.furi)); if (hasTTS()) a.append(speakBtn(z.w));
+      const b = document.createElement("div"); b.className = "xpt"; b.lang = "pt"; b.textContent = z.w.pt;
+      bx.append(a, b);
+      const ex = xSentence(z);
+      if (ex) {
+        const c = document.createElement("div"); c.className = "xsent";
+        const j = document.createElement("div"); j.className = "xjp"; j.lang = "ja"; KDHL.fill(j, ex.s[0], ex.sp);
+        const p = document.createElement("div"); p.className = "xpt2"; p.lang = "pt"; p.textContent = ex.s[2];
+        c.append(j, p); bx.append(c);
+      }
+    }
+    const xMark = () => root.querySelectorAll("[data-xs]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.xs === S.scene)));
+    async function xGo(s) {
+      if (X.busy || s === S.scene) return;
+      X.busy = true; clearOv(); xInfo(null);
+      await goScene(s); setTapMode(true); xMark(); X.busy = false;
+    }
+    function xScenes() {
+      const bx = $("#xscenes"), list = scenesFor(S.vista); bx.replaceChildren(); bx.hidden = list.length < 2;
+      list.forEach(s => {
+        const b = document.createElement("button"); b.type = "button"; b.dataset.xs = s; b.textContent = D.SCENES[s].xname || D.SCENES[s].tag;
+        b.onclick = () => xGo(s); bx.append(b);
+      });
+    }
+    async function startExplore() {
+      Object.assign(S, { qs: [], qi: 0, right: 0, wrong: [], locked: false, answered: false });
+      $("#game").dataset.modo = "explorar";
+      show("game");
+      $("#prog").textContent = "Explorar"; $("#score").textContent = ""; $("#quit").textContent = "Voltar ao menu";
+      $("#next").hidden = true; $("#fb").textContent = ""; $("#fb").className = "fb";
+      setPanel("explorar"); $("#ask").textContent = T.ask4 || "Explore à vontade: toque numa parte do desenho. Aqui não vale ponto.";
+      clearOv(); xInfo(null); xScenes();
+      X.busy = true; await goScene(scenesFor(S.vista)[0]); setTapMode(true); xMark(); X.busy = false;
+    }
     function onTap(t) {
+      if (S.modo === "explorar") { if (X.busy || $("#game").hidden) return; clearOv(); putOv(t, "ok"); xInfo(t); return; }
       if (S.locked || S.modo !== "tocar") return; const z = S.qs[S.qi].z;
       const ok = t === z || ancestors(t).includes(z.k);
       clearOv(); putOv(z, "ok"); if (!ok && t.s === z.s) putOv(t, "bad");
@@ -434,6 +487,8 @@ const Zonas = (() => {
       Object.assign(S, { qs: makeRound(), qi: 0, right: 0, wrong: [] });
       $("#game").dataset.modo = S.modo;
       ls.set(`kd-${PX}-vista`, S.vista); ls.set(`kd-${PX}-modo`, S.modo); ls.set(`kd-${PX}-furi`, S.furi);
+      $("#quit").textContent = QUIT0;
+      if (S.modo === "explorar") return startExplore();
       show("game"); showQ();
     }
     function finish() {
@@ -462,14 +517,14 @@ const Zonas = (() => {
 
     // ligações
     const sv = ls.get(`kd-${PX}-vista`), sm = ls.get(`kd-${PX}-modo`);
-    if (D.VISTAS[sv]) S.vista = sv; if (["escolher", "digitar", "tocar"].includes(sm)) S.modo = sm;
+    if (D.VISTAS[sv]) S.vista = sv; if (MODES.includes(sm)) S.modo = sm;
     S.furi = ls.get(`kd-${PX}-furi`) !== false; $("#furi").checked = S.furi;
     setSeg("vista", S.vista); setSeg("modo", S.modo); recLine();
     root.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => { S.vista = b.dataset.vista; setSeg("vista", S.vista); recLine(); });
     root.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { S.modo = b.dataset.modo; setSeg("modo", S.modo); });
     $("#furi").onchange = e => { S.furi = e.target.checked; };
     $("#go").onclick = start; $("#again").onclick = start; $("#home").onclick = menu;
-    $("#quit").onclick = () => { clearOv(); setTapMode(false); menu(); };
+    $("#quit").onclick = () => { if (X.busy) return; clearOv(); setTapMode(false); menu(); };
     $("#next").onclick = next; $("#send").onclick = onSend;
     $("#tapspeak").onclick = () => AyumiTTS.speak(S.qs[S.qi].z.w.kana);
     $("#tiphint").onclick = () => { S.hinted = true; $("#tiphint").disabled = true; $("#tiphint").textContent = S.qs[S.qi].z.w.pt; };

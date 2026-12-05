@@ -221,7 +221,7 @@ function bkCheck(k, raw) {
   } else if (k === "kd-corpo-vista") {
     if (!["corpo", "rosto", "orgaos", "tudo"].includes(v)) return "vista do Karada Meguri inválida";
   } else if (k === "kd-corpo-modo") {
-    if (!["escolher", "digitar", "tocar"].includes(v)) return "modo do Karada Meguri inválido";
+    if (!["escolher", "digitar", "tocar", "explorar"].includes(v)) return "modo do Karada Meguri inválido";
   } else if (k === "kd-corpo-furi") {
     if (typeof v !== "boolean") return "furigana do Karada Meguri inválido";
   } else if (k === "kd-kurashi-vista") {

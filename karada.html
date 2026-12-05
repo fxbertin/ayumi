@@ -48,16 +48,18 @@
 
 <main id="app"></main>
 
-<footer>Cada rodada tem até 10 partes. No modo “Tocar”, o desenho vira de costas ou se aproxima sozinho. Os órgãos estão em posições esquemáticas, só para estudar os nomes. Atalhos: 1–4 respondem, Enter avança.</footer>
+<footer>Cada rodada tem até 10 partes. No modo “Tocar”, o desenho vira de costas ou se aproxima sozinho. Os órgãos estão em posições esquemáticas, só para estudar os nomes. No modo “Explorar” não há perguntas nem pontos: toque numa parte para ver o nome, ouvir e ler uma frase. Atalhos: 1–4 respondem, Enter avança.</footer>
 
 <script src="data/words.js"></script>
+<script src="data/sentences.js"></script>
+<script src="data/highlight.js"></script>
 <script src="data/zonas.js"></script>
 <script src="data/body.js"></script>
 <script src="tts.js"></script>
 <script>
 window.KARADA = Zonas.mount(document.getElementById("app"), {
   prefix: "corpo", data: BODY, aria: "Desenho esquemático do corpo humano",
-  text: { unit: "parte", tocarBtn: "Tocar na parte", ask1: "Que parte está piscando?", ask2: "Como se diz esta parte? Digite em hiragana ou romaji (kanji também vale).", ask3: "Toque na parte do corpo que esta palavra nomeia." }
+  text: { unit: "parte", tocarBtn: "Tocar na parte", explorarBtn: "Explorar", ask1: "Que parte está piscando?", ask2: "Como se diz esta parte? Digite em hiragana ou romaji (kanji também vale).", ask3: "Toque na parte do corpo que esta palavra nomeia." }
 });
 </script>
 </body>

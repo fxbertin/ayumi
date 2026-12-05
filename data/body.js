@@ -101,11 +101,11 @@ const BODY = (() => {
   z("爪|つめ", "m", "nl", dedos.map(([x, top]) => R(flip(x + 22) + 3, top + 6, 16, 24, 7)).concat([E(flip(180), 296, 8, 11)]));
 
   const SCENES = {
-    f: { tag: "Corpo · de frente" },
-    b: { tag: "Corpo · de costas", flip: "f" },
-    r: { tag: "Rosto", parent: "f", box: HEAD },
-    o: { tag: "Órgãos · posições aproximadas", parent: "f", box: TORSO },
-    m: { tag: "Mão · palma e costas da mão", parent: "f", box: MAO },
+    f: { tag: "Corpo · de frente", xname: "Frente" },
+    b: { tag: "Corpo · de costas", flip: "f", xname: "Costas" },
+    r: { tag: "Rosto", parent: "f", box: HEAD, xname: "Rosto" },
+    o: { tag: "Órgãos · posições aproximadas", parent: "f", box: TORSO, xname: "Órgãos" },
+    m: { tag: "Mão · palma e costas da mão", parent: "f", box: MAO, xname: "Mão" },
   };
   const VISTAS = {
     corpo: { name: "Corpo", scenes: ["f", "b", "m"] },

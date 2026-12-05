@@ -39,3 +39,15 @@ a{color:inherit}
 @media (max-width:620px){.kgrid{grid-template-columns:1fr}#stage{max-height:40vh}#game[data-modo=tocar] #stage{max-height:56vh}#opts.opts{grid-template-columns:1fr 1fr;margin:8px 0}.tapword{font-size:2rem}}
 /* as vistas passam para a linha de baixo quando não cabem (6 botões não cabiam em 390px e ficavam cortados) */
 #vistas{flex-wrap:wrap;max-width:100%}
+/* modo Explorar (sem jogo): botões de cena e ficha da parte tocada */
+#game[data-modo=explorar] .top .stamp{display:none}
+#xscenes{margin:0 0 12px;max-width:100%}
+.xinfo{min-height:9em}
+.xhint{color:var(--muted);margin:0}
+.xword{font-size:2.4rem;line-height:1.7;font-weight:600}
+.xword rt{font-size:.9rem;font-weight:400}
+.xword button{margin-left:10px;font-size:1rem;vertical-align:middle}
+.xpt{font-size:1.15rem;margin-bottom:10px}
+.xsent{border-top:1.5px solid var(--line);padding-top:8px}
+.xjp{font-size:1.3rem;line-height:1.6}
+.xpt2{color:var(--muted)}
