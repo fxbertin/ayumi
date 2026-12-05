@@ -47,6 +47,10 @@
 .prompt{padding:14px 16px}
 .prompt .big{margin:0}
 .prompt .sub{color:var(--muted);margin-top:4px}
+.prompt .ex{margin-top:8px;padding-top:8px;border-top:1px solid var(--line,rgba(128,128,128,.3));font-size:.95rem;text-align:left}
+.prompt .ex div{margin:2px 0}
+.prompt .ex .w{font-weight:600}
+.prompt .ex .m{color:var(--muted)}
 #pad{display:block;width:min(100%,360px);aspect-ratio:1/1;margin:14px auto 6px;background:var(--card);border:1.5px solid var(--line);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 #pad .gr{stroke:var(--line);stroke-width:.5;stroke-dasharray:2 2;fill:none}
 #pad path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -106,7 +110,7 @@ a{color:inherit}
       <button id="rev" type="button" class="ghost" hidden>Revisar os que errei</button>
     </div>
     <p id="msg" class="feedback" aria-live="polite"></p>
-    <p id="ktip" class="hint" hidden>Em kanji, a dica é o significado e as leituras (kun e on).</p>
+    <p id="ktip" class="hint" hidden>Em kanji, a dica é o significado, as leituras (kun e on) e palavras de exemplo com o kanji escondido (＿).</p>
     <h2 id="th">Seu progresso</h2>
     <div id="tiles" class="tiles" aria-label="Situação de cada kana"></div>
     <p class="hint" id="tleg"></p>
@@ -121,6 +125,7 @@ a{color:inherit}
     <div class="card prompt">
       <div id="pbig" class="big" lang="ja"></div>
       <div id="psub" class="sub"></div>
+      <div id="pex" class="ex" hidden></div>
     </div>
     <svg id="pad" viewBox="0 0 109 109" role="img" aria-label="Área de desenho">
       <g id="grid"><rect class="gr" x="1" y="1" width="107" height="107"/><line class="gr" x1="54.5" y1="1" x2="54.5" y2="108"/><line class="gr" x1="1" y1="54.5" x2="108" y2="54.5"/></g>
@@ -278,7 +283,7 @@ const S = { queue: [], i: 0, ch: "", strokes: [], idx: 0, fails: 0, drawing: fal
 const loadJs = src => new Promise((ok, no) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = () => no(new Error(src)); document.head.append(e); });
 const KT = { N5: () => typeof KANJI_TRACOS_N5 === "undefined" ? null : KANJI_TRACOS_N5, N4: () => typeof KANJI_TRACOS_N4 === "undefined" ? null : KANJI_TRACOS_N4, N3: () => typeof KANJI_TRACOS_N3 === "undefined" ? null : KANJI_TRACOS_N3, N2: () => typeof KANJI_TRACOS_N2 === "undefined" ? null : KANJI_TRACOS_N2, N1: () => typeof KANJI_TRACOS_N1 === "undefined" ? null : KANJI_TRACOS_N1 };
 let KMETA = null, METAP = null; const KDATA = {}, KREADY = new Set();
-const loadMeta = () => METAP || (METAP = (typeof KANJI === "undefined" ? loadJs("data/kanji.js") : Promise.resolve()).then(() => { KMETA = new Map(KANJI.map(e => [e[0], e])); }).catch(e => { METAP = null; throw e; }));
+const loadMeta = () => METAP || (METAP = Promise.all([typeof KANJI === "undefined" ? loadJs("data/kanji.js") : 0, typeof KANJI_EX === "undefined" ? loadJs("data/kanji-ex.js").catch(() => 0) : 0]).then(() => { KMETA = new Map(KANJI.map(e => [e[0], e])); }).catch(e => { METAP = null; throw e; }));
 function ensureKanji(lv) {
   if (!KDATA[lv]) KDATA[lv] = Promise.all([loadMeta(), KT[lv]() ? 0 : loadJs(`data/kanji-tracos-${lv.toLowerCase()}.js`)])
     .then(() => { Tracos.addData(KT[lv]()); KREADY.add(lv); }).catch(e => { delete KDATA[lv]; throw e; });
@@ -293,6 +298,19 @@ const prog = () => ls.get("kd-tracos", {});
 const hoje = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const kinfo = c => { const e = KMETA && KMETA.get(c); return e ? { mean: e[4], kun: e[2].join("、") || "—", on: e[3].join("、") || "—" } : null; };
+// palavras de exemplo (data/kanji-ex.js): a 1ª leitura kun e a 1ª on que não sejam raras; em De memória o kanji some da palavra (＿)
+function setEx(c, mask) {
+  const box = $("#pex"); box.replaceChildren(); box.hidden = true;
+  const L = typeof KANJI_EX === "undefined" ? null : KANJI_EX[c]; if (!L) return;
+  const pick = ["kun", "on"].map(t => L.find(x => x[1] === t && !x[5])).filter(Boolean);
+  for (const x of pick) {
+    const d = document.createElement("div"), w = document.createElement("span"), m = document.createElement("span");
+    w.className = "w"; w.lang = "ja"; w.textContent = mask ? x[2].split(c).join("＿") + " · " + x[3] : x[2] + " · " + x[3];
+    m.className = "m"; m.lang = "pt-BR"; m.textContent = " — " + x[4];
+    d.append(w, m); box.append(d);
+  }
+  box.hidden = !pick.length;
+}
 const romaOf = c => (kinfo(c) ? kinfo(c).mean : null) || ROMA[c] || ROMA[c.replace(/[\u30a1-\u30f6]/g, x => String.fromCharCode(x.charCodeAt(0) - 0x60))] || c;
 
 function chipset(el, map, cur, on) {
@@ -353,6 +371,7 @@ function show() {
   const kj = Tracos.script(S.ch) === "kanji", canSpeak = TTS && !kj && !/[っッー]/.test(S.ch); $("#speak").hidden = !canSpeak;
   const big = $("#pbig"), sub = $("#psub");
   sub.removeAttribute("lang");
+  setEx(S.ch, m === "memoria"); if (!kj) $("#pex").hidden = true;
   const ki = kj ? kinfo(S.ch) : null, nt = n === 1 ? "1 traço" : n + " traços";
   if (kj && m === "memoria") { big.lang = "pt-BR"; big.textContent = ki.mean; sub.lang = "ja"; sub.textContent = `kun: ${ki.kun}　on: ${ki.on} · ${nt}`; }
   else if (kj) { big.lang = "ja"; big.textContent = S.ch; sub.lang = "pt-BR"; sub.textContent = `${ki.mean} · kun: ${ki.kun} · on: ${ki.on} · ${nt}`; }
@@ -455,7 +474,7 @@ function conferir() {
   fb.className = "fb " + (r.verdict === "ok" ? "ok" : r.verdict === "quase" ? "q" : "bad");
   const b = document.createElement("b"); b.textContent = `${titulo} `; const k = document.createElement("span"); k.lang = "ja"; k.style.fontSize = "1.4rem"; k.textContent = S.ch; fb.append(b, k);
   if (r.notes.length) { const ul = document.createElement("ul"); r.notes.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.append(li); }); fb.append(ul); }
-  $("#pbig").lang = "ja"; $("#pbig").textContent = S.ch; $("#psub").lang = "pt-BR"; $("#psub").textContent = `${romaOf(S.ch)} · verde: o modelo · preto: o seu desenho · vermelho: traço com problema`;
+  if (Tracos.script(S.ch) === "kanji") setEx(S.ch, false); $("#pbig").lang = "ja"; $("#pbig").textContent = S.ch; $("#psub").lang = "pt-BR"; $("#psub").textContent = `${romaOf(S.ch)} · verde: o modelo · preto: o seu desenho · vermelho: traço com problema`;
   if (DEBUG) { $("#dbg").hidden = false; $("#dbg").textContent = r.strokes.map((s, j) => s.m ? `traço ${j + 1}: ${s.status} média ${s.m.pos.toFixed(1)} máx ${s.m.mx.toFixed(1)} ângulo ${s.m.ang.toFixed(0)}°` : `traço ${j + 1}: ${s.status}`).join("\n") + `\nescala ${r.transform.s.toFixed(2)}`; }
   // progresso
   const pr = prog(), e = pr[S.ch] || { a: 0, t: 0, l: "e", d: "" };
