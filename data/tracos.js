@@ -131,8 +131,8 @@ const Tracos = (function () {
     return c;
   }
 
-  // Comparação final (modo De memória): todos os traços, com ajuste de tamanho e posição.
-  function compare(user, ch, tolName, opts) {
+  // Comparação traço a traço (forma padrão): todos os traços, com ajuste de tamanho e posição.
+  function judge(user, ch, tolName, opts) {
     opts = opts || {};
     const R = ref(ch), tol = TOL[tolName] || TOL.normal;
     const n = R.strokes.length, m = user.length;
@@ -187,6 +187,70 @@ const Tracos = (function () {
     return { verdict, strokes: st, notes, similar, transform: { s: nm.s, tx: nm.tx, ty: nm.ty }, n, m };
   }
 
+  // Formas alternativas (só em De memória): kana em que dois traços vizinhos do modelo podem ser escritos num movimento só.
+  // ALT[kana] = índice (0-based) do traço do modelo que se liga ao seguinte (き: o 3º no 4º; さ: o 2º no 3º).
+  const ALT = { "き": 2, "ぎ": 2, "さ": 1, "ざ": 1 };
+  const RANK = { ok: 0, soft: 1, ordem: 2, rev: 3, wrong: 4, extra: 5 };
+
+  // Desenho com um traço a menos: corta o traço ligado onde o modelo termina o traço i e começa o i+1
+  // (o trecho de ligação fica de fora) e confere as duas metades pelo mesmo motor. Devolve null se não serve.
+  function desligar(user, ch, tolName, opts) {
+    const R = ref(ch), i = ALT[ch], n = R.strokes.length, m = user.length;
+    if (i === undefined || !R || m !== n - 1 || i >= m) return null;
+    const tol = TOL[tolName] || TOL.normal;
+    const nm = normalize(user, R.bbox);
+    const D = resample(nm.strokes[i], 200), a = R.dense[i], b = R.dense[i + 1];
+    const E = a[a.length - 1], S = b[0], dE = q => Math.hypot(q[0] - E[0], q[1] - E[1]), dS = q => Math.hypot(q[0] - S[0], q[1] - S[1]);
+    const cum = [0]; for (let k = 1; k < D.length; k++) cum.push(cum[k - 1] + Math.hypot(D[k][0] - D[k - 1][0], D[k][1] - D[k - 1][1]));
+    const minA = 6, la = R.strokes[i].len * 0.35, lb = R.strokes[i + 1].len * 0.35;
+    // menor custo dE(p1) + dS(p2) com p1 < p2 (mínimo corrido)
+    let best = null, bp = -1, bc = 1e9;
+    for (let k = 1; k < D.length; k++) {
+      const c1 = dE(D[k - 1]);
+      if (cum[k - 1] >= la && k - 1 >= minA && c1 < bc) { bc = c1; bp = k - 1; }
+      if (bp >= 0 && cum[D.length - 1] - cum[k] >= lb && D.length - 1 - k >= minA) {
+        const c = bc + dS(D[k]); if (!best || c < best.c) best = { c, p1: bp, p2: k };
+      }
+    }
+    if (!best) return null;
+    const A = D.slice(0, best.p1 + 1), B = D.slice(best.p2);
+    const cut = nm.strokes.slice(0, i).concat([A, B], nm.strokes.slice(i + 1));
+    // proteção: se o desenho inteiro (m traços) se ajusta por inteiro a outro kana com a mesma contagem e melhor do que ao pedido
+    // (cortado), não vale (ま no lugar de き); o desenho ligado de verdade se ajusta melhor ao kana pedido
+    if (!opts.noSimilar) { const f = findSimilar(nm.strokes.map(prep), ch, tol); if (f && f.mean < fit(cut.map(prep), R, tol).mean) return null; }
+    const r = judge(cut, ch, tolName, { noSimilar: true });
+    if (r.verdict === "erro" || r.strokes.some(x => x.status === "ordem")) return null;   // as metades têm de cair nos traços i e i+1 (um traço faltando não vale)
+    // volta à numeração do desenho: o traço ligado fica com a pior das duas metades
+    const st = [];
+    for (let j = 0; j < m; j++) {
+      if (j < i) st.push(r.strokes[j]);
+      else if (j === i) st.push(RANK[r.strokes[i + 1].status] > RANK[r.strokes[i].status] ? r.strokes[i + 1] : r.strokes[i]);
+      else st.push(r.strokes[j + 1]);
+    }
+    const notes = [];
+    st.forEach((s, j) => {
+      if (s.status === "wrong") notes.push(`Traço ${j + 1}: a forma ou a posição está longe do modelo.`);
+      else if (s.status === "ordem") notes.push(`Traço ${j + 1}: esse é o traço ${s.k + 1} do modelo (ordem trocada).`);
+      else if (s.status === "soft") notes.push(`Traço ${j + 1}: quase, mas um pouco torto.`);
+    });
+    notes.push(`Forma alternativa aceita: você ligou o traço ${i + 1} ao seguinte num movimento só (o modelo os escreve separados).`);
+    if (SMALL.has(ch)) notes.push("Kana pequeno: escreva menor e mais baixo, no canto inferior esquerdo da casa (aqui só a forma é conferida).");
+    // transformação do desenho original para o espaço do modelo: primeiro nm, depois o ajuste do desenho cortado
+    const s2 = r.transform.s, transform = { s: nm.s * s2, tx: nm.tx * s2 + r.transform.tx, ty: nm.ty * s2 + r.transform.ty };
+    return { verdict: r.verdict, strokes: st, notes, similar: null, transform, n, m, alt: true };
+  }
+
+  // Comparação final (modo De memória): forma padrão e, se ela não passa, a forma alternativa (traços ligados).
+  function compare(user, ch, tolName, opts) {
+    opts = opts || {};
+    const r = judge(user, ch, tolName, opts);
+    if (r.verdict === "erro" && !opts.noAlt && ALT[ch] !== undefined && ref(ch) && user.length === ref(ch).strokes.length - 1) {
+      const a = desligar(user, ch, tolName, opts);
+      if (a) return a;
+    }
+    return r;
+  }
+
   const SMALL = new Set([..."ぁぃぅぇぉゃゅょっァィゥェォャュョッ"]);
 
   // Distância média do desenho (ajustado ao modelo R) e se todos os traços passam.
@@ -213,7 +277,7 @@ const Tracos = (function () {
     return best;
   }
 
-  const api = { N, TOL, setData, addData, parse, resample, length, bbox, ref, has, script, normalize, checkStroke, compare, cmpStroke };
+  const api = { N, TOL, setData, addData, parse, resample, length, bbox, ref, has, script, normalize, checkStroke, compare, cmpStroke, ALT, desligar };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   return api;
 })();
