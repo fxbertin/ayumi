@@ -263,14 +263,14 @@ const CASA = (() => {
   dec("objetos", "ic2", [E(310, 563, 6, 6), E(332, 563, 6, 6), E(354, 563, 6, 6)]);
 
   const SCENES = {
-    casa: { tag: "Casa · corte de dois andares" },
-    sala: { tag: "Sala", parent: "casa", box: [60, 270, 200, 300] },
-    quarto: { tag: "Quarto", parent: "casa", box: [0, 110, 200, 300] },
-    washitsu: { tag: "Casa japonesa · 和室", parent: "casa", box: [0, 300, 200, 300] },
-    cozinha: { tag: "Cozinha", parent: "casa", box: [180, 300, 200, 300] },
-    mesa: { tag: "Mesa posta · vista de cima", parent: "cozinha", box: [100, 330, 200, 300] },
-    banheiro: { tag: "Banheiro e limpeza", parent: "casa", box: [180, 100, 200, 300] },
-    objetos: { tag: "Objetos do dia a dia · mesa vista de cima" },
+    casa: { tag: "Casa · corte de dois andares", xname: "Casa" },
+    sala: { tag: "Sala", xname: "Sala", parent: "casa", box: [60, 270, 200, 300] },
+    quarto: { tag: "Quarto", xname: "Quarto", parent: "casa", box: [0, 110, 200, 300] },
+    washitsu: { tag: "Casa japonesa · 和室", xname: "和室", parent: "casa", box: [0, 300, 200, 300] },
+    cozinha: { tag: "Cozinha", xname: "Cozinha", parent: "casa", box: [180, 300, 200, 300] },
+    mesa: { tag: "Mesa posta · vista de cima", xname: "Mesa posta", parent: "cozinha", box: [100, 330, 200, 300] },
+    banheiro: { tag: "Banheiro e limpeza", xname: "Banheiro", parent: "casa", box: [180, 100, 200, 300] },
+    objetos: { tag: "Objetos do dia a dia · mesa vista de cima", xname: "Objetos" },
   };
   const VISTAS = {
     casa: { name: "Casa", scenes: ["casa"] },

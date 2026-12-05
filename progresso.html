@@ -227,13 +227,13 @@ function bkCheck(k, raw) {
   } else if (k === "kd-kurashi-vista") {
     if (!["casa", "moveis", "cozinha", "banheiro", "objetos", "tudo"].includes(v)) return "vista do Kurashi Meguri inválida";
   } else if (k === "kd-kurashi-modo") {
-    if (!["escolher", "digitar", "tocar"].includes(v)) return "modo do Kurashi Meguri inválido";
+    if (!["escolher", "digitar", "tocar", "explorar"].includes(v)) return "modo do Kurashi Meguri inválido";
   } else if (k === "kd-kurashi-furi") {
     if (typeof v !== "boolean") return "furigana do Kurashi Meguri inválido";
   } else if (k === "kd-densetsu-vista") {
     if (!["natureza", "castelo", "herois", "magia", "monstros", "tudo"].includes(v)) return "vista do Densetsu Meguri inválida";
   } else if (k === "kd-densetsu-modo") {
-    if (!["escolher", "digitar", "tocar"].includes(v)) return "modo do Densetsu Meguri inválido";
+    if (!["escolher", "digitar", "tocar", "explorar"].includes(v)) return "modo do Densetsu Meguri inválido";
   } else if (k === "kd-densetsu-furi") {
     if (typeof v !== "boolean") return "furigana do Densetsu Meguri inválido";
   } else if (k === "kd-numeros-modo") {

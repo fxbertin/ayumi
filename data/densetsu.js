@@ -390,13 +390,13 @@ const DENSETSU = (() => {
   dec("monstros", "white", [G([[322, 563], [326, 571], [330, 565]]), G([[340, 568], [344, 576], [348, 569]]), G([[356, 568], [359, 575], [363, 566]])]);
 
   const SCENES = {
-    mapa: { tag: "Mapa da aventura" },
-    castelo: { tag: "Castelo · pátio", parent: "mapa", box: [145, 98, 110, 165] },
-    floresta: { tag: "Floresta e bichos", parent: "mapa", box: [0, 240, 130, 195] },
-    heroi: { tag: "Herói e equipamento" },
-    mago: { tag: "Mago e magia" },
-    tesouro: { tag: "Tesouro · mesa vista de cima" },
-    monstros: { tag: "Monstros" },
+    mapa: { tag: "Mapa da aventura", xname: "Mapa" },
+    castelo: { tag: "Castelo · pátio", xname: "Castelo", parent: "mapa", box: [145, 98, 110, 165] },
+    floresta: { tag: "Floresta e bichos", xname: "Floresta", parent: "mapa", box: [0, 240, 130, 195] },
+    heroi: { tag: "Herói e equipamento", xname: "Herói" },
+    mago: { tag: "Mago e magia", xname: "Mago" },
+    tesouro: { tag: "Tesouro · mesa vista de cima", xname: "Tesouro" },
+    monstros: { tag: "Monstros", xname: "Monstros" },
   };
   const VISTAS = {
     natureza: { name: "Natureza", scenes: ["mapa", "floresta"] },

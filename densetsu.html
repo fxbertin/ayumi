@@ -186,13 +186,15 @@
 <footer>Cada rodada tem até 10 itens. No modo “Tocar”, o desenho se aproxima do castelo ou da floresta sozinho. As posições são esquemáticas, só para estudar os nomes. Ao digitar, o mesmo nome com outra palavra (ドラゴン, お化け, 薬, 宝, 英雄) também vale. Atalhos: 1–4 respondem, Enter avança.</footer>
 
 <script src="data/words.js"></script>
+<script src="data/sentences.js"></script>
+<script src="data/highlight.js"></script>
 <script src="data/zonas.js"></script>
 <script src="data/densetsu.js"></script>
 <script src="tts.js"></script>
 <script>
 window.DENSETSU_GAME = Zonas.mount(document.getElementById("app"), {
   prefix: "densetsu", data: DENSETSU, aria: "Desenho esquemático de um mundo de fantasia: mapa, castelo, floresta, heróis, magos e monstros",
-  text: { unit: "item", tocarBtn: "Tocar no desenho", ask1: "Que lugar, criatura ou objeto está piscando?", ask2: "Como se diz isto? Digite em hiragana ou romaji (kanji também vale).", ask3: "Toque no lugar ou objeto que esta palavra nomeia." }
+  text: { unit: "item", tocarBtn: "Tocar no desenho", explorarBtn: "Explorar", ask4: "Explore à vontade: toque num lugar, criatura ou objeto do desenho. Aqui não vale ponto.", xhint: "Toque num lugar, criatura ou objeto do desenho para ver o nome.", ask1: "Que lugar, criatura ou objeto está piscando?", ask2: "Como se diz isto? Digite em hiragana ou romaji (kanji também vale).", ask3: "Toque no lugar ou objeto que esta palavra nomeia." }
 });
 </script>
 </body>

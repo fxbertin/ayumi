@@ -50,13 +50,15 @@
 <footer>Cada rodada tem até 10 itens. No modo “Tocar”, o desenho se aproxima do cômodo sozinho. As posições são esquemáticas, só para estudar os nomes. Ao digitar, o mesmo lugar com outro nome (リビング, キッチン, お風呂, ドア) também vale. Atalhos: 1–4 respondem, Enter avança.</footer>
 
 <script src="data/words.js"></script>
+<script src="data/sentences.js"></script>
+<script src="data/highlight.js"></script>
 <script src="data/zonas.js"></script>
 <script src="data/casa.js"></script>
 <script src="tts.js"></script>
 <script>
 window.KURASHI = Zonas.mount(document.getElementById("app"), {
   prefix: "kurashi", data: CASA, aria: "Desenho esquemático de uma casa, seus cômodos e objetos",
-  text: { unit: "item", tocarBtn: "Tocar no desenho", ask1: "Que lugar ou objeto está piscando?", ask2: "Como se diz isto? Digite em hiragana ou romaji (kanji também vale).", ask3: "Toque no lugar ou objeto que esta palavra nomeia." }
+  text: { unit: "item", tocarBtn: "Tocar no desenho", explorarBtn: "Explorar", ask4: "Explore à vontade: toque num lugar ou objeto do desenho. Aqui não vale ponto.", xhint: "Toque num lugar ou objeto do desenho para ver o nome.", ask1: "Que lugar ou objeto está piscando?", ask2: "Como se diz isto? Digite em hiragana ou romaji (kanji também vale).", ask3: "Toque no lugar ou objeto que esta palavra nomeia." }
 });
 </script>
 </body>

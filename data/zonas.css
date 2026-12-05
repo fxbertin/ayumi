@@ -41,7 +41,7 @@ a{color:inherit}
 #vistas{flex-wrap:wrap;max-width:100%}
 /* modo Explorar (sem jogo): botões de cena e ficha da parte tocada */
 #game[data-modo=explorar] .top .stamp{display:none}
-#xscenes{margin:0 0 12px;max-width:100%}
+#xscenes{display:flex;flex-wrap:wrap;width:fit-content;margin:0 0 12px;max-width:100%}
 .xinfo{min-height:9em}
 .xhint{color:var(--muted);margin:0}
 .xword{font-size:2.4rem;line-height:1.7;font-weight:600}
