@@ -52,7 +52,12 @@ a{color:inherit}
 #feed-list .sk-k{font-size:3rem}
 #feed-list .sk-m{font-size:1.15rem}
 #feed-list .sk .rd-box{grid-column:2}
-.sk-w{grid-column:2;font-size:.9rem;justify-self:start}
+.sk-w{font-size:.9rem}
+.sk-act{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-self:start}
+.sk-act .sw-star{padding:2px 10px;font-size:1.05rem;line-height:1.2}
+.ans-card .sw-star{margin-left:8px;padding:2px 10px;font-size:1.05rem;line-height:1.2}
+#kdeck-clear{margin-top:6px}
+.feed-empty{color:var(--muted);padding:16px 0}
 .rd-list{margin:2px 0 10px 4px;font-size:.95rem}
 </style>
 </head>
@@ -77,6 +82,8 @@ a{color:inherit}
       <button id="feed-open" type="button" class="primary">∞ Rolagem infinita</button>
     </div>
     <p id="msg" class="feedback" aria-live="polite"></p>
+    <p class="hint">Toque em ☆ ao lado de um kanji para guardá-lo no <b>Meu deck</b>; ele aparece na lista de níveis e também no Kakikata.</p>
+    <button id="kdeck-clear" type="button" class="ghost" hidden>Esvaziar meu deck</button>
   </section>
 
   <section id="study" hidden>
@@ -125,7 +132,7 @@ a{color:inherit}
   </section>
 </main>
 
-<footer>Kun (leitura japonesa) em hiragana, on (leitura chinesa) em katakana; o que está entre parênteses é okurigana. Atalhos: 1–4 escolhem, Enter avança.</footer>
+<footer>Kun (leitura japonesa) em hiragana, on (leitura chinesa) em katakana; o que está entre parênteses é okurigana. Atalhos: 1–4 escolhem, Enter avança. O Meu deck não grava recorde.</footer>
 
 <script src="data/kanji.js"></script>
 <script src="data/kanji-ex.js"></script>
@@ -135,6 +142,24 @@ const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch {
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const base = r => r.replace(/\(.*?\)/g, "");                       // "おお(きい)" -> "おお"
 const toH = s => s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)); // katakana -> hiragana
+// Meu deck de kanji: lista de caracteres em "kd-kdeck" (a mesma que o Kakikata usa). ☆/★ guarda e tira.
+const KDECK = "kd-kdeck";
+function deckGet() { const d = ls.get(KDECK); return Array.isArray(d) ? d.filter(x => typeof x === "string" && x) : []; }
+function deckHas(k) { return deckGet().includes(k); }
+function deckToggle(k) {
+  const d = deckGet(), i = d.indexOf(k);
+  if (i >= 0) d.splice(i, 1); else d.push(k);
+  ls.set(KDECK, d);
+  return i < 0;
+}
+function starBtn(k, cb) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "ghost sw-star"; b.lang = "pt-BR";
+  b.setAttribute("aria-label", "Meu deck: " + k);
+  const set = on => { b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.title = on ? "Remover do meu deck" : "Guardar no meu deck"; b.classList.toggle("on", on); };
+  set(deckHas(k));
+  b.onclick = () => { const on = deckToggle(k); set(on); updateDeckOpt(); if (cb) cb(on); };
+  return b;
+}
 // <readings-box>
 const KEX = typeof KANJI_EX === "undefined" ? {} : KANJI_EX;
 function say(t) { AyumiTTS.speak(t); }
@@ -162,6 +187,14 @@ function readingsBox(e) {
 }
 // </readings-box>
 const ENT = KANJI.map(([k, lv, kun, on, mean]) => ({ k, lv, kun, on, mean, all: [...kun, ...on], set: new Set([...kun, ...on].map(r => toH(base(r)))) }));
+const deckSet = () => new Set(deckGet());
+const deckN = () => { const d = deckSet(); return ENT.filter(e => d.has(e.k)).length; };   // ignora caracteres que não existem em kanji.js
+function inScope(e, lv, d) { return lv === "all" || (lv === "deck" ? (d || deckSet()).has(e.k) : e.lv === lv); }
+function updateDeckOpt() {
+  const n = deckN(), o = [...$("#level").options].find(x => x.value === "deck");
+  if (o) o.textContent = `★ Meu deck (${n} kanji)`;
+  $("#kdeck-clear").hidden = !n;
+}
 const S = { mode: ["r2k", "study"].includes(ls.get("kd-kanji-mode")) ? ls.get("kd-kanji-mode") : "k2r", qm: ls.get("kd-kanji-qm") === "r2k" ? "r2k" : "k2r", q: [], i: 0, score: 0, wrong: [], locked: false };
 
 // Kanji → leitura: uma leitura correta (kun ou on) e 3 leituras do mesmo tipo que não servem para esse kanji.
@@ -188,8 +221,8 @@ function kanjiQ(e, pool) {
   return { e, big: r, hint: `Significado: ${e.mean}. Qual kanji tem essa leitura?`, cls: " kj", opts: shuffle([{ label: e.k, ok: true }, ...dist.map(x => ({ label: x.k, ok: false }))]) };
 }
 function build() {
-  const lv = $("#level").value, pool = ENT.filter(e => lv === "all" || e.lv === lv);
-  S.pool = pool;
+  const lv = $("#level").value, d = deckSet(), pool = ENT.filter(e => inScope(e, lv, d));
+  S.pool = pool; S.scope = lv;
   S.q = shuffle(pool).slice(0, Math.min(10, pool.length)).map(e => S.qm === "k2r" ? readingQ(e, pool) : kanjiQ(e, pool));
 }
 const SECS = ["menu", "game", "result", "study", "feed"];
@@ -198,7 +231,7 @@ function start() { if (S.mode === "study") study(); else play(); }
 function play() {
   ls.set("kd-kanji-level", $("#level").value);
   build();
-  if (S.q.length < 4) { $("#msg").textContent = "Poucos kanji nesse nível. Escolha outro."; return; }
+  if (S.q.length < 4) { $("#msg").textContent = $("#level").value === "deck" ? "Seu deck precisa de pelo menos 4 kanji para jogar. Guarde mais com ☆ (em “Só estudar”, por exemplo)." : "Poucos kanji nesse nível. Escolha outro."; return; }
   $("#msg").textContent = "";
   S.i = 0; S.score = 0; S.wrong = [];
   showSec("game");
@@ -227,6 +260,7 @@ function answer(i) {
   r.replaceChildren();
   const jp = document.createElement("div"); jp.className = "jp"; jp.lang = "ja"; jp.textContent = e.k;
   const p1 = document.createElement("div"); p1.textContent = e.mean;
+  p1.append(starBtn(e.k));
   r.append(jp, p1, readingsBox(e)); r.hidden = false;
   record(e, ok);
   $("#next").hidden = false; $("#next").focus();
@@ -244,14 +278,15 @@ function finish() {
   showSec("result");
   const bk = "best:kanji" + (S.qm === "r2k" ? "-inverso" : ""), prev = ls.get(bk) || 0;
   $("#final").textContent = `Você acertou ${S.score} de ${S.q.length}`;
-  if (S.score > prev) { ls.set(bk, S.score); $("#best").textContent = prev ? `Novo recorde! (antes: ${prev})` : "Primeiro resultado salvo como recorde."; }
+  if (S.scope === "deck") $("#best").textContent = "Meu deck não grava recorde.";
+  else if (S.score > prev) { ls.set(bk, S.score); $("#best").textContent = prev ? `Novo recorde! (antes: ${prev})` : "Primeiro resultado salvo como recorde."; }
   else $("#best").textContent = `Recorde: ${prev}`;
   const rv = $("#review"); rv.replaceChildren();
   if (S.wrong.length) {
     const h = document.createElement("h2"); h.textContent = "Para revisar"; rv.append(h);
     S.wrong.forEach(e => {
       const row = document.createElement("div"); row.className = "rev"; row.lang = "ja";
-      const a = document.createElement("span"); a.textContent = `${e.k}　${e.mean}`;
+      const a = document.createElement("span"); a.textContent = `${e.k}　${e.mean}`; a.append(starBtn(e.k));
       const b = document.createElement("span"); b.textContent = `${e.kun.join("、") || "—"} / ${e.on.join("、") || "—"}`;
       row.append(a, b); rv.append(row);
       if (KEX[e.k]) { const bx = readingsBox(e); bx.className += " rd-list"; rv.append(bx); }
@@ -266,7 +301,10 @@ function studyRow(e, open) {
   const m = document.createElement("span"); m.className = "sk-m"; m.lang = "pt-BR"; m.textContent = e.mean + " · " + e.lv;
   const rd = document.createElement("span"); rd.className = "sk-r"; rd.textContent = `kun: ${e.kun.join("、") || "—"}　on: ${e.on.join("、") || "—"}`;
   r.append(k, m, rd);
-  if (["N5", "N4", "N3", "N2", "N1"].includes(e.lv)) { const w = document.createElement("a"); w.className = "sk-w"; w.lang = "pt-BR"; w.href = "tracos.html?k=" + encodeURIComponent(e.k); w.textContent = "✍ Escrever"; r.append(w); }   // treino de traços (data/kanji-tracos-n5.js)
+  const act = document.createElement("div"); act.className = "sk-act";
+  if (["N5", "N4", "N3", "N2", "N1"].includes(e.lv)) { const w = document.createElement("a"); w.className = "sk-w"; w.lang = "pt-BR"; w.href = "tracos.html?k=" + encodeURIComponent(e.k); w.textContent = "✍ Escrever"; act.append(w); }   // treino de traços (data/kanji-tracos-n5.js)
+  act.append(starBtn(e.k, on => { if (!on && inDeckView()) dropRow(r, e); }));
+  r.append(act);
   if (KEX[e.k] && open) r.append(readingsBox(e));
   else if (KEX[e.k]) {
     const d = document.createElement("details"), sm = document.createElement("summary"); sm.textContent = "exemplos"; sm.lang = "pt-BR";
@@ -274,6 +312,11 @@ function studyRow(e, open) {
     r.append(d);
   }
   return r;
+}
+const inDeckView = () => (!$("#study").hidden && $("#level").value === "deck") || (!$("#feed").hidden && $("#feed-scope").value === "deck");
+function dropRow(r, e) {   // no deck, tirar a ★ remove o kanji da lista na hora
+  r.remove();
+  if (!$("#study").hidden) { studyList = studyList.filter(x => x !== e); studyN = Math.max(0, studyN - 1); $("#study-count").textContent = `${Math.min(studyN, studyList.length)} de ${studyList.length} kanji`; }
 }
 function studyMore() {
   const next = studyList.slice(studyN, studyN + 100); studyN += next.length;
@@ -283,8 +326,10 @@ function studyMore() {
 }
 function study() {
   const lv = $("#level").value; ls.set("kd-kanji-level", lv);
-  studyList = ENT.filter(e => lv === "all" || e.lv === lv); studyN = 0;
-  $("#study-title").textContent = lv === "all" ? "Todos os níveis" : "JLPT " + lv;
+  studyList = ENT.filter(e => inScope(e, lv)); studyN = 0;
+  if (lv === "deck" && !studyList.length) { $("#msg").textContent = "Seu deck está vazio. Toque em ☆ ao lado de um kanji (em outro nível, por exemplo) para guardá-lo."; return; }
+  $("#msg").textContent = "";
+  $("#study-title").textContent = lv === "all" ? "Todos os níveis" : lv === "deck" ? "Meu deck" : "JLPT " + lv;
   $("#study-list").replaceChildren(); studyMore();
   showSec("study"); window.scrollTo(0, 0);
 }
@@ -294,6 +339,8 @@ function feedMore(n) {
   const list = $("#feed-list");
   for (let k = 0; k < n; k++) {
     if (FEED.i >= FEED.order.length) {
+      FEED.pool = ENT.filter(e => inScope(e, FEED.cfg.scope));   // o deck pode ter mudado durante a rolagem
+      if (!FEED.pool.length) break;
       FEED.order = FEED.cfg.shuffle ? shuffle(FEED.pool) : FEED.pool.slice(); FEED.i = 0; FEED.round++;
       $("#feed-info").textContent = `Rodada ${FEED.round} · ${FEED.pool.length} kanji`;
       if (FEED.round > 1) { const d = document.createElement("div"); d.className = "feed-sep"; d.textContent = `Rodada ${FEED.round}`; list.append(d); }
@@ -312,10 +359,10 @@ function feedStart(scope) {
   const cfg = { scope: sel.value, shuffle: $("#feed-shuffle").checked };
   ls.set("kd-kanji-feed", cfg);
   if (FEED && FEED.io) FEED.io.disconnect();
-  FEED = { pool: ENT.filter(e => cfg.scope === "all" || e.lv === cfg.scope), cfg, order: [], i: 0, round: 0, io: null };
+  FEED = { pool: ENT.filter(e => inScope(e, cfg.scope)), cfg, order: [], i: 0, round: 0, io: null };
   $("#feed-list").replaceChildren();
   showSec("feed"); window.scrollTo(0, 0);
-  if (!FEED.pool.length) return;
+  if (!FEED.pool.length) { const p = document.createElement("p"); p.className = "feed-empty"; p.textContent = "Seu deck está vazio. Toque em ☆ ao lado de um kanji para guardá-lo."; $("#feed-list").append(p); return; }
   feedMore(15);
   if ("IntersectionObserver" in window) {
     const end = $("#feed-end");
@@ -330,9 +377,10 @@ function setMode(m) {
   $("#go").textContent = m === "study" ? "Estudar" : "Começar";
 }
 const levels = [...new Set(ENT.map(e => e.lv))].sort();
-$("#level").innerHTML = (levels.length > 1 ? '<option value="all">Todos os níveis</option>' : "") +
+$("#level").innerHTML = (levels.length > 1 ? '<option value="all">Todos os níveis</option>' : "") + '<option value="deck"></option>' +
   levels.map(l => `<option value="${l}">JLPT ${l} (${ENT.filter(e => e.lv === l).length} kanji)</option>`).join("");
-const sl = ls.get("kd-kanji-level"); if (sl && levels.concat("all").includes(sl) && [...$("#level").options].some(o => o.value === sl)) $("#level").value = sl;
+updateDeckOpt();
+const sl = ls.get("kd-kanji-level"); if (sl && levels.concat("all", "deck").includes(sl) && [...$("#level").options].some(o => o.value === sl)) $("#level").value = sl;
 $("#feed-scope").innerHTML = $("#level").innerHTML.replace(/ \(\d+ kanji\)/g, "");
 if (levels.length <= 1) $("#feed-scope").innerHTML = `<option value="all">Todos os níveis</option>` + $("#feed-scope").innerHTML;
 { const fc = ls.get("kd-kanji-feed") || {}; $("#feed-scope").value = fc.scope || "all"; if ($("#feed-scope").value !== (fc.scope || "all")) $("#feed-scope").value = "all"; $("#feed-shuffle").checked = fc.shuffle !== false; }
@@ -347,6 +395,7 @@ $("#feed-open").onclick = () => feedStart($("#level").value);
 $("#study-feed").onclick = () => feedStart($("#level").value);
 $("#feed-scope").onchange = $("#feed-shuffle").onchange = () => feedStart();
 $("#feed-back").onclick = () => { if (FEED && FEED.io) FEED.io.disconnect(); showSec("menu"); };
+$("#kdeck-clear").onclick = () => { if (confirm("Esvaziar o deck de kanji? Os kanji continuam nos níveis, só saem do seu deck.")) { ls.set(KDECK, []); updateDeckOpt(); $("#msg").textContent = ""; } };
 $("#go").onclick = start;
 $("#next").onclick = next;
 $("#again").onclick = play;

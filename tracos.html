@@ -44,7 +44,9 @@
 .tiles .t-ok{background:var(--ok-bg);border-color:var(--ok)}
 .tiles .t-q{border-color:var(--muted);border-style:dashed}
 .tiles .t-bad{background:var(--bad-bg);border-color:var(--bad)}
-.prompt{padding:14px 16px}
+.prompt{padding:14px 16px;position:relative}
+#pstar{position:absolute;top:8px;right:8px;padding:2px 10px;font-size:1.15rem;line-height:1.2;color:var(--muted)}
+#pstar.on{color:#d99a00;border-color:#d99a00}
 .prompt .big{margin:0}
 .prompt .sub{color:var(--muted);margin-top:4px}
 .prompt .ex{margin-top:8px;padding-top:8px;border-top:1px solid var(--line,rgba(128,128,128,.3));font-size:.95rem;text-align:left}
@@ -123,6 +125,7 @@ a{color:inherit}
       <span class="stamp" lang="ja">書</span>
     </div>
     <div class="card prompt">
+      <button id="pstar" type="button" class="ghost" hidden></button>
       <div id="pbig" class="big" lang="ja"></div>
       <div id="psub" class="sub"></div>
       <div id="pex" class="ex" hidden></div>
@@ -268,7 +271,7 @@ const KGRUPOS = {
     ["n1-t94", "併兼累錯紛継循蓄", "Juntar e misturar"], ["n1-t95", "離隔剖脱撤廃", "Separar e retirar"],
   ],
 };
-const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)", kanji5: "Kanji N5 (漢字)", kanji4: "Kanji N4 (漢字)", kanji3: "Kanji N3 (漢字)", kanji2: "Kanji N2 (漢字)", kanji1: "Kanji N1 (漢字)" };
+const SILS = { hira: "Hiragana (ひらがな)", kata: "Katakana (カタカナ)", kanji5: "Kanji N5 (漢字)", kanji4: "Kanji N4 (漢字)", kanji3: "Kanji N3 (漢字)", kanji2: "Kanji N2 (漢字)", kanji1: "Kanji N1 (漢字)", deck: "★ Meu deck (漢字)" };
 const MODOS = { ver: "Ver o traço", tracar: "Traçar", memoria: "De memória" };
 const MDESC = { ver: "Veja o caractere ser escrito traço a traço, na ordem certa, com os números. Não vale ponto.",
                 tracar: "O modelo aparece em cinza e cada traço é conferido na hora. Siga a ordem dos números. Não grava progresso.",
@@ -291,8 +294,13 @@ function ensureKanji(lv) {
     .then(() => { Tracos.addData(KT[lv]()); KREADY.add(lv); }).catch(e => { delete KDATA[lv]; throw e; });
   return KDATA[lv];
 }
-const isK = () => P.sil.startsWith("kanji"), KLV = () => "N" + P.sil.slice(5), kanjiOk = () => KREADY.has(KLV());
-const groupsFor = () => isK() ? KGRUPOS[KLV()] : GRUPOS;
+// Meu deck de kanji ("kd-kdeck", a mesma lista da página Kanji): mistura níveis, então carrega os arquivos de traços de cada nível usado.
+const isDeck = () => P.sil === "deck", isK = () => P.sil.startsWith("kanji") || isDeck(), KLV = () => "N" + P.sil.slice(5);
+const deckRaw = () => { const d = ls.get("kd-kdeck", []); return Array.isArray(d) ? d.filter(x => typeof x === "string" && x) : []; };
+const deckList = () => KMETA ? deckRaw().filter(k => KMETA.has(k)) : deckRaw();   // ignora o que não existe em kanji.js
+const deckLevels = () => [...new Set(deckList().map(k => KMETA && KMETA.get(k)[1]).filter(l => l && KT[l]))];
+const kanjiOk = () => isDeck() ? !!KMETA && deckLevels().every(l => KREADY.has(l)) : KREADY.has(KLV());
+const groupsFor = () => isDeck() ? [["deck", deckList().join(""), "Meu deck"]] : isK() ? KGRUPOS[KLV()] : GRUPOS;
 const conv = (c) => P.sil === "kata" ? toK(c) : c;
 const chars = g => { const gr = groupsFor().find(x => x[0] === g); if (!gr) return []; const base = [...gr[1]].map(conv); if (g === "sm" && P.sil === "kata") base.push("ー"); return base.filter(c => Tracos.has(c)); };
 const short = c => c === "ー" ? "longa" : romaOf(c).split(" ")[0];
@@ -320,9 +328,10 @@ function chipset(el, map, cur, on) {
   for (const k in map) { const b = document.createElement("button"); b.type = "button"; b.textContent = map[k]; b.setAttribute("aria-pressed", k === cur); b.onclick = () => on(k); el.append(b); }
 }
 function loadKanjiMenu() {
-  ensureKanji(KLV()).then(() => renderMenu()).catch(() => { $("#msg").textContent = "Não consegui carregar os kanji. Conecte-se uma vez para baixá-los; depois funcionam offline."; $("#go").textContent = "Kanji indisponíveis"; });
+  (isDeck() ? loadMeta().then(() => Promise.all(deckLevels().map(ensureKanji))) : ensureKanji(KLV())).then(() => renderMenu()).catch(() => { $("#msg").textContent = "Não consegui carregar os kanji. Conecte-se uma vez para baixá-los; depois funcionam offline."; $("#go").textContent = "Kanji indisponíveis"; });
 }
 function renderMenu() {
+  SILS.deck = `★ Meu deck (${deckList().length})`;
   chipset($("#sil"), SILS, P.sil, k => { P.sil = k; ls.set("kd-tracos-sil", k); renderMenu(); if (isK()) loadKanjiMenu(); });
   chipset($("#modo"), MODOS, P.modo, k => { P.modo = k; ls.set("kd-tracos-modo", k); renderMenu(); });
   chipset($("#pista"), PISTAS, P.pista, k => { P.pista = k; ls.set("kd-tracos-pista", k); renderMenu(); });
@@ -337,18 +346,19 @@ function renderMenu() {
   for (const gr of gs) {
     const id = gr[0], cs = chars(id), kj = isK(), b = document.createElement("button"), k = document.createElement("span"), r = document.createElement("span");
     b.type = "button"; b.className = "g"; b.setAttribute("aria-pressed", P.sel.has(id));
-    k.lang = "ja"; k.className = "k"; k.textContent = kj ? [...gr[1]].join("") : cs.join(" "); r.className = "r"; r.textContent = kj ? gr[2] : cs.map(short).join(" "); b.append(k, r);
+    k.lang = "ja"; k.className = "k"; k.textContent = isDeck() ? (cs.length ? cs.slice(0, 12).join("") + (cs.length > 12 ? "…" : "") : "—") : kj ? [...gr[1]].join("") : cs.join(" "); r.className = "r"; r.textContent = isDeck() ? `Meu deck · ${cs.length} kanji` : kj ? gr[2] : cs.map(short).join(" "); b.append(k, r);
     b.onclick = () => { P.sel.has(id) ? P.sel.delete(id) : P.sel.add(id); renderMenu(); }; g.append(b); }
   const n = pool().length;
   const un = isK() ? "kanji" : "kana";
-  $("#go").textContent = isK() && !kanjiOk() ? "Carregando os kanji…" : n ? `Começar (${Math.min(n, 10)} ${un})` : "Escolha ao menos um grupo"; $("#go").disabled = !n;
+  $("#go").textContent = isK() && !kanjiOk() ? "Carregando os kanji…" : n ? `Começar (${Math.min(n, 10)} ${un})` : isDeck() ? "Deck vazio" : "Escolha ao menos um grupo"; $("#go").disabled = !n;
+  if (isDeck() && kanjiOk()) $("#msg").textContent = deckList().length ? "" : "Seu deck está vazio. Toque em ☆ na tela de um kanji aqui, ou em “Só estudar” na página Kanji, para guardá-lo.";
   const pr = prog(), all = gs.flatMap(x => chars(x[0]));
   const miss = all.filter(c => pr[c] && pr[c].l !== "o");
   $("#rev").hidden = !miss.length; $("#rev").textContent = `Revisar os que errei (${miss.length})`;
   const t = $("#tiles"); t.replaceChildren();
   for (const c of all) { const s = document.createElement("span"); s.lang = "ja"; s.textContent = c; const e = pr[c];
     s.className = !e ? "" : e.l === "o" ? "t-ok" : e.l === "q" ? "t-q" : "t-bad"; s.title = e ? `${e.a} acertos em ${e.t} tentativas` : "ainda não treinado"; t.append(s); }
-  $("#th").textContent = `Seu progresso: ${P.sil === "hira" ? "hiragana" : P.sil === "kata" ? "katakana" : "kanji " + KLV()}`;
+  $("#th").textContent = `Seu progresso: ${P.sil === "hira" ? "hiragana" : P.sil === "kata" ? "katakana" : isDeck() ? "Meu deck" : "kanji " + KLV()}`;
   $("#tleg").textContent = "Verde: certo na última vez · tracejado: quase · vermelho: errou · sem cor: ainda não treinado (só o modo De memória grava).";
 }
 const pool = () => [...P.sel].flatMap(chars);
@@ -370,7 +380,9 @@ function show() {
   $("#next").hidden = true; $("#check").hidden = m !== "memoria";
   $("#undo").hidden = m === "ver"; $("#clear").hidden = m === "ver"; $("#show").hidden = m === "ver";
   $("#show").textContent = m === "memoria" ? "Ver o modelo (perde o ponto)" : "Ver o modelo";
-  const kj = Tracos.script(S.ch) === "kanji", canSpeak = TTS && !kj && !/[っッー]/.test(S.ch); $("#speak").hidden = !canSpeak;
+  const kj = Tracos.script(S.ch) === "kanji";
+  setStar(kj);
+  const canSpeak = TTS && !kj && !/[っッー]/.test(S.ch); $("#speak").hidden = !canSpeak;
   const big = $("#pbig"), sub = $("#psub");
   sub.removeAttribute("lang");
   setEx(S.ch, m === "memoria"); if (!kj) $("#pex").hidden = true;
@@ -386,6 +398,13 @@ function show() {
   if (m === "tracar") { drawGhost(); nextHint(); S.drawing = true; }
   if (m === "memoria") S.drawing = true;
   updCnt();
+}
+// ☆/★ do Meu deck na tela da tarefa (só kanji)
+function setStar(kj) {
+  const b = $("#pstar"); b.hidden = !kj; if (!kj) return;
+  const on = deckRaw().includes(S.ch);
+  b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on);
+  b.title = on ? "Remover do meu deck" : "Guardar no meu deck"; b.setAttribute("aria-label", "Meu deck: " + S.ch);
 }
 function say() { if (TTS) AyumiTTS.speak(S.ch, { rate: 0.8, onnovoice: () => AyumiTTS.voiceHelp && AyumiTTS.voiceHelp($("#fb")) }); }
 function updCnt() {
@@ -507,6 +526,7 @@ $("#back").onclick = () => { $("#end").hidden = true; $("#menu").hidden = false;
 $("#again").onclick = () => start(S.ruins);
 $("#check").onclick = conferir; $("#next").onclick = proximo;
 $("#speak").onclick = say;
+$("#pstar").onclick = () => { const d = deckRaw(), i = d.indexOf(S.ch); if (i >= 0) d.splice(i, 1); else d.push(S.ch); ls.set("kd-kdeck", d); setStar(true); };
 $("#clear").onclick = () => { if (S.checked) { S.checked = false; S.drawing = true; $("#check").hidden = false; $("#next").hidden = true; $("#mdl").replaceChildren(); $("#ink").removeAttribute("transform"); $("#fb").className = "fb"; $("#fb").replaceChildren(); $("#dbg").hidden = true; } 
   S.strokes = []; S.idx = 0; S.fails = 0; $("#ink").replaceChildren(); if (P.modo === "tracar") { S.drawing = true; $("#next").hidden = true; $("#fb").replaceChildren(); nextHint(); } updCnt(); };
 $("#undo").onclick = () => { if (S.checked) return; if (P.modo === "memoria") { S.strokes.pop(); const k = $("#ink").lastElementChild; if (k) k.remove(); } else if (P.modo === "tracar" && S.idx > 0 && S.drawing) { S.idx--; $("#ink").lastElementChild && $("#ink").lastElementChild.remove(); nextHint(); } updCnt(); };
