@@ -57,6 +57,12 @@ a.cat small{display:block}
 .para .trs{grid-column:1/-1;color:var(--muted);font-size:.95rem}
 .para .trs div{margin-top:4px;padding:4px 0 4px 10px;border-left:3px solid var(--stamp)}
 .sn{cursor:pointer;border-radius:4px}
+.para .fw-tip{grid-column:1/-1}
+.para .jp .fw{white-space:nowrap}
+.para .jp .nb{white-space:nowrap}
+.trb{font:inherit;font-size:1rem;line-height:1;margin:0 8px 0 2px;padding:6px 10px;min-width:40px;min-height:34px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--muted);cursor:pointer;vertical-align:middle;white-space:nowrap}
+.trb[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.trb:focus-visible{outline:2px solid var(--stamp);outline-offset:1px}
 .sn:hover{background:var(--line)}
 .sn.open{box-shadow:inset 0 -3px 0 var(--stamp)}
 .sn:focus-visible{outline:2px solid var(--stamp);outline-offset:1px}
@@ -127,6 +133,7 @@ a.cat small{display:block}
       <button id="furi" type="button" class="ghost" aria-pressed="true">Furigana: sim</button>
       <button id="playall" type="button" class="ghost">🔊 Ouvir tudo</button>
       <button id="trbtn" type="button" class="ghost" aria-pressed="false" hidden>Tradução: não</button>
+      <button id="toque" type="button" class="ghost" hidden>Toque: palavras</button>
     </div>
     <p id="hint" class="rd-meta">Toque numa frase para ver a tradução dela.</p>
     <p id="audio-note" class="rd-meta" hidden>Seu navegador não tem voz de japonês ou não oferece áudio. A leitura funciona normalmente, só sem som.</p>
@@ -169,10 +176,13 @@ a.cat small{display:block}
   </section>
 </main>
 
-<footer>Atalhos: teclas 1 a 4 para responder. O áudio usa as vozes do seu navegador; em geral há mais de uma voz de japonês no Edge, no Windows e em aparelhos Apple e Android. Toque numa frase para ver a tradução dela. A tradução do texto inteiro só aparece depois que você responde às perguntas. O site guarda sua melhor nota de cada texto neste navegador.</footer>
+<footer>Atalhos: teclas 1 a 4 para responder. O áudio usa as vozes do seu navegador; em geral há mais de uma voz de japonês no Edge, no Windows e em aparelhos Apple e Android. Toque numa frase para ver a tradução dela; nos textos com palavras tocáveis, o botão “Toque” alterna entre tocar nas palavras (significado de cada uma, com um botão ⇄ no fim de cada frase) e tocar na frase. A tradução do texto inteiro só aparece depois que você responde às perguntas. O site guarda sua melhor nota de cada texto neste navegador.</footer>
 
 <script src="data/grammar.js"></script>
 <script src="data/reading.js"></script>
+<script src="data/words.js"></script>
+<script src="data/fw.js"></script>
+<script src="data/sent-tokens-leitura.js"></script>
 <script>
 (function(){
 "use strict";
@@ -181,6 +191,8 @@ var TEXTS=(typeof READING!=="undefined"&&READING)||[];
 var KIND={historia:"História",dialogo:"Diálogo"};
 var DIF={1:"Simples",2:"Média",3:"Complexa"};
 var S={t:null,qs:[],i:0,right:0,wrong:[],answered:false,done:false};
+var HINT_FRASE="Toque numa frase para ver a tradução dela.";
+var HINT_PAL="Toque numa palavra para ver o que ela significa. O botão ⇄ no fim de cada frase mostra a tradução dela.";
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(s){return esc(s).replace(/\{([^|}]+)\|([^}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
@@ -195,8 +207,52 @@ function topicTitle(id){
   return id;
 }
 function plain(s){return String(s).replace(/\{[^|}]+\|([^}]+)\}/g,"$1")}
-function sentHTML(src,i){
+/* Palavras tocáveis (data/sent-tokens-leitura.js + data/fw.js): cada palavra vira um span com o seu próprio <ruby>. */
+function plainText(src){return src.replace(/\{([^|}]+)\|[^}]+\}/g,"$1")}
+function tokUnits(src){
+  var out=[],re=/\{([^|}]+)\|([^}]+)\}|[\s\S]/g,m,pos=0;
+  while((m=re.exec(src))){
+    if(m[1]){out.push({a:pos,b:pos+m[1].length,h:'<ruby>'+esc(m[1])+'<rt>'+esc(m[2])+'</rt></ruby>'});pos+=m[1].length}
+    else{out.push({a:pos,b:pos+1,h:esc(m[0]),c:m[0]});pos++}
+  }
+  return out;
+}
+/* HTML da frase com palavras tocáveis, ou null (sem tokens, ** no texto ou token que corta um furigana: cai na tradução da frase). */
+function wordsHTML(src){
+  if(typeof KDFW==="undefined"||src.indexOf("**")>=0)return null;
+  var jp=plainText(src),toks=KDFW.tokens(jp);
+  if(!toks||!toks.length)return null;
+  var un=tokUnits(src),ix=0,p=0,h="",k,t,w,tail;
+  function upto(pos){var r="";while(ix<un.length&&un[ix].b<=pos){r+=un[ix].h;ix++}return r}
+  for(k=0;k<toks.length;k++){
+    t=toks[k];
+    if(t[0]>p){if(!un[ix]||un[ix].a!==p)return null;h+=upto(t[0])}
+    if(!un[ix]||un[ix].a!==t[0])return null;
+    var inner=upto(t[1]);
+    if(!un[ix-1]||un[ix-1].b!==t[1])return null;
+    w=KDFW.tokHTML(t,jp,inner);p=t[1];
+    /* pontuação de fechamento junto da palavra: a linha não quebra antes dela */
+    tail="";
+    while(ix<un.length&&un[ix].c&&"、。？?！!」』…".indexOf(un[ix].c)>=0){tail+=un[ix].h;p=un[ix].b;ix++}
+    h+=tail?'<span class="nb">'+w+tail+'</span>':w;
+  }
+  if(p<jp.length){if(!un[ix]||un[ix].a!==p)return null;h+=upto(jp.length)}
+  return h;
+}
+function toqueMode(){var v=lsGet("kd-leitura-toque");return v==="frase"?"frase":"palavras"}
+function hasTokens(t){
+  var i,j,list;
+  if(typeof KDFW==="undefined")return false;
+  for(i=0;i<t.body.length;i++){
+    list=splitSentences(t.kind==="dialogo"?t.body[i][1]:t.body[i]);
+    for(j=0;j<list.length;j++)if(wordsHTML(list[j]))return true;
+  }
+  return false;
+}
+function sentHTML(src,i,words){
   return splitSentences(src).map(function(x,j){
+    var w=words?wordsHTML(x):null;
+    if(w)return '<span class="snw" data-i="'+i+'" data-s="'+j+'">'+w+'</span><button type="button" class="trb" aria-expanded="false" aria-label="Ver a tradução desta frase" title="Tradução da frase" data-i="'+i+'" data-s="'+j+'">⇄</button>';
     return '<span class="sn" role="button" tabindex="0" aria-expanded="false" data-i="'+i+'" data-s="'+j+'">'+fmt(x)+'</span>';
   }).join("");
 }
@@ -283,6 +339,7 @@ function refreshVoiceUI(){
 /* ---------- lista ---------- */
 function showList(){
   stopSpeech();
+  if(typeof KDFW!=="undefined")KDFW.close();
   S.t=null;
   $("reader").hidden=true;$("list").hidden=false;
   document.title="Leitura – Ayumi";
@@ -309,16 +366,8 @@ function openText(t){
   $("rsub").textContent=t.titlePt;
   $("rintro").textContent=t.intro||"";
   $("rmeta").innerHTML=KIND[t.kind]+' · <span class="dif" role="img" aria-label="Dificuldade '+DIF[t.difficulty]+'">'+stars(t.difficulty)+'</span> '+DIF[t.difficulty];
-  var h="";
-  t.body.forEach(function(b,i){
-    if(t.kind==="dialogo"){
-      var sp=t.speakers[b[0]];
-      h+='<div class="para ln sp'+b[0]+'" data-i="'+i+'"><div class="who"><b lang="ja">'+fmt(sp.name)+'</b> · '+esc(sp.pt)+'</div><div class="jp" lang="ja">'+sentHTML(b[1],i)+'</div><button type="button" class="ghost sp" data-play="'+i+'" aria-label="Ouvir a fala '+(i+1)+'">🔊</button><div class="trs" aria-live="polite"></div><div class="tr">'+esc(t.tr[i].join(" "))+'</div></div>';
-    }else{
-      h+='<div class="para" data-i="'+i+'"><div class="jp" lang="ja">'+sentHTML(b,i)+'</div><button type="button" class="ghost sp" data-play="'+i+'" aria-label="Ouvir o parágrafo '+(i+1)+'">🔊</button><div class="trs" aria-live="polite"></div><div class="tr">'+esc(t.tr[i].join(" "))+'</div></div>';
-    }
-  });
-  $("text").innerHTML=h;
+  S.tok=hasTokens(t);
+  renderText();
   $("text").classList.remove("showtr");
   $("wlist").innerHTML=(t.words||[]).map(function(w){return '<div class="w"><b lang="ja">'+esc(w[0])+'</b><span><span lang="ja">'+esc(w[1])+'</span> · '+esc(w[2])+'</span></div>'}).join("");
   $("words").hidden=!(t.words&&t.words.length);
@@ -332,6 +381,29 @@ function openText(t){
   startQuiz();
   window.scrollTo(0,0);
   $("rtitle").focus();
+}
+function renderText(){
+  var t=S.t,wm=S.tok&&toqueMode()==="palavras";
+  if(typeof KDFW!=="undefined")KDFW.close();
+  var h="";
+  t.body.forEach(function(b,i){
+    if(t.kind==="dialogo"){
+      var sp=t.speakers[b[0]];
+      h+='<div class="para ln sp'+b[0]+'" data-i="'+i+'"><div class="who"><b lang="ja">'+fmt(sp.name)+'</b> · '+esc(sp.pt)+'</div><div class="jp" lang="ja">'+sentHTML(b[1],i,wm)+'</div><button type="button" class="ghost sp" data-play="'+i+'" aria-label="Ouvir a fala '+(i+1)+'">🔊</button><div class="trs" aria-live="polite"></div><div class="tr">'+esc(t.tr[i].join(" "))+'</div></div>';
+    }else{
+      h+='<div class="para" data-i="'+i+'"><div class="jp" lang="ja">'+sentHTML(b,i,wm)+'</div><button type="button" class="ghost sp" data-play="'+i+'" aria-label="Ouvir o parágrafo '+(i+1)+'">🔊</button><div class="trs" aria-live="polite"></div><div class="tr">'+esc(t.tr[i].join(" "))+'</div></div>';
+    }
+  });
+  $("text").innerHTML=h;
+  if(wm){var hs=$("text").querySelectorAll(".jp");for(var k=0;k<hs.length;k++)if(hs[k].querySelector(".snw")){hs[k].classList.add("kd-tokhost");KDFW.setup(hs[k])}}
+  applyToque();
+}
+function applyToque(){
+  var b=$("toque"),wm=!!S.tok&&toqueMode()==="palavras";
+  b.hidden=!S.tok;
+  b.setAttribute("aria-pressed",wm?"true":"false");
+  b.textContent="Toque: "+(wm?"palavras":"frase");
+  $("hint").textContent=wm?HINT_PAL:HINT_FRASE;
 }
 function setTr(on){
   $("text").classList.toggle("showtr",on);
@@ -432,6 +504,11 @@ $("furi").addEventListener("click",function(){
   lsSet("kd-leitura-furigana",on);applyFuri();
 });
 $("trbtn").addEventListener("click",function(){setTr(!$("text").classList.contains("showtr"))});
+$("toque").addEventListener("click",function(){
+  if(!S.t||!S.tok)return;
+  lsSet("kd-leitura-toque",toqueMode()==="palavras"?"frase":"palavras");
+  stopSpeech();renderText();
+});
 $("playall").addEventListener("click",function(){
   if(!S.t)return;
   if($("playall").getAttribute("aria-pressed")==="true"){stopSpeech();return}
@@ -443,20 +520,24 @@ $("text").addEventListener("click",function(e){
   var it=items()[Number(b.getAttribute("data-play"))];
   if(it)speakList([it],false);
 });
+function showTrs(para){
+  var i=Number(para.querySelector(".jp").parentNode.getAttribute("data-i")),box=para.querySelector(".trs"),h="";
+  var op=para.querySelectorAll(".sn.open,.trb[aria-expanded=true]");
+  for(var k=0;k<op.length;k++)h+="<div>"+esc(S.t.tr[i][Number(op[k].getAttribute("data-s"))])+"</div>";
+  box.innerHTML=h;
+}
 function toggleSentence(el){
   if(!el||!S.t)return;
   var open=el.classList.toggle("open");
   el.setAttribute("aria-expanded",open?"true":"false");
-  var para=el.closest(".para"),i=Number(el.getAttribute("data-i")),box=para.querySelector(".trs"),h="";
-  var sn=para.querySelectorAll(".sn");
-  for(var k=0;k<sn.length;k++){
-    if(sn[k].classList.contains("open")){
-      var tr=S.t.tr[i][Number(sn[k].getAttribute("data-s"))];
-      h+="<div>"+esc(tr)+"</div>";
-    }
-  }
-  box.innerHTML=h;
+  showTrs(el.closest(".para"));
 }
+$("text").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest(".trb"):null;
+  if(!b||!S.t)return;
+  b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")==="true"?"false":"true");
+  showTrs(b.closest(".para"));
+});
 $("text").addEventListener("click",function(e){
   var el=e.target.closest?e.target.closest(".sn"):null;
   if(el)toggleSentence(el);

@@ -286,6 +286,8 @@ function bkCheck(k, raw) {
     if (!["romaji", "audio"].includes(v)) return "dica do Kakikata inválida";
   } else if (k === "kd-leitura-done") {
     if (!isObj(v) || Object.values(v).some(d => !isObj(d) || typeof d.best !== "number")) return "leituras inválidas";
+  } else if (k === "kd-leitura-toque") {
+    if (!["palavras", "frase"].includes(v)) return "toque da leitura inválido";
   }
   return "";
 }

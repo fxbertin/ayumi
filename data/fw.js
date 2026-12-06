@@ -1,4 +1,6 @@
 // Explicação por toque nas frases de exemplo (vocabulário). API: KDFW.wrap(el, jp, spans, w), KDFW.close(), KDFW.scan(jp, spans).
+// Leitura (leitura.html): KDFW.tokens(jp) devolve as palavras da frase (SENTTOK) ou null; KDFW.tokHTML(tk, jp, html) monta o <span> tocável de uma palavra;
+// KDFW.setup(host, extra) liga o toque num contêiner com classe .kd-tokhost (extra(el) pode devolver um nó para o fim do balão).
 // Depois de KDHL.fill, deixa tocáveis: a palavra-alvo (mark.hl) e ~40 partículas/auxiliares conhecidos.
 // Se existir SENTTOK[frase] (data/sent-tokens-*.js), os limites vêm dos tokens [palavra, leitura, significado]; senão vale a varredura abaixo.
 // Regra de ouro: na dúvida, NÃO vira tocável (perder um toque é melhor do que mostrar um balão errado).
@@ -62,6 +64,7 @@ const KDFW = (() => {
   const END = new Set(["", "。", "、", "？", "?", "！", "!", "」", "…", " "]);
   const VEND = /[うくぐすつぬぶむるいたんだな]/;   // fim plausível de verbo/adjetivo/な (antes de ので/のに)
   const FOCUSABLE = ".fw, mark.hl[role=button]";
+  const HOSTSEL = ".sw-exj, #ex-jp, .kd-tokhost";
   const ONE = new Set(["は", "が", "を", "に", "で", "と", "も", "の", "か", "へ", "や", "よ", "ね"]);
 
   function ok(tk, t, i) {
@@ -189,6 +192,7 @@ const KDFW = (() => {
     const h = mk("div", "fw-h"); const b = mk("b", null, head); b.lang = "ja"; h.append(b, mk("span", null, sub));
     t.replaceChildren(x, h, mk("div", "fw-b", body));
     if (g.length) { const l = mk("div", "fw-l"); g.forEach((id, n) => l.append(link(id, n ? "Ver também →" : "Ver na gramática →"))); t.append(l); }
+    if (host._kdx) { const x = host._kdx(el); if (x) t.append(x); }
     t.hidden = false; box.append(t);
     cur = el; el.setAttribute("aria-expanded", "true"); el.setAttribute("aria-describedby", "kd-tip");
   }
@@ -221,14 +225,32 @@ const KDFW = (() => {
     first();
   }
 
+  // ---- leitura: palavras de uma frase como <span> tocáveis, montados pelo chamador (que cuida do <ruby>) ----
+  const eh = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function tokens(jp) {
+    const T = typeof SENTTOK !== "undefined" ? SENTTOK[jp] : null;
+    return T ? fromTokens(jp, T, []) : null;
+  }
+  // tk = [ini, fim, palavra] ou [ini, fim, palavra, leitura, significado] (de tokens()); html = o conteúdo já pronto do span.
+  function tokHTML(tk, jp, html) {
+    const [s, , w, r, m] = tk;
+    if (r === undefined) return `<span class="fw" role="button" tabindex="-1" aria-expanded="false" data-t="${eh(w)}"${s === 0 || "、。？?！!「」".includes(jp[s - 1]) ? ' data-s="1"' : ""}>${html}</span>`;
+    return `<span class="fw tk" role="button" tabindex="-1" aria-expanded="false" data-t="${eh(w)}" data-k="t" data-r="${eh(r)}" data-m="${eh(m)}">${html}</span>`;
+  }
+  function setup(host, extra) {
+    close();
+    host._kdw = true; host._kdx = extra || null;
+    host.querySelectorAll(FOCUSABLE).forEach((x, i) => x.tabIndex = i ? -1 : 0);
+  }
+
   if (typeof document !== "undefined") {
-    const target = e => { const f = e.target.closest && e.target.closest(".fw, mark.hl"); return f && f.closest(".sw-exj, #ex-jp") && f.closest(".sw-exj, #ex-jp")._kdw ? f : null; };
+    const target = e => { const f = e.target.closest && e.target.closest(".fw, mark.hl"); return f && f.closest(HOSTSEL) && f.closest(HOSTSEL)._kdw ? f : null; };
     document.addEventListener("click", e => {
       const f = target(e);
-      if (f) { e.preventDefault(); open(f, f.closest(".sw-exj, #ex-jp")); return; }
+      if (f) { e.preventDefault(); open(f, f.closest(HOSTSEL)); return; }
       if (cur && !(tip && tip.contains(e.target))) close();
     });
-    const hostOf = f => f.closest(".sw-exj, #ex-jp");
+    const hostOf = f => f.closest(HOSTSEL);
     document.addEventListener("focusin", e => {
       const f = target(e); if (f) hostOf(f).querySelectorAll(FOCUSABLE).forEach(x => x.tabIndex = x === f ? 0 : -1);
     });
@@ -241,6 +263,6 @@ const KDFW = (() => {
       if ((e.key === "Enter" || e.key === " ") && target(e)) { e.preventDefault(); target(e).click(); }
     });
   }
-  return { wrap, close, scan, FW };
+  return { wrap, close, scan, FW, tokens, tokHTML, setup };
 })();
 if (typeof module !== "undefined") module.exports = KDFW;
