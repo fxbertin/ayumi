@@ -62,6 +62,7 @@ a{color:inherit}
   <p id="trkline" class="hint"></p>
   <p id="kdeckline" class="hint"></p>
   <p id="srsline" class="hint"></p>
+  <p id="ksrsline" class="hint"></p>
   <h2>Backup do progresso</h2>
   <p class="hint">Baixe um arquivo com todo o seu progresso e preferências para guardar ou levar a outro aparelho (por exemplo, do navegador para o app instalado). Importar <b>substitui</b> o progresso deste aparelho pelo do arquivo.</p>
   <div class="row">
@@ -164,6 +165,7 @@ function render() {
   if (!shown.length) rc.append(el("p", "hint", "Nenhum recorde ainda."));
   shown.forEach(k => { const d = el("div", "rec"); d.append(el("b", "", String(ls.get(k, 0))), el("small", "", bestName(k))); rc.append(d); });
   srsLine();
+  ksrsLine();
 }
 
 function srsLine() {
@@ -177,6 +179,18 @@ function srsLine() {
   let due = 0, next = 0;
   for (const k of ks) { const e = sr[k]; if (e.d <= today) due++; else if (e.d === tom) next++; if (Number.isInteger(e.b) && e.b >= 1 && e.b <= 5) box[e.b]++; }
   t.textContent = `Repetição espaçada: ${due} para revisar hoje, ${next} amanhã, ${ks.length} no registro (caixas 1 a 5: ${box.slice(1).join(", ")}). Para revisar, abra o Vocabulário.`;
+}
+
+function ksrsLine() {   // repetição espaçada de kanji ("kd-ksrs"); alimentada pelo quiz da página Kanji
+  const sr = ls.get("kd-ksrs", null), pad = n => String(n).padStart(2, "0");
+  const dstr = off => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const ks = isObj(sr) ? Object.keys(sr).filter(k => [...k].length === 1 && isObj(sr[k]) && typeof sr[k].d === "string") : [];
+  const t = $("#ksrsline");
+  if (!ks.length) { t.textContent = "Repetição espaçada de kanji: nenhum kanji no registro ainda. Os kanji que você erra no quiz da página Kanji entram aqui, e voltam em intervalos crescentes."; return; }
+  const today = dstr(0), tom = dstr(1), box = [0, 0, 0, 0, 0, 0];
+  let due = 0, next = 0;
+  for (const k of ks) { const e = sr[k]; if (e.d <= today) due++; else if (e.d === tom) next++; if (Number.isInteger(e.b) && e.b >= 1 && e.b <= 5) box[e.b]++; }
+  t.textContent = `Repetição espaçada de kanji: ${due} para revisar hoje, ${next} amanhã, ${ks.length} no registro (caixas 1 a 5: ${box.slice(1).join(", ")}). Para revisar, abra a página Kanji.`;
 }
 
 (function deckLine() {
@@ -198,8 +212,8 @@ function srsLine() {
 })();
 
 $("#reset").onclick = () => {
-  if (!confirm("Zerar TUDO: o histórico, a lista de palavras erradas, os recordes, as notas das provas de gramática, os tópicos de gramática marcados como estudados e os textos de leitura lidos, o registro de repetição espaçada e o progresso do treino de traços (書き方)? Suas preferências e os seus decks de palavras e de kanji ficam. Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar progresso” antes.")) return;
-  try { ["stats", "miss", "kd-srs", "kd-gram-done", "kd-leitura-done", "kd-tracos", ...lsKeys().filter(k => k.startsWith("best:") || k.startsWith("kd-gram-quiz-"))].forEach(k => localStorage.removeItem(k)); } catch {}
+  if (!confirm("Zerar TUDO: o histórico, a lista de palavras erradas, os recordes, as notas das provas de gramática, os tópicos de gramática marcados como estudados e os textos de leitura lidos, os registros de repetição espaçada (palavras e kanji) e o progresso do treino de traços (書き方)? Suas preferências e os seus decks de palavras e de kanji ficam. Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar progresso” antes.")) return;
+  try { ["stats", "miss", "kd-srs", "kd-ksrs", "kd-gram-done", "kd-leitura-done", "kd-tracos", ...lsKeys().filter(k => k.startsWith("best:") || k.startsWith("kd-gram-quiz-"))].forEach(k => localStorage.removeItem(k)); } catch {}
   $("#msg").textContent = "Progresso zerado."; render();
 };
 
@@ -273,6 +287,13 @@ function bkCheck(k, raw) {
       if (kk.length > 80 || !kk.includes("|") || !isObj(e) || !Number.isInteger(e.b) || e.b < 1 || e.b > 5 || typeof e.d !== "string" || !dt.test(e.d)
         || !Array.isArray(e.h) || e.h.length > 8 || e.h.some(x => !isObj(x) || typeof x.d !== "string" || !dt.test(x.d) || typeof x.a !== "boolean" || (x.r !== "j" && x.r !== "p"))) return "repetição espaçada inválida";
     }
+  } else if (k === "kd-ksrs") {
+    const dt = /^\d{4}-\d{2}-\d{2}$/;
+    if (!isObj(v) || Object.keys(v).length > 2000) return "repetição espaçada de kanji inválida";
+    for (const [kk, e] of Object.entries(v)) {
+      if ([...kk].length !== 1 || !isObj(e) || !Number.isInteger(e.b) || e.b < 1 || e.b > 5 || typeof e.d !== "string" || !dt.test(e.d)
+        || !Array.isArray(e.h) || e.h.length > 8 || e.h.some(x => !isObj(x) || typeof x.d !== "string" || !dt.test(x.d) || typeof x.a !== "boolean" || (x.r !== "k" && x.r !== "r"))) return "repetição espaçada de kanji inválida";
+    }
   } else if (k === "kd-tracos") {
     if (!isObj(v) || Object.keys(v).length > 2000) return "progresso dos traços inválido";
     for (const [kk, e] of Object.entries(v)) if (kk.length > 2 || !isObj(e) || !Number.isInteger(e.a) || !Number.isInteger(e.t) || e.a < 0 || e.t < e.a || e.t > 100000 || !["o", "q", "e"].includes(e.l) || (e.d !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(String(e.d)))) return "progresso dos traços inválido";
@@ -333,11 +354,12 @@ $("#impfile").onchange = async e => {
   const dk = o.data["kd-deck"] ? j("kd-deck").length : 0;
   const kdk = o.data["kd-kdeck"] ? j("kd-kdeck").length : 0;
   const sp = o.data["kd-srs"] ? Object.keys(j("kd-srs")).length : 0;
+  const ksp = o.data["kd-ksrs"] ? Object.keys(j("kd-ksrs")).length : 0;
   const tk = o.data["kd-tracos"] ? Object.keys(j("kd-tracos")).length : 0;
   const when = o.exportedAt && !isNaN(Date.parse(o.exportedAt)) ? new Date(o.exportedAt).toLocaleString("pt-BR") : "data desconhecida";
   const cur = bkSnapshot();
   bkPending = keys;
-  $("#impsum").textContent = `Backup de ${when}: ${st} respostas no histórico, ${ms} palavras na lista de erros, ${n(k => k.startsWith("best:"))} recordes, ${n(k => k.startsWith("kd-gram-quiz-best:"))} provas de gramática concluídas, ${gd} tópicos estudados, ${ld} textos lidos, ${dk} palavras e ${kdk} kanji nos decks, ${sp} palavras na repetição espaçada, ${tk} caracteres no treino de traços e ${n(k => k.startsWith("kd-") && !k.startsWith("kd-gram-") && k !== "kd-leitura-done" && k !== "kd-deck" && k !== "kd-kdeck" && k !== "kd-srs" && k !== "kd-tracos")} preferências. Ao confirmar, TUDO o que está salvo neste aparelho (${Object.keys(cur).length} itens) será substituído por isso. Não dá para desfazer.`;
+  $("#impsum").textContent = `Backup de ${when}: ${st} respostas no histórico, ${ms} palavras na lista de erros, ${n(k => k.startsWith("best:"))} recordes, ${n(k => k.startsWith("kd-gram-quiz-best:"))} provas de gramática concluídas, ${gd} tópicos estudados, ${ld} textos lidos, ${dk} palavras e ${kdk} kanji nos decks, ${sp} palavras e ${ksp} kanji na repetição espaçada, ${tk} caracteres no treino de traços e ${n(k => k.startsWith("kd-") && !k.startsWith("kd-gram-") && k !== "kd-leitura-done" && k !== "kd-deck" && k !== "kd-kdeck" && k !== "kd-srs" && k !== "kd-ksrs" && k !== "kd-tracos")} preferências. Ao confirmar, TUDO o que está salvo neste aparelho (${Object.keys(cur).length} itens) será substituído por isso. Não dá para desfazer.`;
   $("#impbox").hidden = false; bkFile = o;
 };
 let bkFile = null;
