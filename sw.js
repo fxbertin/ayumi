@@ -1,8 +1,18 @@
-// Service worker do Ayumi: deixa o site funcionar offline.
-// Estratégia: responde na hora com a cópia guardada e atualiza essa cópia em segundo plano
-// (stale-while-revalidate); assim, uma atualização do site aparece na visita seguinte, sem precisar trocar nada aqui.
-// Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v2, kd-v3...).
-const VERSION = "kd-v26";
+// Service worker do Ayumi: deixa o site funcionar offline e mostra a versão mais nova sempre que há conexão.
+// Estratégia (rede primeiro, com cópia de reserva):
+// - Com internet, cada arquivo é pedido ao servidor com cache:"no-cache" (confere o ETag; se não mudou, o GitHub Pages
+//   responde 304, que é barato) e o max-age do navegador é ignorado. Uma atualização do site aparece na PRIMEIRA visita
+//   seguinte, sem Ctrl+F5, e mudar o conteúdo de arquivos que já existem NÃO exige mexer neste arquivo.
+// - Se a rede falhar ou demorar mais de 4 s, responde com a cópia guardada (offline e conexão ruim).
+// - A instalação baixa o CORE inteiro com cache:"reload" e só vale se TODOS os arquivos vierem (nada de cache pela metade).
+// - O service worker novo NÃO assume sozinho: fica esperando, e o pwa.js mostra "Nova versão disponível" com o botão
+//   Atualizar, que manda a mensagem SKIP_WAITING (assim ninguém é interrompido no meio de um quiz ou jogo).
+// - Arquivos que não estão no CORE (kanji-tracos-n2/n1, por exemplo) ficam no cache "kd-rt", que NÃO é apagado
+//   quando VERSION muda.
+// Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v28, kd-v29...). Todo arquivo do CORE
+// precisa existir: se um der 404, a instalação falha e o service worker antigo continua valendo.
+const VERSION = "kd-v27";
+const RT = "kd-rt";
 const CORE = [
   "./",
   "conjugacao-adjetivos.html",
@@ -90,26 +100,84 @@ const CORE = [
   "img/prev-velocidade.webp"
 ];
 
+const SCOPE = self.registration.scope;
+const CORE_URLS = new Set(CORE.map(u => new URL(u, SCOPE).href));
+const ESPERA_REDE = 4000;
+
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(VERSION);
+    await Promise.all(CORE.map(async u => {
+      const r = await fetch(new Request(u, { cache: "reload" }));
+      if (!r.ok) throw new Error(u + " " + r.status);
+      await c.put(u, r);
+    }));
+  })());
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith("kd-") && k !== VERSION).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const rt = await caches.open(RT);
+    for (const nome of await caches.keys()) {
+      if (!nome.startsWith("kd-") || nome === VERSION || nome === RT) continue;
+      // Guarda no cache de execução o que não é do CORE (ex.: kanji-tracos-n2/n1 vistos na versão anterior).
+      const antigo = await caches.open(nome);
+      for (const req of await antigo.keys()) {
+        const k = chave(req);
+        if (CORE_URLS.has(k) || await rt.match(k)) continue;
+        const r = await antigo.match(req);
+        if (r) await rt.put(k, r);
+      }
+      await caches.delete(nome);
+    }
+    for (const req of await rt.keys()) if (CORE_URLS.has(req.url)) await rt.delete(req);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", e => {
+  if (e.data === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(caches.open(VERSION).then(async cache => {
-    const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(r => { if (r && r.ok) cache.put(req, r.clone()); return r; }).catch(() => null);
-    if (hit) { e.waitUntil(net); return hit; }
-    const r = await net;
-    if (r) return r;
-    if (req.mode === "navigate") { const home = await cache.match("./"); if (home) return home; }
-    return new Response("Sem conexão e este arquivo ainda não foi guardado.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  }));
+  e.respondWith(responder(e));
 });
+
+function chave(req) { const u = new URL(req.url); u.search = ""; u.hash = ""; return u.href; }
+
+async function guardada(k) {
+  const o = { ignoreVary: true };
+  return (await caches.match(k, { ...o, cacheName: VERSION })) || (await caches.match(k, { ...o, cacheName: RT }));
+}
+
+async function guardar(k, resp) {
+  const c = await caches.open(CORE_URLS.has(k) ? VERSION : RT);
+  await c.put(k, resp);
+}
+
+async function responder(e) {
+  const req = e.request, k = chave(req), nav = req.mode === "navigate";
+  const copia = await guardada(k);
+  let gravando = Promise.resolve();
+  const rede = fetch(nav ? req.url : req, { cache: "no-cache" }).then(r => {
+    if (r && r.status === 200) gravando = guardar(k, r.clone()).catch(() => {});
+    return r;
+  });
+  e.waitUntil(rede.then(() => gravando, () => {}));
+  if (copia) {
+    const r = await Promise.race([rede.catch(() => null), new Promise(ok => setTimeout(() => ok(null), ESPERA_REDE))]);
+    return r && r.status < 500 ? r : copia;
+  }
+  try { return await rede; } catch (_) { /* sem rede e sem cópia */ }
+  return semResposta(nav);
+}
+
+async function semResposta(nav) {
+  if (!nav) return Response.error();
+  const home = await guardada(SCOPE);
+  if (home) return home;
+  return new Response("<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Ayumi</title><body style=\"font-family:sans-serif;padding:2rem\"><h1>歩み Ayumi</h1><p>Sem conexão, e esta página ainda não foi guardada no aparelho. Conecte-se e tente de novo.</p>",
+    { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
