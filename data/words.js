@@ -55,7 +55,8 @@ const CATEGORIES = [
  ["動かす","うごかす","ugokasu","mover (algo)"],["出来る","できる","dekiru","poder / ficar pronto"],["無くなる","なくなる","nakunaru","acabar / sumir"],
  ["掛かる","かかる","kakaru","levar (tempo) / custar"],
  ["立てる","たてる","tateru","pôr de pé; fazer (plano, barulho)"],["頑張る","がんばる","ganbaru","esforçar-se"],["連れる","つれる","tsureru","levar (alguém junto)"],["上がる","あがる","agaru","subir"],["描く","かく","kaku","desenhar; pintar"],
- ["飼う","かう","kau","criar (animal)"],["数える","かぞえる","kazoeru","contar"],["取り込む","とりこむ","torikomu","recolher (roupa)"],["落ち着く","おちつく","ochitsuku","acalmar-se; ficar tranquilo"],["のせる","のせる","noseru","pôr em cima"],["いただく","いただく","itadaku","receber (humilde)"]
+ ["飼う","かう","kau","criar (animal)"],["数える","かぞえる","kazoeru","contar"],["取り込む","とりこむ","torikomu","recolher (roupa)"],["落ち着く","おちつく","ochitsuku","acalmar-se; ficar tranquilo"],["のせる","のせる","noseru","pôr em cima"],["いただく","いただく","itadaku","receber (humilde)"],
+ ["つける", "つける", "tsukeru", "ligar; acender"]
 ]},
 { id:"casa", group:"Vocabulário", name:"Casa: cômodos, móveis e objetos", words:[
  ["家","いえ","ie","casa"],["部屋","へや","heya","quarto / cômodo"],["台所","だいどころ","daidokoro","cozinha"],
@@ -98,7 +99,9 @@ const CATEGORIES = [
  ["お風呂","おふろ","ofuro","banho (forma polida)"],["襖","ふすま","fusuma","porta de correr de papel opaco (fusuma)"],["障子","しょうじ","shouji","porta de correr de papel translúcido (shoji)"],
  ["ちゃぶ台","ちゃぶだい","chabudai","mesa baixa japonesa"],["こたつ","こたつ","kotatsu","kotatsu (mesa baixa aquecida)"],["スイッチ","すいっち","suicchi","interruptor"],
  ["洗濯機","せんたくき","sentakuki","máquina de lavar roupa"],["床","ゆか","yuka","piso / chão"],["棚","たな","tana","prateleira"],
- ["布団","ふとん","futon","futon / roupa de cama"],["壁","かべ","kabe","parede"],["電灯","でんとう","dentou","lâmpada elétrica"]
+ ["布団","ふとん","futon","futon / roupa de cama"],["壁","かべ","kabe","parede"],["電灯","でんとう","dentou","lâmpada elétrica"],
+ ["ドア", "ドア", "doa", "porta"],
+ ["ベッド", "ベッド", "beddo", "cama"]
 ]},
 { id:"utensilios", group:"Vocabulário", name:"Cozinha: utensílios e preparo", words:[
  ["鍋", "なべ", "nabe", "panela"],["包丁", "ほうちょう", "houchou", "faca de cozinha"],["茶碗", "ちゃわん", "chawan", "tigela (de arroz)"],
@@ -143,7 +146,8 @@ const CATEGORIES = [
  ["炊く", "たく", "taku", "cozinhar (arroz)"],
  ["お皿","おさら","osara","prato"],
  ["お湯","おゆ","oyu","água quente"],
- ["かご","かご","kago","cesto"],["板","いた","ita","tábua"],["ポスター","ぽすたー","posutaa","pôster"],["ソファ","そふぁ","sofa","sofá"]
+ ["かご","かご","kago","cesto"],["板","いた","ita","tábua"],["ポスター","ぽすたー","posutaa","pôster"],["ソファ","そふぁ","sofa","sofá"],
+ ["コップ", "コップ", "koppu", "copo"]
 ]},
 { id:"numeros", group:"JLPT N5", name:"Números", words:[
  ["一","いち","ichi","um"],["二","に","ni","dois"],["三","さん","san","três"],["四","よん","yon","quatro"],["五","ご","go","cinco"],
@@ -975,7 +979,8 @@ const CATEGORIES = [
  ["草木","くさき","kusaki","plantas e árvores"],
  ["寒さ","さむさ","samusa","frio (sensação)"],
  ["地面","じめん","jimen","chão"],["零度","れいど","reido","zero grau"],
- ["ふもと","ふもと","fumoto","pé da montanha"],["田んぼ","たんぼ","tanbo","arrozal"],["満開","まんかい","mankai","plena floração"],["夜空","よぞら","yozora","céu noturno"],["実","み","mi","fruto; semente"],["道ばた","みちばた","michibata","beira da estrada"],["足あと","あしあと","ashiato","pegada"]
+ ["ふもと","ふもと","fumoto","pé da montanha"],["田んぼ","たんぼ","tanbo","arrozal"],["満開","まんかい","mankai","plena floração"],["夜空","よぞら","yozora","céu noturno"],["実","み","mi","fruto; semente"],["道ばた","みちばた","michibata","beira da estrada"],["足あと","あしあと","ashiato","pegada"],
+ ["宇宙人", "うちゅうじん", "uchuujin", "alienígena"]
 ]},
 { id:"flores-arvores", group:"Vocabulário", name:"Flores e árvores", words:[
  ["薔薇", "ばら", "bara", "rosa (flor)"],

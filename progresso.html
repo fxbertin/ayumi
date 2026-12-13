@@ -213,7 +213,7 @@ function ksrsLine() {   // repetição espaçada de kanji ("kd-ksrs"); alimentad
 
 $("#reset").onclick = () => {
   if (!confirm("Zerar TUDO: o histórico, a lista de palavras erradas, os recordes, as notas das provas de gramática, os tópicos de gramática marcados como estudados e os textos de leitura lidos, os registros de repetição espaçada (palavras e kanji) e o progresso do treino de traços (書き方)? Suas preferências e os seus decks de palavras e de kanji ficam. Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar progresso” antes.")) return;
-  try { ["stats", "miss", "kd-srs", "kd-ksrs", "kd-gram-done", "kd-leitura-done", "kd-tracos", ...lsKeys().filter(k => k.startsWith("best:") || k.startsWith("kd-gram-quiz-"))].forEach(k => localStorage.removeItem(k)); } catch {}
+  try { ["stats", "miss", "kd-srs", "kd-ksrs", "kd-gram-done", "kd-leitura-done", "kd-tracos", "kd-aventura", ...lsKeys().filter(k => k.startsWith("best:") || k.startsWith("kd-gram-quiz-"))].forEach(k => localStorage.removeItem(k)); } catch {}
   $("#msg").textContent = "Progresso zerado."; render();
 };
 
@@ -307,6 +307,14 @@ function bkCheck(k, raw) {
     if (!["romaji", "audio"].includes(v)) return "dica do Kakikata inválida";
   } else if (k === "kd-leitura-done") {
     if (!isObj(v) || Object.values(v).some(d => !isObj(d) || typeof d.best !== "number")) return "leituras inválidas";
+  } else if (k === "kd-aventura") {
+    var okInv = Array.isArray(v && v.inv) && v.inv.length <= 20 && v.inv.every(function (x) { return typeof x === "string" && x.length <= 20; });
+    if (isObj(v) && v.v === undefined && Number.isInteger(v.st) && v.st >= 0 && v.st <= 50 && typeof v.sc === "string" && v.sc.length <= 20 && okInv && typeof v.end === "boolean") return ""; // formato antigo (Missão 1 linear): aceito no backup; a aventura descarta e recomeça
+    if (!isObj(v) || v.v !== 2 || typeof v.sc !== "string" || v.sc.length > 20 || !Array.isArray(v.fl) || v.fl.length > 80 || v.fl.some(function (x) { return typeof x !== "string" || x.length > 30; }) || !okInv || typeof v.end !== "boolean" || !Number.isInteger(v.hn) || v.hn < 0 || v.hn > 3) return "aventura inválida";
+  } else if (k === "kd-aventura-dif") {
+    if (!["facil", "dificil"].includes(v)) return "dificuldade da aventura inválida";
+  } else if (k === "kd-aventura-furi") {
+    if (typeof v !== "boolean") return "furigana da aventura inválida";
   } else if (k === "kd-leitura-toque") {
     if (!["palavras", "frase"].includes(v)) return "toque da leitura inválido";
   }

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aventura do alien: aprenda japonês do dia a dia jogando – Ayumi</title>
+<!-- seo:início -->
+<meta name="description" content="Um alien cai no Japão: leia o objetivo em japonês, explore cada cena, descubra pistas e use verbos e itens para transformar uma casa abandonada em abrigo.">
+<link rel="canonical" href="https://fxbertin.github.io/ayumi/aventura.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ayumi">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Aventura do alien: aprenda japonês do dia a dia jogando – Ayumi">
+<meta property="og:description" content="Um alien cai no Japão: leia o objetivo em japonês, explore cada cena, descubra pistas e use verbos e itens para transformar uma casa abandonada em abrigo.">
+<meta property="og:url" content="https://fxbertin.github.io/ayumi/aventura.html">
+<meta property="og:image" content="https://fxbertin.github.io/ayumi/img/og-kurashi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aventura do alien: aprenda japonês do dia a dia jogando – Ayumi">
+<meta name="twitter:description" content="Um alien cai no Japão: leia o objetivo em japonês, explore cada cena, descubra pistas e use verbos e itens para transformar uma casa abandonada em abrigo.">
+<meta name="twitter:image" content="https://fxbertin.github.io/ayumi/img/og-kurashi.jpg">
+<!-- seo:fim -->
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d2742">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="pwa.js"></script>
+<style>
+#av svg{width:100%;height:auto;display:block;border-radius:8px;border:1.5px solid var(--line)}
+#av .ob{cursor:pointer}#av .ob rect{stroke:#1d2742;stroke-width:1.5}#av .ob.sel rect{stroke:#e5483c;stroke-width:4}
+#av .ob text{pointer-events:none;font-family:inherit;fill:#1d2742;text-anchor:middle}
+#av .jp{font-size:1.25rem;line-height:2.1}#av .jp .w{cursor:pointer;border-bottom:1.5px dotted var(--muted)}
+#av .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#av .vb,#av .inv button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 14px;font-size:1.05rem}
+#av .vb small{display:block;font-size:.75rem;color:var(--muted)}
+#av .vb:disabled{opacity:.45}
+#av .box{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+#av .ok{border-color:var(--ok);background:var(--ok-bg)}#av .no{border-color:var(--bad);background:var(--bad-bg)}
+#av #bal{min-height:1.6em;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1><span lang="ja">宇宙人の暮らし</span> Aventura do alien</h1>
+  <p>Você é um alien que caiu no Japão. Leia o objetivo em japonês, explore a cena e descubra o que fazer. · <a href="index.html">← Ayumi</a></p>
+</header>
+<main id="av"></main>
+<footer>Missão 1: a casa abandonada (N5). Toque nas palavras em japonês para ver o significado. O progresso fica salvo neste aparelho.</footer>
+<script src="data/aventura.js"></script>
+<script src="tts.js"></script>
+<script>
+(function () {
+  var A = AVENTURA, $ = function (s) { return document.querySelector(s); }, KEY = "kd-aventura", FKEY = "kd-aventura-furi", DKEY = "kd-aventura-dif";
+  var st, sel = null, use = false, msg = null, showPt = false, furi = true, hard = false, KAN = /[\u4e00-\u9faf]/;
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function validState(s) {
+    return s && typeof s === "object" && s.v === 2 && A.scene(s.sc) && Array.isArray(s.fl) && s.fl.every(function (f) { return typeof f === "string"; }) &&
+      Array.isArray(s.inv) && s.inv.every(function (i) { return !!A.find(i); }) && typeof s.end === "boolean" && Number.isInteger(s.hn) && s.hn >= 0 && s.hn <= 3;
+  }
+  var old = lsGet(KEY, null); st = validState(old) ? old : A.init();
+  if (old && !validState(old)) msg = { ok: true, jp: "", pt: "A missão foi reformulada: você recomeça do início." };
+  furi = lsGet(FKEY, true) !== false; hard = lsGet(DKEY, "facil") === "dificil";
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function wordHTML(w) {
+    var t = A.strip(w.t), tail = w.t.slice(t.length), r = w.r, h;
+    if (furi && r && KAN.test(t)) { // ruby só no começo (kanji); a terminação em kana fica de fora
+      var n = 0; while (n < t.length - 1 && n < r.length - 1 && t[t.length - 1 - n] === r[r.length - 1 - n] && !KAN.test(t[t.length - 1 - n])) n++;
+      h = "<ruby>" + esc(t.slice(0, t.length - n)) + "<rt>" + esc(r.slice(0, r.length - n)) + "</rt></ruby>" + esc(t.slice(t.length - n));
+    } else h = esc(t);
+    return '<span class="w" data-r="' + esc(r) + '" data-m="' + esc(w.m || A.FW[t] || "") + '" data-t="' + esc(t) + '">' + h + "</span>" + esc(tail);
+  }
+  function lineHTML(s) { return '<span class="jp">' + A.parse(s).map(wordHTML).join("") + "</span>"; }
+  function say(s) { try { AyumiTTS.speak(A.plain(s)); } catch (e) {} }
+  function save() { lsSet(KEY, st); }
+  function hintMax(sc) { return hard ? Math.max(1, sc.hints.length - 1) : sc.hints.length; }
+  function svg(sc) {
+    var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '"><rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>';
+    A.shown(sc, st).forEach(function (x) {
+      var p = x.w.split("|"), big = x.wd > 120 ? 22 : 17, on = sel && sel.k === "o" && sel.id === x.id, lab = !hard || on;
+      h += '<g class="ob' + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' +
+        (lab ? '<text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
+    });
+    return h + "</svg>";
+  }
+  function barHTML() {
+    if (use) return lineHTML("▢|▢|alvo/に/" + A.find(sel.id).w + "|" + A.find(sel.id).pt + "/を/使う|つかう|usar");
+    if (!sel) return '<span class="hint">Toque num objeto do desenho ou num item da mochila.</span>';
+    var o = A.find(sel.id); return lineHTML(o.w + "|" + o.pt + "/▢|▢|verbo");
+  }
+  function render() {
+    var sc = A.scene(st.sc), h = "", done = sc.done && A.has(st, sc.done);
+    if (st.end) {
+      var wl = {};
+      function add(l) { A.parse(l).forEach(function (w) { if (w.m) wl[A.strip(w.t) + "|" + w.r + "|" + w.m] = 1; }); }
+      A.SCENES.forEach(function (c) { add(c.goal); c.rules.forEach(function (r) { add(r.say); }); c.objs.forEach(function (o) { add(o.look); }); });
+      h = '<div class="box ok"><b>Missão 1 concluída!</b> Você tem um abrigo. Palavras que você viu:</div><div class="row">' + Object.keys(wl).map(function (k) { var a = k.split("|"); return '<span class="opt" style="padding:6px 10px">' + esc(a[0]) + (a[1] ? " <small>" + esc(a[1]) + "</small>" : "") + " <small>" + esc(a[2]) + "</small></span>"; }).join("") + '</div><button class="primary" id="re">Jogar de novo</button>';
+      $("#av").innerHTML = h; $("#re").onclick = function () { st = A.init(); sel = null; use = false; msg = null; save(); render(); }; return;
+    }
+    h += '<div class="row"><button class="ghost" id="df">Dificuldade: ' + (hard ? "difícil" : "fácil") + "</button></div>";
+    h += svg(sc) + '<p class="hint" style="min-height:0">' + esc(sc.name) + ": " + esc(sc.narr) + "</p>";
+    h += '<div class="box' + (done ? " ok" : "") + '"><b>Objetivo:</b> ' + lineHTML(sc.goal) + ' <button class="ghost" data-say="' + esc(sc.goal) + '">Ouvir</button>' +
+      (hard ? "" : ' <button class="ghost" id="tp">' + (showPt ? "Esconder tradução" : "Ver tradução") + "</button>") +
+      ((showPt && !hard) || done ? '<div class="hint">' + esc(sc.goalPt) + (done ? " ✔" : "") + "</div>" : "") + "</div>";
+    h += '<div id="bal" class="hint" aria-live="polite">Toque numa palavra em japonês.</div>';
+    h += '<div class="box">' + barHTML() + ((sel || use) ? ' <button class="ghost" id="cn">Cancelar</button>' : "") + "</div>";
+    var kind = use ? "" : sel ? (sel.k === "o" ? "o" : "i") : "";
+    h += '<div class="row">' + A.VERBS.map(function (v) { return '<button class="vb" data-v="' + v[0] + '" ' + (kind && v[3].indexOf(kind) >= 0 ? "" : "disabled") + ">" + (furi && KAN.test(v[0]) ? "<ruby>" + v[0] + "<rt>" + v[1] + "</rt></ruby>" : v[0]) + "<small>" + v[2] + "</small></button>"; }).join("") + "</div>";
+    h += '<div class="hint">Mochila:</div><div class="row inv">' + (st.inv.length ? st.inv.map(function (i) { var o = A.find(i); return '<button data-it="' + i + '"' + (sel && sel.k === "i" && sel.id === i ? ' style="border-color:#e5483c"' : "") + ">" + esc(o.w.split("|")[0]) + " <small>" + esc(o.pt) + "</small></button>"; }).join("") : '<span class="hint">vazia</span>') + "</div>";
+    if (msg) h += '<div class="box ' + (msg.ok ? "ok" : "no") + '">' + (msg.jp ? lineHTML(msg.jp) + ' <button class="ghost" data-say="' + esc(msg.jp) + '">Ouvir</button>' : "") + (msg.pt ? esc(msg.pt) : "") + "</div>";
+    var hm = hintMax(sc); for (var i = 0; i < st.hn && i < hm; i++) h += '<div class="box">💡 ' + lineHTML(sc.hints[i]) + "</div>";
+    h += '<div class="row"><button class="ghost" id="hi"' + (st.hn >= hm ? " disabled" : "") + ">💡 Dica (" + Math.min(st.hn, hm) + "/" + hm + ')</button><button class="ghost" id="fu">Furigana: ' + (furi ? "sim" : "não") + '</button><button class="ghost" id="rs">Recomeçar a missão</button></div>';
+    $("#av").innerHTML = h;
+  }
+  function act(a) {
+    var r = A.play(st, a); use = false; sel = null;
+    if (r.ok) { st = r.state; save(); msg = { ok: !r.look ? true : true, jp: r.say, pt: "" }; } else msg = { ok: false, jp: r.say, pt: "" };
+    if (r.say) say(r.say);
+    render();
+  }
+  $("#av").addEventListener("click", function (e) {
+    var t = e.target, g = t.closest ? t.closest(".ob") : null, w = t.closest ? t.closest(".w") : null, b = t.closest ? t.closest("button") : null;
+    if (g) { var id = g.getAttribute("data-id"); if (use) return act({ v: "使う", o: id, it: sel.id }); sel = { k: "o", id: id }; return render(); }
+    if (w) { $("#bal").textContent = w.getAttribute("data-t") + (w.getAttribute("data-r") ? " (" + w.getAttribute("data-r") + ")" : "") + (w.getAttribute("data-m") ? ": " + w.getAttribute("data-m") : ""); return; }
+    if (!b) return;
+    if (b.hasAttribute("data-say")) return say(b.getAttribute("data-say"));
+    if (b.id === "tp") { showPt = !showPt; return render(); }
+    if (b.id === "fu") { furi = !furi; lsSet(FKEY, furi); return render(); }
+    if (b.id === "df") { hard = !hard; furi = !hard; lsSet(DKEY, hard ? "dificil" : "facil"); lsSet(FKEY, furi); return render(); }
+    if (b.id === "cn") { sel = null; use = false; return render(); }
+    if (b.id === "hi") { var m = hintMax(A.scene(st.sc)); if (st.hn < m) { st.hn++; save(); } return render(); }
+    if (b.id === "rs") { if (confirm("Recomeçar a Missão 1?")) { st = A.init(); sel = null; use = false; msg = null; save(); render(); } return; }
+    if (b.hasAttribute("data-it")) { sel = { k: "i", id: b.getAttribute("data-it") }; use = false; return render(); }
+    if (b.hasAttribute("data-v") && sel) {
+      var v = b.getAttribute("data-v");
+      if (sel.k === "o") return act({ v: v, o: sel.id });
+      if (v === "使う") { use = true; return render(); }
+      act({ v: v, it: sel.id });
+    }
+  });
+  $("#av").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ob")) { e.preventDefault(); var id = e.target.getAttribute("data-id"); if (use) return act({ v: "使う", o: id, it: sel.id }); sel = { k: "o", id: id }; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

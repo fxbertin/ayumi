@@ -53,6 +53,8 @@ PAGES = {
    "Veja o relógio e escreva a hora em japonês, das horas cheias aos minutos, com as leituras especiais e níveis de dificuldade.", "relogio", True),
  "tracos.html": ("書き方 Kakikata: traços de hiragana, katakana e kanji – Ayumi",
    "Desenhe hiragana, katakana e kanji (N5 a N1) com o dedo ou o mouse e veja se a forma, a direção e a ordem dos traços estão certas. Modelo animado, traçar e de memória.", "tracos", True),
+ "aventura.html": ("Aventura do alien: aprenda japonês do dia a dia jogando – Ayumi",
+   "Um alien cai no Japão: leia o objetivo em japonês, explore cada cena, descubra pistas e use verbos e itens para transformar uma casa abandonada em abrigo.", "kurashi", True),
  "taxi.html": ("Takushii no Bouken: aprenda a seguir instruções em japonês – Ayumi",
    "Leia as instruções em japonês, desvie das ruas fechadas e leve o táxi ao destino, em quatro níveis de dificuldade.", "taxi", True),
  "taxi-a.html": ("Takushii no Bouken, modo A: aprenda a dar instruções em japonês – Ayumi",
