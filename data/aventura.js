@@ -13,11 +13,41 @@ const AVENTURA = (() => {
   const O = (id, w, pt, x, y, wd, h, c, look, ex) => Object.assign({ id, w, pt, x, y, wd, h, c, look }, ex || {});
   const R = (v, o, it, r) => Object.assign({ v, o, it }, r);
   const S = (id, name, sky, gr, narr, goal, goalPt, done, objs, rules, hints, dark) => ({ id, name, sky, gr, narr, goal, goalPt, done, objs, rules, hints, dark: dark || "" });
+  // Fundo desenhado (SVG interno, viewBox 400x240) das cenas que já têm arte; sem bg a cena usa céu e chão lisos.
+  const BG_SOTO = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ccbee"/><stop offset="1" stop-color="#e6f4fb"/></linearGradient></defs>
+<rect width="400" height="240" fill="url(#sk)"/>
+<circle cx="338" cy="34" r="15" fill="#ffe08a" stroke="#1d2742" stroke-width="1.5"/>
+<g fill="#fff" stroke="#1d2742" stroke-width="1.2"><path d="M120 46q-2-12 12-12 6-10 20-4 14-2 16 10 10 2 8 10H118q-4-2 2-4z"/><path d="M250 70q0-9 10-9 5-7 15-3 10 0 11 8 8 1 6 7h-46q-3-2 4-3z"/></g>
+<path d="M0 150Q70 112 160 148T400 140V240H0Z" fill="#b5dca0" stroke="#1d2742" stroke-width="1.2"/>
+<rect y="165" width="400" height="75" fill="#8fcb7a"/><path d="M0 165H400" stroke="#1d2742" stroke-width="1.2"/>
+<g stroke="#5e9e52" stroke-width="2" fill="none"><path d="M20 200l-3-8m3 8l3-8m-3 8v-9"/><path d="M150 214l-3-8m3 8l3-8m-3 8v-9"/><path d="M380 205l-3-8m3 8l3-8m-3 8v-9"/><path d="M230 225l-3-8m3 8l3-8m-3 8v-9"/></g>
+
+<g transform="rotate(-18 28 140)"><ellipse cx="28" cy="140" rx="30" ry="12" fill="#c9d3dd" stroke="#1d2742" stroke-width="1.5"/><path d="M14 132q14-16 28 0z" fill="#9ed8f0" stroke="#1d2742" stroke-width="1.5"/></g>
+<g fill="#b9bfc7" stroke="#1d2742" stroke-width="1"><circle cx="30" cy="112" r="6"/><circle cx="38" cy="98" r="8"/><circle cx="50" cy="82" r="10" opacity=".8"/></g>
+<path d="M-10 182Q22 132 74 182Z" fill="#7fc06b" stroke="#1d2742" stroke-width="1.5"/>
+
+<polygon points="282,170 306,170 346,240 226,240" fill="#ead9ae" stroke="#1d2742" stroke-width="1.2"/>
+
+<rect x="78" y="112" width="14" height="58" rx="3" fill="#8b6b4a" stroke="#1d2742" stroke-width="1.5"/>
+<g fill="#6fb36f" stroke="#1d2742" stroke-width="1.5"><circle cx="70" cy="96" r="20"/><circle cx="101" cy="96" r="20"/><circle cx="85" cy="76" r="26"/></g>
+<g fill="#58a058"><circle cx="78" cy="82" r="5"/><circle cx="98" cy="92" r="5"/><circle cx="68" cy="100" r="4"/></g>
+
+<rect x="220" y="104" width="132" height="66" fill="#e8d4b8" stroke="#1d2742" stroke-width="1.5"/>
+<g stroke="#b79c78" stroke-width="1"><path d="M220 118h132M220 132h132M220 146h132M220 160h132"/></g>
+<rect x="322" y="66" width="16" height="30" fill="#b9633f" stroke="#1d2742" stroke-width="1.5"/>
+<polygon points="206,108 286,58 366,108" fill="#a8553f" stroke="#1d2742" stroke-width="1.5"/>
+<g fill="#7c3b2c"><path d="M250 90l10-6 8 6-8 5z"/><path d="M300 82l9-5 9 6-9 4z"/></g>
+<rect x="270" y="128" width="32" height="42" rx="2" fill="#8a5a3b" stroke="#1d2742" stroke-width="1.5"/><circle cx="296" cy="150" r="2" fill="#f2c14e"/>
+<g stroke="#1d2742" stroke-width="1.5"><rect x="230" y="124" width="28" height="24" fill="#bfe3f4"/><rect x="316" y="124" width="28" height="24" fill="#bfe3f4"/></g>
+<path d="M244 124v24M230 136h28M330 124v24M316 136h28" stroke="#1d2742" stroke-width="1"/>
+<path d="M312 128l36 14" stroke="#8b6b4a" stroke-width="4"/>
+<g fill="#5e9e52" stroke="#1d2742" stroke-width="1"><path d="M222 170q4-14 8 0zM236 170q3-10 7 0zM340 170q4-14 8 0zM352 170q3-10 7 0z"/></g>
+<g><circle cx="150" cy="196" r="3" fill="#e58b8b"/><circle cx="160" cy="203" r="3" fill="#f5d36a"/><circle cx="140" cy="205" r="3" fill="#e58b8b"/></g>`;
   const SCENES = [
     S("soto", "Fora da nave", "#cfe6f5", "#9ccf8a", "Sua nave caiu atrás de uma colina. Você é um alien, longe de casa.",
       "休む|やすむ|descansar/所|ところ|lugar/が/ほしい|ほしい|querer。", "Quero um lugar para descansar.", "", [
-        O("ie", "家|いえ", "casa", 210, 60, 150, 110, "#e8d4b8", "古い|ふるい|velho/家|いえ|casa/です。", { go: "niwa" }),
-        O("ki", "木|き", "árvore", 60, 40, 50, 130, "#6fb36f", "大きい|おおきい|grande/木|き|árvore/です。")], [],
+        O("ie", "家|いえ", "casa", 206, 58, 160, 112, "#e8d4b8", "古い|ふるい|velho/家|いえ|casa/です。", { go: "niwa" }),
+        O("ki", "木|き", "árvore", 50, 50, 72, 120, "#6fb36f", "大きい|おおきい|grande/木|き|árvore/です。")], [],
       ["家|いえ|casa/が/あります|あります|haver。", "家|いえ|casa/に/行きます|いきます|ir。"]),
     S("niwa", "Jardim e portão", "#cfe6f5", "#9ccf8a", "O jardim está cheio de mato. Mais ao fundo, uma casa.",
       "家|いえ|casa/に/入りたい|はいりたい|querer entrar。", "Quero entrar na casa.", "mon", [
@@ -64,6 +94,7 @@ const AVENTURA = (() => {
         R("寝る", "beddo", "", { need: ["denki"], end: true, say: "おやすみなさい。" })],
       ["暗い|くらい|escuro/です。", "電気|でんき|luz/を/つけます|つけます|ligar。", "ベッド|ベッド|cama/で/寝ます|ねます|dormir。"], "denki")
   ];
+  SCENES[0].bg = BG_SOTO;
   const parse = s => s.split("/").map(p => { const a = p.split("|"); return { t: a[0], r: a[1] || "", m: a[2] || "" }; });
   const strip = t => t.replace(/。$/, "");
   const plain = s => parse(s).map(x => x.t).join("");

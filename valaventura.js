@@ -49,6 +49,7 @@ A.SCENES.forEach(sc => {
   });
   if (sc.done) { flagsUsadas.add(sc.done); if (!sc.rules.some(r => (r.set || []).includes(sc.done))) err(`ninguém marca "${sc.done}" em ${w}`); }
   if (sc.dark) flagsUsadas.add(sc.dark);
+  if (sc.bg !== undefined && (typeof sc.bg !== "string" || /<svg|<script|href|url\((?!#)|\son[a-z]+=|<image/i.test(sc.bg) || !sc.bg.includes("<"))) err(`bg inválido em ${w} (só SVG interno, sem script, link ou imagem externa)`);
 });
 flagsUsadas.forEach(f => { if (!flagsDadas.has(f)) err(`marca "${f}" é exigida, mas nenhuma regra a dá`); });
 // BFS sobre os estados alcançáveis: toda ação possível (verbo x objeto visível x item da mochila)

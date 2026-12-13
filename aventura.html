@@ -32,6 +32,7 @@
 <style>
 #av svg{width:100%;height:auto;display:block;border-radius:8px;border:1.5px solid var(--line)}
 #av .ob{cursor:pointer}#av .ob rect{stroke:#1d2742;stroke-width:1.5}#av .ob.sel rect{stroke:#e5483c;stroke-width:4}
+#av .ob.art rect{fill:transparent;stroke:none;pointer-events:all}#av .ob.art.sel rect{stroke:#e5483c;stroke-width:3;stroke-dasharray:6 3}
 #av .ob text{pointer-events:none;font-family:inherit;fill:#1d2742;text-anchor:middle}
 #av .jp{font-size:1.25rem;line-height:2.1}#av .jp .w{cursor:pointer;border-bottom:1.5px dotted var(--muted)}
 #av .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -79,11 +80,11 @@
   function save() { lsSet(KEY, st); }
   function hintMax(sc) { return hard ? Math.max(1, sc.hints.length - 1) : sc.hints.length; }
   function svg(sc) {
-    var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '"><rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>';
+    var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '">' + (sc.bg ? sc.bg : '<rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>');
     A.shown(sc, st).forEach(function (x) {
       var p = x.w.split("|"), big = x.wd > 120 ? 22 : 17, on = sel && sel.k === "o" && sel.id === x.id, lab = !hard || on;
-      h += '<g class="ob' + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' +
-        (lab ? '<text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
+      h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' +
+        (lab && sc.bg ? '<rect x="' + (x.x + x.wd / 2 - 34) + '" y="' + (x.y + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
     });
     return h + "</svg>";
   }
