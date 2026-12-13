@@ -36,6 +36,8 @@ A.SCENES.forEach(sc => {
     if (o.go && o.lock) flagsUsadas.add(o.lock);
     if (o.show) flagsUsadas.add(o.show);
     if (o.take) flagsDadas.add("got:" + o.id);
+    [o.art, o.art2].forEach(g => { if (g !== undefined && (typeof g !== "string" || /<svg|<script|href|url\((?!#)|\son[a-z]+=|<image/i.test(g) || !g.includes("<"))) err(`arte inválida em ${w}.${o.id}`); });
+    if (o.art2 && !o.on) err(`art2 sem marca "on" em ${w}.${o.id}`); if (o.on) flagsUsadas.add(o.on);
   });
   sc.rules.forEach((r, i) => {
     const x = `${w}.rules[${i}]`; linha(r.say, x + ".say");

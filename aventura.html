@@ -13,13 +13,13 @@
 <meta property="og:title" content="Aventura do alien: aprenda japonês do dia a dia jogando – Ayumi">
 <meta property="og:description" content="Um alien cai no Japão: leia o objetivo em japonês, explore cada cena, descubra pistas e use verbos e itens para transformar uma casa abandonada em abrigo.">
 <meta property="og:url" content="https://fxbertin.github.io/ayumi/aventura.html">
-<meta property="og:image" content="https://fxbertin.github.io/ayumi/img/og-kurashi.jpg">
+<meta property="og:image" content="https://fxbertin.github.io/ayumi/img/og-aventura.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aventura do alien: aprenda japonês do dia a dia jogando – Ayumi">
 <meta name="twitter:description" content="Um alien cai no Japão: leia o objetivo em japonês, explore cada cena, descubra pistas e use verbos e itens para transformar uma casa abandonada em abrigo.">
-<meta name="twitter:image" content="https://fxbertin.github.io/ayumi/img/og-kurashi.jpg">
+<meta name="twitter:image" content="https://fxbertin.github.io/ayumi/img/og-aventura.jpg">
 <!-- seo:fim -->
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
@@ -31,8 +31,8 @@
 <script src="pwa.js"></script>
 <style>
 #av svg{width:100%;height:auto;display:block;border-radius:8px;border:1.5px solid var(--line)}
-#av .ob{cursor:pointer}#av .ob rect{stroke:#1d2742;stroke-width:1.5}#av .ob.sel rect{stroke:#e5483c;stroke-width:4}
-#av .ob.art rect{fill:transparent;stroke:none;pointer-events:all}#av .ob.art.sel rect{stroke:#e5483c;stroke-width:3;stroke-dasharray:6 3}
+#av .ob{cursor:pointer}#av .ob rect.hit{stroke:#1d2742;stroke-width:1.5}#av .ob.sel rect.hit{stroke:#e5483c;stroke-width:4}#av .ob .a{pointer-events:none}
+#av .ob.art rect.hit{fill:transparent;stroke:none;pointer-events:all}#av .ob.art.sel rect.hit{stroke:#e5483c;stroke-width:3;stroke-dasharray:6 3}
 #av .ob text{pointer-events:none;font-family:inherit;fill:#1d2742;text-anchor:middle}
 #av .jp{font-size:1.25rem;line-height:2.1}#av .jp .w{cursor:pointer;border-bottom:1.5px dotted var(--muted)}
 #av .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -80,10 +80,10 @@
   function save() { lsSet(KEY, st); }
   function hintMax(sc) { return hard ? Math.max(1, sc.hints.length - 1) : sc.hints.length; }
   function svg(sc) {
-    var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '">' + (sc.bg ? sc.bg : '<rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>');
+    var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '">' + (sc.bg ? sc.bg + (sc.dark && !A.has(st, sc.dark) ? '<rect width="400" height="240" fill="#0b1020" opacity=".68"/>' : "") : '<rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>');
     A.shown(sc, st).forEach(function (x) {
       var p = x.w.split("|"), big = x.wd > 120 ? 22 : 17, on = sel && sel.k === "o" && sel.id === x.id, lab = !hard || on;
-      h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' +
+      h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect class="hit" x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' + (x.art ? '<g class="a">' + (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art) + "</g>" : "") +
         (lab && sc.bg ? '<rect x="' + (x.x + x.wd / 2 - 34) + '" y="' + (x.y + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
     });
     return h + "</svg>";

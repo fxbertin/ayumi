@@ -9,9 +9,9 @@
 //   Atualizar, que manda a mensagem SKIP_WAITING (assim ninguém é interrompido no meio de um quiz ou jogo).
 // - Arquivos que não estão no CORE (kanji-tracos-n2/n1, por exemplo) ficam no cache "kd-rt", que NÃO é apagado
 //   quando VERSION muda.
-// Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v28, kd-v29...). Todo arquivo do CORE
+// Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v29, kd-v30...). Todo arquivo do CORE
 // precisa existir: se um der 404, a instalação falha e o service worker antigo continua valendo.
-const VERSION = "kd-v28";
+const VERSION = "kd-v29";
 const RT = "kd-rt";
 const CORE = [
   "./",
@@ -95,6 +95,7 @@ const CORE = [
   "img/prev-kana-no-ame.webp",
   "img/prev-karada.webp",
   "img/prev-kotonoha.webp",
+  "img/prev-aventura.webp",
   "img/prev-kurashi.webp",
   "img/prev-numeros.webp",
   "img/prev-relogio.webp",
