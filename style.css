@@ -123,3 +123,9 @@ mark.hl{background:rgba(47,125,91,.22);background:color-mix(in srgb,var(--ok) 22
 .fw-g{display:inline-block;padding:6px 0}
 .fw-x{position:absolute;top:0;right:0;width:44px;height:44px;background:none;border:0;font-size:1.1rem;color:var(--muted)}
 .fw.tk{border-bottom-color:color-mix(in srgb,var(--muted) 35%,transparent)}
+/* Diálogo de confirmação (usado por kotonoha.html e aventura.html) */
+dialog.dlg{box-sizing:border-box;width:min(92vw,420px);max-height:90vh;overflow:auto;padding:20px 22px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog.dlg::backdrop{background:rgba(0,0,0,.5)}
+dialog.dlg h2{margin:0 0 .3em;font-size:1.35rem}
+dialog.dlg p{margin:.5em 0}
+dialog.dlg .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin:16px 0 0}

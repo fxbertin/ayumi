@@ -34,6 +34,31 @@
 #av .ob{cursor:pointer}#av .ob rect.hit{stroke:#1d2742;stroke-width:1.5}#av .ob.sel rect.hit{stroke:#e5483c;stroke-width:4}#av .ob .a{pointer-events:none}
 #av .ob.art rect.hit{fill:transparent;stroke:none;pointer-events:all}#av .ob.art.sel rect.hit{stroke:#e5483c;stroke-width:3;stroke-dasharray:6 3}
 #av .ob text{pointer-events:none;font-family:inherit;fill:#1d2742;text-anchor:middle}
+#intro{position:fixed;inset:0;z-index:60;background:#0b1020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;animation:iout 0.6s 11.4s ease both}
+#intro .ibox{width:min(96vw,760px);aspect-ratio:5/3;border-radius:12px;overflow:hidden;background:#0b1020}#intro svg{display:block;width:100%;height:100%}
+#intro .isubs{position:relative;width:min(96vw,760px);min-height:92px;text-align:center;color:#fff;font-size:1.3rem;pointer-events:none}
+#intro .sb{position:absolute;left:0;right:0;top:0;opacity:0;animation:isub 3s var(--d) ease both}#intro .sb .hint{color:#c8d3f0;font-size:.9rem}
+#intro.paused,#intro.paused *{animation-play-state:paused!important}
+#intro.static,#intro.static *{animation:none!important}#intro.static .sb{position:static;opacity:1;margin-bottom:8px}#intro.static .isubs{min-height:0}
+#intro .world{animation:ishake 0.6875s 5.5625s linear both}
+#intro .cs{opacity:0;animation:ifo 1.75s 2.25s ease both}#intro .cd{opacity:0;animation:ifo 1.5s 4.25s ease both}#intro .lb,#intro .sm{animation:ifi 1.5s 4.25s ease backwards}#intro .sm{animation-delay:5.875s}
+#intro .ship{transform:translate(28px,140px) rotate(-18deg) scale(1);animation:ifall 5.625s cubic-bezier(.4,0,.7,.6) both}
+#intro .fl{opacity:0;animation:ifl 5.625s linear both}
+#intro .dust{transform:translate(28px,150px) scale(1.6);opacity:0;animation:idust 1.625s 5.5625s ease-out both}
+#intro .fx{opacity:0;animation:iflash 0.4375s 5.5s linear both}
+#intro .bang{opacity:0;transform-box:fill-box;transform-origin:center;animation:ibang 1.125s 5.5625s ease-out both}
+#intro .al{transform:translate(104px,172px) scale(.85);animation:ial 2.125s 7s cubic-bezier(.2,.7,.3,1) backwards}
+#intro .bub{transform-box:fill-box;transform-origin:50% 100%;animation:ipop 0.5s 9.25s ease-out backwards}
+@keyframes iout{to{opacity:0}}@keyframes isub{0%{opacity:0}12%,86%{opacity:1}100%{opacity:0}}
+@keyframes ishake{0%,100%{transform:translate(0,0)}15%{transform:translate(-5px,3px)}30%{transform:translate(4px,-3px)}45%{transform:translate(-3px,2px)}60%{transform:translate(2px,-2px)}80%{transform:translate(-1px,1px)}}
+@keyframes ifo{from{opacity:1}}@keyframes ifi{from{opacity:0}}
+@keyframes ifall{0%{transform:translate(390px,-20px) rotate(-28deg) scale(.45)}40%{transform:translate(300px,50px) rotate(-26deg) scale(.6)}70%{transform:translate(200px,100px) rotate(-24deg) scale(.85)}100%{transform:translate(28px,140px) rotate(-18deg) scale(1)}}
+@keyframes ifl{0%,88%{opacity:1}100%{opacity:0}}
+@keyframes idust{0%{opacity:0;transform:translate(28px,150px) scale(.3)}8%{opacity:1}100%{opacity:0;transform:translate(28px,150px) scale(1.6)}}
+@keyframes iflash{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+@keyframes ibang{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes ial{from{opacity:0;transform:translate(38px,152px) scale(.3)}}@keyframes ipop{from{opacity:0;transform:scale(0)}}
+
 #av .jp{font-size:1.25rem;line-height:2.1}#av .jp .w{cursor:pointer;border-bottom:1.5px dotted var(--muted)}
 #av .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #av .vb,#av .inv button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 14px;font-size:1.05rem}
@@ -53,9 +78,17 @@
 <footer>Missão 1: a casa abandonada (N5). Toque nas palavras em japonês para ver o significado. O progresso fica salvo neste aparelho.</footer>
 <script src="data/aventura.js"></script>
 <script src="tts.js"></script>
+<dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
+  <h2 id="rtitle">Recomeçar a Missão 1?</h2>
+  <p id="rinfo">Você volta ao início: os itens e o progresso desta missão são apagados e a abertura toca de novo.</p>
+  <div class="btns">
+    <button id="rgo" type="button" class="primary">Continuar jogando</button>
+    <button id="rok" type="button" class="ghost">Recomeçar</button>
+  </div>
+</dialog>
 <script>
 (function () {
-  var A = AVENTURA, $ = function (s) { return document.querySelector(s); }, KEY = "kd-aventura", FKEY = "kd-aventura-furi", DKEY = "kd-aventura-dif";
+  var A = AVENTURA, $ = function (s) { return document.querySelector(s); }, KEY = "kd-aventura", FKEY = "kd-aventura-furi", DKEY = "kd-aventura-dif", IKEY = "kd-aventura-intro";
   var st, sel = null, use = false, msg = null, showPt = false, furi = true, hard = false, KAN = /[\u4e00-\u9faf]/;
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -100,9 +133,9 @@
       function add(l) { A.parse(l).forEach(function (w) { if (w.m) wl[A.strip(w.t) + "|" + w.r + "|" + w.m] = 1; }); }
       A.SCENES.forEach(function (c) { add(c.goal); c.rules.forEach(function (r) { add(r.say); }); c.objs.forEach(function (o) { add(o.look); }); });
       h = '<div class="box ok"><b>Missão 1 concluída!</b> Você tem um abrigo. Palavras que você viu:</div><div class="row">' + Object.keys(wl).map(function (k) { var a = k.split("|"); return '<span class="opt" style="padding:6px 10px">' + esc(a[0]) + (a[1] ? " <small>" + esc(a[1]) + "</small>" : "") + " <small>" + esc(a[2]) + "</small></span>"; }).join("") + '</div><button class="primary" id="re">Jogar de novo</button>';
-      $("#av").innerHTML = h; $("#re").onclick = function () { st = A.init(); sel = null; use = false; msg = null; save(); render(); }; return;
+      $("#av").innerHTML = h; $("#re").onclick = restart; return;
     }
-    h += '<div class="row"><button class="ghost" id="df">Dificuldade: ' + (hard ? "difícil" : "fácil") + "</button></div>";
+    h += '<div class="row"><button class="ghost" id="df">Dificuldade: ' + (hard ? "difícil" : "fácil") + '</button><button class="ghost" id="ab">Ver abertura</button></div>';
     h += svg(sc) + '<p class="hint" style="min-height:0">' + esc(sc.name) + ": " + esc(sc.narr) + "</p>";
     h += '<div class="box' + (done ? " ok" : "") + '"><b>Objetivo:</b> ' + lineHTML(sc.goal) + ' <button class="ghost" data-say="' + esc(sc.goal) + '">Ouvir</button>' +
       (hard ? "" : ' <button class="ghost" id="tp">' + (showPt ? "Esconder tradução" : "Ver tradução") + "</button>") +
@@ -117,6 +150,23 @@
     h += '<div class="row"><button class="ghost" id="hi"' + (st.hn >= hm ? " disabled" : "") + ">💡 Dica (" + Math.min(st.hn, hm) + "/" + hm + ')</button><button class="ghost" id="fu">Furigana: ' + (furi ? "sim" : "não") + '</button><button class="ghost" id="rs">Recomeçar a missão</button></div>';
     $("#av").innerHTML = h;
   }
+  function showIntro() {
+    if ($("#intro")) return;
+    var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches), el = document.createElement("div"), done = false;
+    el.id = "intro"; el.className = reduce ? "static" : ""; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Abertura da aventura");
+    el.innerHTML = '<div class="ibox"><svg viewBox="0 0 400 240" aria-hidden="true">' + A.INTRO.svg + '</svg></div><div class="isubs">' + A.INTRO.lines.map(function (l, i) { return '<div class="sb" style="--d:' + A.INTRO.delays[i] + 's">' + lineHTML(l.jp) + (hard ? "" : '<div class="hint">' + esc(l.pt) + "</div>") + "</div>"; }).join("") + '</div><button class="primary" id="skip">' + (reduce ? "Continuar" : "Pular ⏭") + "</button>";
+    function end() { if (done) return; done = true; document.removeEventListener("visibilitychange", vis); document.removeEventListener("keydown", key); el.remove(); }
+    function vis() { el.classList.toggle("paused", document.hidden); }
+    function key(e) { if (e.key === "Escape" || e.key === "Enter") end(); }
+    el.addEventListener("click", function (e) { if (!reduce || e.target.id === "skip") end(); });
+    el.addEventListener("animationend", function (e) { if (e.target === el) end(); });
+    document.addEventListener("visibilitychange", vis); document.addEventListener("keydown", key);
+    document.body.appendChild(el); lsSet(IKEY, true); vis();
+  }
+  function restart() { st = A.init(); sel = null; use = false; msg = null; save(); render(); showIntro(); }
+  $("#rgo").onclick = function () { $("#rsdlg").close("go"); };
+  $("#rok").onclick = function () { $("#rsdlg").close("ok"); };
+  $("#rsdlg").addEventListener("close", function () { if ($("#rsdlg").returnValue === "ok") restart(); });
   function act(a) {
     var r = A.play(st, a); use = false; sel = null;
     if (r.ok) { st = r.state; save(); msg = { ok: !r.look ? true : true, jp: r.say, pt: "" }; } else msg = { ok: false, jp: r.say, pt: "" };
@@ -132,9 +182,10 @@
     if (b.id === "tp") { showPt = !showPt; return render(); }
     if (b.id === "fu") { furi = !furi; lsSet(FKEY, furi); return render(); }
     if (b.id === "df") { hard = !hard; furi = !hard; lsSet(DKEY, hard ? "dificil" : "facil"); lsSet(FKEY, furi); return render(); }
+    if (b.id === "ab") return showIntro();
     if (b.id === "cn") { sel = null; use = false; return render(); }
     if (b.id === "hi") { var m = hintMax(A.scene(st.sc)); if (st.hn < m) { st.hn++; save(); } return render(); }
-    if (b.id === "rs") { if (confirm("Recomeçar a Missão 1?")) { st = A.init(); sel = null; use = false; msg = null; save(); render(); } return; }
+    if (b.id === "rs") { var d = $("#rsdlg"); if (typeof d.showModal !== "function") { if (confirm("Recomeçar a Missão 1?")) restart(); return; } d.returnValue = ""; d.showModal(); return; }
     if (b.hasAttribute("data-it")) { sel = { k: "i", id: b.getAttribute("data-it") }; use = false; return render(); }
     if (b.hasAttribute("data-v") && sel) {
       var v = b.getAttribute("data-v");
@@ -145,6 +196,7 @@
   });
   $("#av").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ob")) { e.preventDefault(); var id = e.target.getAttribute("data-id"); if (use) return act({ v: "使う", o: id, it: sel.id }); sel = { k: "o", id: id }; render(); } });
   render();
+  if (!lsGet(IKEY, false) && !st.end && st.sc === "soto" && !st.fl.length && !st.inv.length) showIntro();
 })();
 </script>
 </body>

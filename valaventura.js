@@ -89,6 +89,14 @@ cenas.forEach(() => {}); ids.forEach(id => { if (!cenas.has(id)) err("cena inalc
 A.SCENES.forEach(sc => sc.objs.forEach(o => { if (!o.take && !o.look) err("sem look: " + o.id); }));
 const tocados = new Set([...seen.values()].flatMap(v => A.shown(A.scene(v.s.sc), v.s).map(o => v.s.sc + "." + o.id)));
 A.SCENES.forEach(sc => sc.objs.forEach(o => { if (!tocados.has(sc.id + "." + o.id)) err(`objeto nunca aparece: ${sc.id}.${o.id}`); }));
+// abertura: legendas, SVG seguro e classes com CSS em aventura.html
+const I = A.INTRO, html = fs.readFileSync(path.join(__dirname, "aventura.html"), "utf8");
+if (I.lines.length !== I.delays.length) err("INTRO: uma linha de atraso por legenda");
+I.lines.forEach((l, i) => { linha(l.jp, "INTRO.lines[" + i + "]"); if (!l.pt) err("INTRO: sem pt na legenda " + i); });
+if (/<script|href|url\((?!#)|\son[a-z]+=|<image/i.test(I.svg + A.ALIEN)) err("INTRO: SVG com script, link ou imagem externa");
+const cls = new Set(); (I.svg.match(/class="[^"]+"/g) || []).forEach(c => c.slice(7, -1).split(" ").forEach(x => cls.add(x)));
+cls.forEach(c => { if (!html.includes("#intro ." + c)) err(`INTRO: classe "${c}" sem CSS em aventura.html`); });
+if (!html.includes("kd-aventura-intro")) err("aventura.html não usa kd-aventura-intro");
 // ações erradas e estado imutável
 const s0 = A.init(), c0 = JSON.stringify(s0); A.play(s0, { v: "取る", o: "ie" }); if (JSON.stringify(s0) !== c0) err("play() mudou o estado de entrada");
 if (A.play(s0, { v: "寝る", o: "ie" }).ok) err("ação errada aceita");

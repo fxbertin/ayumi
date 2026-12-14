@@ -313,6 +313,8 @@ function bkCheck(k, raw) {
     if (!isObj(v) || v.v !== 2 || typeof v.sc !== "string" || v.sc.length > 20 || !Array.isArray(v.fl) || v.fl.length > 80 || v.fl.some(function (x) { return typeof x !== "string" || x.length > 30; }) || !okInv || typeof v.end !== "boolean" || !Number.isInteger(v.hn) || v.hn < 0 || v.hn > 3) return "aventura inválida";
   } else if (k === "kd-aventura-dif") {
     if (!["facil", "dificil"].includes(v)) return "dificuldade da aventura inválida";
+  } else if (k === "kd-aventura-intro") {
+    if (typeof v !== "boolean") return "abertura da aventura inválida";
   } else if (k === "kd-aventura-furi") {
     if (typeof v !== "boolean") return "furigana da aventura inválida";
   } else if (k === "kd-leitura-toque") {
