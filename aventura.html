@@ -67,6 +67,7 @@
 #av .box{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
 #av .ok{border-color:var(--ok);background:var(--ok-bg)}#av .no{border-color:var(--bad);background:var(--bad-bg)}
 #av #bal{min-height:1.6em;color:var(--muted)}
+#av .still{margin-bottom:8px}#av .still .ob{pointer-events:none}
 </style>
 </head>
 <body>
@@ -75,11 +76,13 @@
   <p>Você é um alien que caiu no Japão. Leia o objetivo em japonês, explore a cena e descubra o que fazer. · <a href="index.html">← Ayumi</a></p>
 </header>
 <main id="av"></main>
-<footer>Missão 1: a casa abandonada (N5). Toque nas palavras em japonês para ver o significado. O progresso fica salvo neste aparelho.</footer>
+<footer>Toque nas palavras em japonês para ver o significado. O progresso fica salvo neste aparelho.</footer>
 <script src="data/aventura.js"></script>
+<script src="data/av-m1.js"></script>
+<script src="data/av-m2.js"></script>
 <script src="tts.js"></script>
 <dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
-  <h2 id="rtitle">Recomeçar a Missão 1?</h2>
+  <h2 id="rtitle">Recomeçar a missão?</h2>
   <p id="rinfo">Você volta ao início: os itens e o progresso desta missão são apagados e a abertura toca de novo.</p>
   <div class="btns">
     <button id="rgo" type="button" class="primary">Continuar jogando</button>
@@ -89,15 +92,16 @@
 <script>
 (function () {
   var A = AVENTURA, $ = function (s) { return document.querySelector(s); }, KEY = "kd-aventura", FKEY = "kd-aventura-furi", DKEY = "kd-aventura-dif", IKEY = "kd-aventura-intro";
-  var st, sel = null, use = false, msg = null, showPt = false, furi = true, hard = false, KAN = /[\u4e00-\u9faf]/;
+  var st, view = "play", pend = null, sel = null, use = false, msg = null, showPt = false, furi = true, hard = false, KAN = /[\u4e00-\u9faf]/;
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function validState(s) {
-    return s && typeof s === "object" && s.v === 2 && A.scene(s.sc) && Array.isArray(s.fl) && s.fl.every(function (f) { return typeof f === "string"; }) &&
-      Array.isArray(s.inv) && s.inv.every(function (i) { return !!A.find(i); }) && typeof s.end === "boolean" && Number.isInteger(s.hn) && s.hn >= 0 && s.hn <= 3;
+    var m = s && typeof s === "object" ? A.mission(s.m) : null, sc = m ? A.scene(s.sc) : null, str = function (f) { return typeof f === "string"; };
+    return !!(m && sc && s.v === 3 && m.scenes.indexOf(sc) >= 0 && Array.isArray(s.fl) && s.fl.every(str) && Array.isArray(s.inv) && s.inv.every(function (i) { return !!A.find(i); }) &&
+      typeof s.end === "boolean" && Number.isInteger(s.hn) && s.hn >= 0 && s.hn <= 3 && Array.isArray(s.done) && s.done.every(function (d) { return !!A.mission(d); }) && Array.isArray(s.gm) && s.gm.every(str));
   }
   var old = lsGet(KEY, null); st = validState(old) ? old : A.init();
-  if (old && !validState(old)) msg = { ok: true, jp: "", pt: "A missão foi reformulada: você recomeça do início." };
+  if (old && !validState(old)) msg = { ok: true, jp: "", pt: "A aventura ganhou missões e campanha: você recomeça do início." };
   furi = lsGet(FKEY, true) !== false; hard = lsGet(DKEY, "facil") === "dificil";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function wordHTML(w) {
@@ -112,11 +116,12 @@
   function say(s) { try { AyumiTTS.speak(A.plain(s)); } catch (e) {} }
   function save() { lsSet(KEY, st); }
   function hintMax(sc) { return hard ? Math.max(1, sc.hints.length - 1) : sc.hints.length; }
-  function svg(sc) {
+  function artOf(x) { return x.on3 && x.art3 && A.has(st, x.on3) ? x.art3 : (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art); }
+  function svg(sc, still) {
     var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '">' + (sc.bg ? sc.bg + (sc.dark && !A.has(st, sc.dark) ? '<rect width="400" height="240" fill="#0b1020" opacity=".68"/>' : "") : '<rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>');
     A.shown(sc, st).forEach(function (x) {
-      var p = x.w.split("|"), big = x.wd > 120 ? 22 : 17, on = sel && sel.k === "o" && sel.id === x.id, lab = !hard || on;
-      h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect class="hit" x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' + (x.art ? '<g class="a">' + (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art) + "</g>" : "") +
+      var p = x.w.split("|"), big = x.wd > 120 ? 22 : 17, on = sel && sel.k === "o" && sel.id === x.id, lab = !still && (!hard || on);
+      h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect class="hit" x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' + (x.art ? '<g class="a">' + artOf(x) + "</g>" : "") +
         (lab && sc.bg ? '<rect x="' + (x.x + x.wd / 2 - 34) + '" y="' + (x.y + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
     });
     return h + "</svg>";
@@ -127,19 +132,21 @@
     var o = A.find(sel.id); return lineHTML(o.w + "|" + o.pt + "/▢|▢|verbo");
   }
   function render() {
-    var sc = A.scene(st.sc), h = "", done = sc.done && A.has(st, sc.done);
+    if (view === "menu") return renderMenu();
+    var sc = A.scene(st.sc), h = "", gl = A.goalOf(sc, st), done = gl.done, M = A.mission(st.m), num = A.MISSIONS.indexOf(M) + 1;
     if (st.end) {
-      var wl = {};
+      var wl = {}, nx = A.nextOf(st.m);
       function add(l) { A.parse(l).forEach(function (w) { if (w.m) wl[A.strip(w.t) + "|" + w.r + "|" + w.m] = 1; }); }
-      A.SCENES.forEach(function (c) { add(c.goal); c.rules.forEach(function (r) { add(r.say); }); c.objs.forEach(function (o) { add(o.look); }); });
-      h = '<div class="box ok"><b>Missão 1 concluída!</b> Você tem um abrigo. Palavras que você viu:</div><div class="row">' + Object.keys(wl).map(function (k) { var a = k.split("|"); return '<span class="opt" style="padding:6px 10px">' + esc(a[0]) + (a[1] ? " <small>" + esc(a[1]) + "</small>" : "") + " <small>" + esc(a[2]) + "</small></span>"; }).join("") + '</div><button class="primary" id="re">Jogar de novo</button>';
-      $("#av").innerHTML = h; $("#re").onclick = restart; return;
+      M.scenes.forEach(function (c) { add(c.goal); if (c.g2) add(c.g2[0]); c.rules.forEach(function (r) { add(r.say); }); c.objs.forEach(function (o) { add(o.look); }); });
+      h = '<div class="still">' + svg(sc, true) + '</div><div class="box ok"><b>Missão ' + num + ' concluída!</b> ' + esc(M.endMsg) + ' Palavras que você viu:</div><div class="row">' + Object.keys(wl).map(function (k) { var a = k.split("|"); return '<span class="opt" style="padding:6px 10px">' + esc(a[0]) + (a[1] ? " <small>" + esc(a[1]) + "</small>" : "") + " <small>" + esc(a[2]) + "</small></span>"; }).join("") + '</div>' +
+        '<div class="row">' + (nx ? '<button class="primary" id="nx" data-m="' + nx.id + '">Próxima: ' + esc(nx.title) + ' ▶</button>' : "") + '<button class="ghost" id="mn">Missões</button><button class="ghost" id="re">Jogar de novo</button></div>' + (nx ? "" : '<div class="hint">Novas missões em breve.</div>');
+      $("#av").innerHTML = h; return;
     }
-    h += '<div class="row"><button class="ghost" id="df">Dificuldade: ' + (hard ? "difícil" : "fácil") + '</button><button class="ghost" id="ab">Ver abertura</button></div>';
+    h += '<div class="row"><button class="ghost" id="df">Dificuldade: ' + (hard ? "difícil" : "fácil") + '</button>' + (M.intro ? '<button class="ghost" id="ab">Ver abertura</button>' : "") + '<button class="ghost" id="mn">Missões</button></div><div class="hint" style="min-height:0">Missão ' + num + ": " + esc(M.title) + "</div>";
     h += svg(sc) + '<p class="hint" style="min-height:0">' + esc(sc.name) + ": " + esc(sc.narr) + "</p>";
-    h += '<div class="box' + (done ? " ok" : "") + '"><b>Objetivo:</b> ' + lineHTML(sc.goal) + ' <button class="ghost" data-say="' + esc(sc.goal) + '">Ouvir</button>' +
+    h += '<div class="box' + (done ? " ok" : "") + '"><b>Objetivo:</b> ' + lineHTML(gl.goal) + ' <button class="ghost" data-say="' + esc(gl.goal) + '">Ouvir</button>' +
       (hard ? "" : ' <button class="ghost" id="tp">' + (showPt ? "Esconder tradução" : "Ver tradução") + "</button>") +
-      ((showPt && !hard) || done ? '<div class="hint">' + esc(sc.goalPt) + (done ? " ✔" : "") + "</div>" : "") + "</div>";
+      ((showPt && !hard) || done ? '<div class="hint">' + esc(gl.goalPt) + (done ? " ✔" : "") + "</div>" : "") + "</div>";
     h += '<div id="bal" class="hint" aria-live="polite">Toque numa palavra em japonês.</div>';
     h += '<div class="box">' + barHTML() + ((sel || use) ? ' <button class="ghost" id="cn">Cancelar</button>' : "") + "</div>";
     var kind = use ? "" : sel ? (sel.k === "o" ? "o" : "i") : "";
@@ -150,6 +157,23 @@
     h += '<div class="row"><button class="ghost" id="hi"' + (st.hn >= hm ? " disabled" : "") + ">💡 Dica (" + Math.min(st.hn, hm) + "/" + hm + ')</button><button class="ghost" id="fu">Furigana: ' + (furi ? "sim" : "não") + '</button><button class="ghost" id="rs">Recomeçar a missão</button></div>';
     $("#av").innerHTML = h;
   }
+  function renderMenu() {
+    var h = '<div class="row"><button class="ghost" id="bk">← Voltar</button></div><h2 style="margin:6px 0">Missões</h2>';
+    A.MISSIONS.forEach(function (m, i) {
+      var open = A.unlocked(st, m), fin = st.done.indexOf(m.id) >= 0, cur = st.m === m.id && !st.end;
+      var need = (m.unlock || []).map(function (u) { return A.MISSIONS.indexOf(A.mission(u)) + 1; }).join(", ");
+      h += '<div class="box' + (fin ? " ok" : "") + '"><b>Missão ' + (i + 1) + ": " + esc(m.title) + "</b> <small>" + esc(m.level) + (fin ? " · concluída ✔" : cur ? " · em andamento" : "") + '</small><div class="hint" style="min-height:0">' + esc(m.blurb) + "</div>" +
+        (open ? '<button class="primary" data-go="' + m.id + '">' + (cur ? "Continuar" : fin ? "Jogar de novo" : "Começar") + "</button>" : '<button class="primary" disabled>Bloqueada: conclua a Missão ' + need + "</button>") + "</div>";
+    });
+    $("#av").innerHTML = h;
+  }
+  function inProgress() { return !st.end && (st.fl.length || st.inv.length || st.sc !== A.mission(st.m).first); }
+  function ask(title, info, okLabel, fn) {
+    var d = $("#rsdlg"); pend = fn;
+    if (typeof d.showModal !== "function") { if (confirm(title)) { pend = null; fn(); } return; }
+    $("#rtitle").textContent = title; $("#rinfo").textContent = info; $("#rok").textContent = okLabel; d.returnValue = ""; d.showModal();
+  }
+  function startMission(id) { st = A.start(st, id); sel = null; use = false; msg = null; showPt = false; view = "play"; save(); render(); if (A.mission(id).intro) showIntro(); }
   function showIntro() {
     if ($("#intro")) return;
     var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches), el = document.createElement("div"), done = false;
@@ -163,10 +187,9 @@
     document.addEventListener("visibilitychange", vis); document.addEventListener("keydown", key);
     document.body.appendChild(el); lsSet(IKEY, true); vis();
   }
-  function restart() { st = A.init(); sel = null; use = false; msg = null; save(); render(); showIntro(); }
   $("#rgo").onclick = function () { $("#rsdlg").close("go"); };
   $("#rok").onclick = function () { $("#rsdlg").close("ok"); };
-  $("#rsdlg").addEventListener("close", function () { if ($("#rsdlg").returnValue === "ok") restart(); });
+  $("#rsdlg").addEventListener("close", function () { if ($("#rsdlg").returnValue === "ok" && pend) { var f = pend; pend = null; f(); } });
   function act(a) {
     var r = A.play(st, a); use = false; sel = null;
     if (r.ok) { st = r.state; save(); msg = { ok: !r.look ? true : true, jp: r.say, pt: "" }; } else msg = { ok: false, jp: r.say, pt: "" };
@@ -185,7 +208,17 @@
     if (b.id === "ab") return showIntro();
     if (b.id === "cn") { sel = null; use = false; return render(); }
     if (b.id === "hi") { var m = hintMax(A.scene(st.sc)); if (st.hn < m) { st.hn++; save(); } return render(); }
-    if (b.id === "rs") { var d = $("#rsdlg"); if (typeof d.showModal !== "function") { if (confirm("Recomeçar a Missão 1?")) restart(); return; } d.returnValue = ""; d.showModal(); return; }
+    if (b.id === "rs") return ask("Recomeçar a Missão " + (A.MISSIONS.indexOf(A.mission(st.m)) + 1) + "?", "Você volta ao início desta missão: os itens e o progresso dela são apagados" + (A.mission(st.m).intro ? " e a abertura toca de novo." : "."), "Recomeçar", function () { startMission(st.m); });
+    if (b.id === "mn") { view = "menu"; return render(); }
+    if (b.id === "bk") { view = "play"; return render(); }
+    if (b.id === "nx") return startMission(b.getAttribute("data-m"));
+    if (b.id === "re") return startMission(st.m);
+    if (b.hasAttribute("data-go")) {
+      var gid = b.getAttribute("data-go");
+      if (gid === st.m && !st.end) { view = "play"; return render(); }
+      if (inProgress()) return ask("Trocar de missão?", "O progresso da Missão " + (A.MISSIONS.indexOf(A.mission(st.m)) + 1) + " (ainda não concluída) será apagado.", "Trocar", function () { startMission(gid); });
+      return startMission(gid);
+    }
     if (b.hasAttribute("data-it")) { sel = { k: "i", id: b.getAttribute("data-it") }; use = false; return render(); }
     if (b.hasAttribute("data-v") && sel) {
       var v = b.getAttribute("data-v");
@@ -196,7 +229,8 @@
   });
   $("#av").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ob")) { e.preventDefault(); var id = e.target.getAttribute("data-id"); if (use) return act({ v: "使う", o: id, it: sel.id }); sel = { k: "o", id: id }; render(); } });
   render();
-  if (!lsGet(IKEY, false) && !st.end && st.sc === "soto" && !st.fl.length && !st.inv.length) showIntro();
+  var M0 = A.mission(st.m);
+  if (M0.intro && !lsGet(IKEY, false) && !st.end && st.sc === M0.first && !st.fl.length && !st.inv.length) showIntro();
 })();
 </script>
 </body>
