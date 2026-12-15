@@ -80,6 +80,7 @@
 <script src="data/aventura.js"></script>
 <script src="data/av-m1.js"></script>
 <script src="data/av-m2.js"></script>
+<script src="data/av-m3.js"></script>
 <script src="tts.js"></script>
 <dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
   <h2 id="rtitle">Recomeçar a missão?</h2>
@@ -116,13 +117,13 @@
   function say(s) { try { AyumiTTS.speak(A.plain(s)); } catch (e) {} }
   function save() { lsSet(KEY, st); }
   function hintMax(sc) { return hard ? Math.max(1, sc.hints.length - 1) : sc.hints.length; }
-  function artOf(x) { return x.on3 && x.art3 && A.has(st, x.on3) ? x.art3 : (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art); }
+  function artOf(x) { var a = x.on3 && x.art3 && A.has(st, x.on3) ? x.art3 : (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art); (x.lay || []).forEach(function (l) { if (A.has(st, l[0])) a += l[1]; }); return a; }
   function svg(sc, still) {
     var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '">' + (sc.bg ? sc.bg + (sc.dark && !A.has(st, sc.dark) ? '<rect width="400" height="240" fill="#0b1020" opacity=".68"/>' : "") : '<rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>');
     A.shown(sc, st).forEach(function (x) {
       var p = x.w.split("|"), big = x.wd > 120 ? 22 : 17, on = sel && sel.k === "o" && sel.id === x.id, lab = !still && (!hard || on);
       h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect class="hit" x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' + (x.art ? '<g class="a">' + artOf(x) + "</g>" : "") +
-        (lab && sc.bg ? '<rect x="' + (x.x + x.wd / 2 - 34) + '" y="' + (x.y + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + x.wd / 2) + '" y="' + (x.y + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
+        (lab && sc.bg ? '<rect x="' + (x.x + (x.lx || 0) + x.wd / 2 - 34) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + (x.lx || 0) + x.wd / 2) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + (x.lx || 0) + x.wd / 2) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
     });
     return h + "</svg>";
   }

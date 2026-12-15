@@ -270,7 +270,7 @@ const CATEGORIES = [
  ["服","ふく","fuku","roupa"],["シャツ","しゃつ","shatsu","camisa"],["ズボン","ずぼん","zubon","calça"],["スカート","すかーと","sukaato","saia"],
  ["靴","くつ","kutsu","sapato"],["靴下","くつした","kutsushita","meia"],["帽子","ぼうし","boushi","chapéu / boné"],["眼鏡","めがね","megane","óculos"],
  ["時計","とけい","tokei","relógio"],["鞄","かばん","kaban","bolsa / mochila"],["傘","かさ","kasa","guarda-chuva"],["財布","さいふ","saifu","carteira"],
- ["コート","こーと","kooto","casaco"],["手袋","てぶくろ","tebukuro","luvas"],
+ ["コート","こーと","kooto","casaco"],["手袋","てぶくろ","tebukuro","luvas"],["マスク","ますく","masuku","máscara"],
  ["パジャマ", "ぱじゃま", "pajama", "pijama"],["マフラー", "まふらー", "mafuraa", "cachecol"],["ベルト", "べると", "beruto", "cinto"],["指輪", "ゆびわ", "yubiwa", "anel"],["浴衣", "ゆかた", "yukata", "yukata"],
  ["ポケット", "ぽけっと", "poketto", "bolso"],
  ["ハンカチ", "はんかち", "hankachi", "lenço"],

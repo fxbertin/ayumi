@@ -2,17 +2,18 @@
 // Funciona no navegador e em node (valaventura.js).
 // Linha de japonês: palavras separadas por "/", cada uma "texto|leitura|significado/..." (leitura sempre; significado vazio só em FW). A pontuação "。" fica colada na palavra.
 // Missão: { id, title, level, blurb, endMsg, unlock:[ids de missões], first:id da cena inicial, intro:true (abertura animada), scenes }.
-// Cena: goal = objetivo em japonês (goalPt = tradução), done = marca (ou lista de marcas) que cumpre o objetivo, g2 = [goal, goalPt, marca] (2ª etapa, aparece depois da 1ª), hints = pistas em camadas.
+// Cena: goal = objetivo em japonês (goalPt = tradução), done = marca (ou lista de marcas) que cumpre o objetivo, g2 = [goal, goalPt, marca ou lista de marcas] (2ª etapa, aparece depois da 1ª), hints = pistas em camadas.
 // Objeto: show = só aparece com esta marca; take = vai para a mochila (keep = continua na mochila na missão seguinte); go + lock = saída para outra cena DA MESMA MISSÃO, travada até a marca lock; look = pista em japonês (見る).
 //   art = desenho; art2 + on = desenho com a marca on; art3 + on3 = desenho com a marca on3 (3º estágio).
-// Regra: v verbo, o objeto, it item usado; need/not = marcas exigidas/proibidas; set = marcas que passam a valer; gset = marcas GLOBAIS (valem em todas as missões); say = resposta em japonês; end = fim da missão.
+//   lay = [[marca, arte], ...]: camadas desenhadas POR CIMA da arte quando a marca vale (várias ao mesmo tempo); lx, ly = deslocamento horizontal e vertical do rótulo do modo Fácil (evita rótulos sobrepostos).
+// Regra: v verbo, o objeto, it item usado (use:1 = o item sai da mochila); need/not = marcas exigidas/proibidas; set = marcas que passam a valer; gset = marcas GLOBAIS (valem em todas as missões); say = resposta em japonês; end = fim da missão.
 // 取る (objeto take) e 行く (objeto go) têm resposta automática; 見る sem regra mostra o look. Qualquer outra ação: FAIL.
 // Ids de cenas e de objetos são únicos em TODAS as missões (a mochila guarda só o id do item).
 const AVENTURA = (() => {
   const K = 'stroke="#1d2742" stroke-width="1.5"';
   const FW = { "は": "partícula de tópico", "を": "objeto direto", "に": "destino / lugar", "で": "lugar da ação", "が": "sujeito", "の": "de / posse", "と": "e", "です": "é / são (educado)", "おやすみなさい": "boa noite" };
   // [verbo, leitura, significado, para quê: o = objeto da cena, i = item da mochila]
-  const VERBS = [["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender", "o"], ["寝る", "ねる", "dormir", "o"]];
+  const VERBS = [["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"]];
   const FAIL = "何も|なにも|nada/起きません|おきません|acontecer (起きる)。";
   const LOCKED = "まだ|まだ|ainda/行けません|いけません|poder ir。";
   const O = (id, w, pt, x, y, wd, h, c, look, ex) => Object.assign({ id, w, pt, x, y, wd, h, c, look }, ex || {});
@@ -80,7 +81,7 @@ const AVENTURA = (() => {
   const shown = (sc, s) => sc.objs.filter(o => (!o.show || has(s, o.show)) && !(o.take && has(s, "got:" + o.id)));
   const doneOk = (sc, s) => !!sc.done && [].concat(sc.done).every(f => has(s, f));
   // Objetivo mostrado na cena: etapa 1 e, cumprida, a etapa 2 (g2). done = a etapa mostrada está cumprida.
-  const goalOf = (sc, s) => (sc.g2 && doneOk(sc, s)) ? { goal: sc.g2[0], goalPt: sc.g2[1], done: has(s, sc.g2[2]) } : { goal: sc.goal, goalPt: sc.goalPt, done: doneOk(sc, s) };
+  const goalOf = (sc, s) => (sc.g2 && doneOk(sc, s)) ? { goal: sc.g2[0], goalPt: sc.g2[1], done: [].concat(sc.g2[2]).every(f => has(s, f)) } : { goal: sc.goal, goalPt: sc.goalPt, done: doneOk(sc, s) };
   // Começa (ou recomeça) uma missão: marcas e mochila da missão zeram (menos itens "keep"); missões concluídas (done) e marcas globais (gm) continuam.
   const start = (s, mid) => ({ v: 3, m: mid, sc: mission(mid).first, fl: [], inv: ((s && s.inv) || []).filter(i => (find(i) || {}).keep), end: false, hn: 0, done: ((s && s.done) || []).slice(), gm: ((s && s.gm) || []).slice() });
   const init = () => start(null, MISSIONS[0].id);
@@ -95,6 +96,7 @@ const AVENTURA = (() => {
     if (r) {
       (r.set || []).forEach(f => { if (!n.fl.includes(f)) n.fl.push(f); });
       (r.gset || []).forEach(f => { if (!n.gm.includes(f)) n.gm.push(f); });
+      if (r.use && it) n.inv = n.inv.filter(x => x !== it); // use: o item usado sai da mochila (roupa vestida)
       if (r.end) { n.end = true; if (!n.done.includes(s.m)) n.done.push(s.m); }
       return { ok: true, state: n, say: r.say };
     }

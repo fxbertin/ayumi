@@ -45,7 +45,8 @@ A.MISSIONS.forEach((m, i) => {
 const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end].join("|");
 const GUIAS = {
   m1: [["取る", "baketsu"], ["行く", "toike"], ["使う", "ikemizu", "baketsu"], ["行く", "ikefune"], ["使う", "hi", "baketsu"], ["行く", "tomori"], ["取る", "eda"], ["取る", "ha"], ["行く", "morifune"], ["使う", "fune", "eda"], ["使う", "fune", "ha"]],
-  m2: [["行く", "ie"], ["開ける", "mon"], ["行く", "gen"], ["見る", "kutsu"], ["取る", "kagi"], ["使う", "doa", "kagi"], ["行く", "ima"], ["取る", "zokin"], ["使う", "yuka", "zokin"], ["行く", "dai"], ["取る", "koppu"], ["使う", "jaguchi", "koppu"], ["飲む", "", "koppu"], ["行く", "heya"], ["つける", "denki"], ["寝る", "beddo"]]
+  m2: [["行く", "ie"], ["開ける", "mon"], ["行く", "gen"], ["見る", "kutsu"], ["取る", "kagi"], ["使う", "doa", "kagi"], ["行く", "ima"], ["取る", "zokin"], ["使う", "yuka", "zokin"], ["行く", "dai"], ["取る", "koppu"], ["使う", "jaguchi", "koppu"], ["飲む", "", "koppu"], ["行く", "heya"], ["つける", "denki"], ["寝る", "beddo"]],
+  m3: [["行く", "tonwa"], ["取る", "boshi"], ["取る", "tebukuro"], ["取る", "kutsushita"], ["行く", "backn"], ["行く", "tosen"], ["開ける", "hikidashi"], ["取る", "masuku"], ["行く", "backs"], ["開ける", "oshiire"], ["取る", "shatsu"], ["取る", "zubon"], ["着る", "", "shatsu"], ["履く", "", "zubon"], ["履く", "", "kutsushita"], ["被る", "", "boshi"], ["つける", "", "masuku"], ["つける", "", "tebukuro"], ["行く", "togen"], ["取る", "kutsu3"], ["履く", "", "kutsu3"], ["見る", "kagami2"]]
 };
 const resumo = [];
 A.MISSIONS.forEach(M => {
@@ -53,7 +54,7 @@ A.MISSIONS.forEach(M => {
   SC.forEach(sc => {
     const w = M.id + "/" + sc.id;
     linha(sc.goal, w + ".goal"); if (!sc.goalPt) err("sem goalPt em " + w);
-    if (sc.g2) { linha(sc.g2[0], w + ".g2"); if (!sc.g2[1]) err("sem pt na g2 de " + w); flagsUsadas.add(sc.g2[2]); }
+    if (sc.g2) { linha(sc.g2[0], w + ".g2"); if (!sc.g2[1]) err("sem pt na g2 de " + w); [].concat(sc.g2[2]).forEach(f => flagsUsadas.add(f)); }
     if (sc.hints.length < 2 || sc.hints.length > 3) err(`${w}: 2 ou 3 pistas (tem ${sc.hints.length})`);
     sc.hints.forEach((h, i) => linha(h, `${w}.hints[${i}]`));
     const oid = new Set();
@@ -69,6 +70,8 @@ A.MISSIONS.forEach(M => {
       [o.art, o.art2, o.art3].forEach(g => { if (arteRuim(g)) err(`arte inválida em ${w}.${o.id}`); });
       if (o.art2 && !o.on) err(`art2 sem marca "on" em ${w}.${o.id}`); if (o.on) flagsUsadas.add(o.on);
       if (o.art3 && !o.on3) err(`art3 sem marca "on3" em ${w}.${o.id}`); if (o.on3) flagsUsadas.add(o.on3);
+      if (o.lay !== undefined) { if (!Array.isArray(o.lay) || !o.lay.length) err(`lay inválido em ${w}.${o.id}`); else o.lay.forEach((l, i) => { if (!Array.isArray(l) || typeof l[0] !== "string" || arteRuim(l[1])) err(`camada ${i} inválida em ${w}.${o.id}`); else flagsUsadas.add(l[0]); }); if (!o.art) err(`lay sem art em ${w}.${o.id}`); }
+      ["lx", "ly"].forEach(k => { if (o[k] !== undefined && (!Number.isFinite(o[k]) || Math.abs(o[k]) > 80)) err(`${k} inválido em ${w}.${o.id}`); });
     });
     sc.rules.forEach((r, i) => {
       const x = `${w}.rules[${i}]`; linha(r.say, x + ".say");
@@ -93,7 +96,7 @@ A.MISSIONS.forEach(M => {
     const sc = A.scene(s.sc), out = [], obj = A.shown(sc, s);
     A.VERBS.forEach(v => {
       if (v[3].includes("o")) obj.forEach(o => out.push({ v: v[0], o: o.id }));
-      if (v[3].includes("i")) s.inv.forEach(i => { out.push({ v: v[0], it: i }); obj.forEach(o => out.push({ v: v[0], o: o.id, it: i })); });
+      if (v[3].includes("i")) s.inv.forEach(i => { out.push({ v: v[0], it: i }); if (v[0] === "使う") obj.forEach(o => out.push({ v: v[0], o: o.id, it: i })); }); // item + objeto só vale para 使う; os outros verbos de item agem sozinhos
     });
     return out;
   };
@@ -113,7 +116,7 @@ A.MISSIONS.forEach(M => {
       me.next.push(k);
       if (!seen.has(k)) { seen.set(k, { s: r.state, d: me.d + 1, next: [] }); fila.push(r.state); jogadasMax = Math.max(jogadasMax, me.d + 1); }
     });
-    if (fila.length > 20000) { err(pref + "estados demais (>20000)"); break; }
+    if (fila.length > 100000) { err(pref + "estados demais (>100000)"); break; }
   }
   // o fim precisa ser alcançável de qualquer estado (sem becos)
   const bom = new Set([...seen].filter(([k, v]) => v.s.end).map(([k]) => k));
