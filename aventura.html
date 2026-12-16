@@ -84,6 +84,7 @@
 <script src="data/av-m3.js"></script>
 <script src="data/av-m4.js"></script>
 <script src="data/av-m5.js"></script>
+<script src="data/av-m6.js"></script>
 <script src="tts.js"></script>
 <dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
   <h2 id="rtitle">Recomeçar a missão?</h2>
@@ -141,7 +142,7 @@
     return msgHTML() + '<div class="box ok">💬 ' + lineHTML(nd.say) + ' <button class="ghost" data-say="' + esc(nd.say) + '">Ouvir</button>' + (hard ? "" : '<div class="hint">' + esc(nd.pt) + "</div>") + '</div><div class="hint">Escolha a resposta:</div>' + h;
   }
   function barHTML() {
-    if (use) return lineHTML("▢|▢|alvo/に/" + A.find(sel.id).w + "|" + A.find(sel.id).pt + "/を/使う|つかう|usar");
+    if (use) return lineHTML("▢|▢|alvo/に/" + A.find(sel.id).w + "|" + A.find(sel.id).pt + "/を/" + use + "|" + (A.VERBS.find(function (q) { return q[0] === use; }) || ["", "", ""])[1] + "|" + (A.VERBS.find(function (q) { return q[0] === use; }) || ["", "", ""])[2]);
     if (!sel) return '<span class="hint">Toque num objeto do desenho ou num item da mochila.</span>';
     var o = A.find(sel.id); return lineHTML(o.w + "|" + o.pt + "/▢|▢|verbo");
   }
@@ -213,7 +214,7 @@
   }
   $("#av").addEventListener("click", function (e) {
     var t = e.target, g = t.closest ? t.closest(".ob") : null, w = t.closest ? t.closest(".w") : null, b = t.closest ? t.closest("button") : null;
-    if (g) { var id = g.getAttribute("data-id"); if (use) return act({ v: "使う", o: id, it: sel.id }); sel = { k: "o", id: id }; return render(); }
+    if (g) { var id = g.getAttribute("data-id"); if (use) return act({ v: use, o: id, it: sel.id }); sel = { k: "o", id: id }; return render(); }
     if (w) { $("#bal").textContent = w.getAttribute("data-t") + (w.getAttribute("data-r") ? " (" + w.getAttribute("data-r") + ")" : "") + (w.getAttribute("data-m") ? ": " + w.getAttribute("data-m") : ""); return; }
     if (!b) return;
     if (b.hasAttribute("data-say")) return say(b.getAttribute("data-say"));
@@ -239,11 +240,11 @@
     if (b.hasAttribute("data-v") && sel) {
       var v = b.getAttribute("data-v");
       if (sel.k === "o") return act({ v: v, o: sel.id });
-      if (v === "使う") { use = true; return render(); }
+      if ((A.VERBS.find(function (q) { return q[0] === v; }) || [])[4] === "t") { use = v; return render(); }
       act({ v: v, it: sel.id });
     }
   });
-  $("#av").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ob")) { e.preventDefault(); var id = e.target.getAttribute("data-id"); if (use) return act({ v: "使う", o: id, it: sel.id }); sel = { k: "o", id: id }; render(); } });
+  $("#av").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ob")) { e.preventDefault(); var id = e.target.getAttribute("data-id"); if (use) return act({ v: use, o: id, it: sel.id }); sel = { k: "o", id: id }; render(); } });
   render();
   var M0 = A.mission(st.m);
   if (M0.intro && !lsGet(IKEY, false) && !st.end && st.sc === M0.first && !st.fl.length && !st.inv.length) showIntro();

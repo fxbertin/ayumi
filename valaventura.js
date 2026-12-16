@@ -30,7 +30,9 @@ if (!arqs.length) err("nenhum data/av-m*.js");
 if (A.MISSIONS.length !== arqs.length) err(`${arqs.length} arquivos de missão, mas ${A.MISSIONS.length} missões registradas`);
 arqs.forEach(f => { if (!html.includes(`src="data/${f}"`)) err(`aventura.html não carrega data/${f}`); if (!sw.includes(`"data/${f}"`)) err(`sw.js (CORE) não tem data/${f}`); });
 const mids = new Set(), todasCenas = new Set(), todosObjs = new Set(), gmDadas = new Set();
+const gmAntes = {};
 A.MISSIONS.forEach((m, i) => {
+  gmAntes[m.id] = [...gmDadas];
   if (mids.has(m.id)) err("missão repetida: " + m.id); mids.add(m.id);
   if (!/^[a-z0-9-]{1,20}$/.test(m.id)) err("id de missão inválido: " + m.id);
   ["title", "level", "blurb", "endMsg"].forEach(k => { if (!m[k]) err(`missão ${m.id} sem ${k}`); });
@@ -40,14 +42,16 @@ A.MISSIONS.forEach((m, i) => {
     if (todasCenas.has(sc.id)) err("cena repetida entre missões: " + sc.id); todasCenas.add(sc.id);
     sc.objs.forEach(o => { if (todosObjs.has(o.id)) err("objeto repetido entre missões: " + o.id); todosObjs.add(o.id); });
     sc.rules.forEach(r => (r.gset || []).forEach(f => gmDadas.add(f)));
+    Object.values(sc.dlg || {}).forEach(n => n.ch.forEach(c => (c.gset || []).forEach(f => gmDadas.add(f))));
   });
 });
 const passo = ([v, o, it]) => v === "ch" ? { ch: o } : { v, o: o || undefined, it: it || undefined };
-const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end, s.yen || 0, s.dn || ""].join("|");
+const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end, s.yen || 0, s.dn || "", (s.gm || []).slice().sort().join(",")].join("|");
 const GUIAS = {
   m1: [["取る", "baketsu"], ["行く", "toike"], ["使う", "ikemizu", "baketsu"], ["行く", "ikefune"], ["使う", "hi", "baketsu"], ["行く", "tomori"], ["取る", "eda"], ["取る", "ha"], ["行く", "morifune"], ["使う", "fune", "eda"], ["使う", "fune", "ha"]],
   m2: [["行く", "ie"], ["開ける", "mon"], ["行く", "gen"], ["見る", "kutsu"], ["取る", "kagi"], ["使う", "doa", "kagi"], ["行く", "ima"], ["取る", "zokin"], ["使う", "yuka", "zokin"], ["行く", "dai"], ["取る", "koppu"], ["使う", "jaguchi", "koppu"], ["飲む", "", "koppu"], ["行く", "heya"], ["つける", "denki"], ["寝る", "beddo"]],
   m5: [["行く","tomono"],["開ける","dougubako"],["取る","kanazuchi"],["取る","kugi"],["取る","teepu"],["取る","nokogiri"],["取る","hashigo"],["行く","monoima"],["直す","isu5"],["貼る","mado5"],["行く","toniwa"],["切る","naga"],["取る","ita"],["使う","kabe5","hashigo"],["行く","toyane"],["使う","ana","ita"],["打つ","ana"],["行く","yaneniwa"],["行く","niwaima"],["見る","tenjo5"]],
+  m6: [["見る", "kami6"], ["行く", "mon6"], ["鳴らす", "yobirin6"], ["話す", "sakura6"], ["ch", 0], ["ch", 0], ["ch", 0], ["ch", 0], ["行く", "tokoen6"], ["取る", "oyatsu6"], ["取る", "himo6"], ["見る", "shigemi6"], ["呼ぶ", "shigemi6"], ["あげる", "mugi6", "oyatsu6"], ["使う", "mugi6", "himo6"], ["行く", "back-m6"], ["話す", "sakura6"], ["ch", 0], ["行く", "niwa6"], ["話す", "sakura-t6"], ["ch", 0], ["ch", 0], ["ch", 0], ["ch", 0], ["ch", 0], ["ch", 0]],
   m4: [["見る", "kanban"], ["行く", "noren"], ["話す", "tenshu"], ["ch", 2], ["食べる", "gohan"], ["話す", "tenshu"], ["ch", 1], ["ch", 0], ["行く", "daido"], ["取る", "senzai"], ["取る", "suponji"], ["使う", "sara", "senzai"], ["使う", "sara", "suponji"], ["洗う", "sara"], ["行く", "backk"], ["行く", "seki"], ["取る", "taoru"], ["拭く", "teburu"], ["拭く", "yuka4"], ["行く", "backh"], ["話す", "tenshu"], ["ch", 0], ["ch", 0]],
   m3: [["行く", "tonwa"], ["取る", "boshi"], ["取る", "tebukuro"], ["取る", "kutsushita"], ["行く", "backn"], ["行く", "tosen"], ["開ける", "hikidashi"], ["取る", "masuku"], ["行く", "backs"], ["開ける", "oshiire"], ["取る", "shatsu"], ["取る", "zubon"], ["着る", "", "shatsu"], ["履く", "", "zubon"], ["履く", "", "kutsushita"], ["被る", "", "boshi"], ["つける", "", "masuku"], ["つける", "", "tebukuro"], ["行く", "togen"], ["取る", "kutsu3"], ["履く", "", "kutsu3"], ["見る", "kagami2"]]
 };
@@ -109,28 +113,30 @@ A.MISSIONS.forEach(M => {
     });
     if (sc.done) [].concat(sc.done).forEach(f => {
       flagsUsadas.add(f);
-      if (!f.startsWith("got:") && !sc.rules.some(r => (r.set || []).includes(f))) err(`ninguém marca "${f}" em ${w}`);
+      if (!f.startsWith("got:") && !sc.rules.some(r => (r.set || []).includes(f)) && !Object.values(sc.dlg || {}).some(n => n.ch.some(c => (c.set || []).includes(f)))) err(`ninguém marca "${f}" em ${w}`);
     });
     if (sc.dark) flagsUsadas.add(sc.dark);
     if (sc.bg !== undefined && (typeof sc.bg !== "string" || SVGRUIM.test(sc.bg) || !sc.bg.includes("<"))) err(`bg inválido em ${w} (só SVG interno, sem script, link ou imagem externa)`);
   });
-  flagsUsadas.forEach(f => { if (!flagsDadas.has(f)) err(`${pref}marca "${f}" é exigida, mas nenhuma regra a dá`); });
+  flagsUsadas.forEach(f => { if (f.startsWith("g:")) { if (!gmAntes[M.id].includes(f.slice(2))) err(`${pref}marca global "${f}" não é dada por nenhuma missão anterior`); return; } if (!flagsDadas.has(f)) err(`${pref}marca "${f}" é exigida, mas nenhuma regra a dá`); });
   // BFS sobre os estados alcançáveis: toda ação possível (verbo x objeto visível x item da mochila)
   const acoes = s => {
     const sc = A.scene(s.sc), out = [], obj = A.shown(sc, s);
     if (s.dn) return A.node(s).ch.map((c, i) => ({ ch: i })); // em conversa só valem as escolhas (as indisponíveis precisam ser recusadas)
     A.VERBS.forEach(v => {
       if (v[3].includes("o")) obj.forEach(o => out.push({ v: v[0], o: o.id }));
-      if (v[3].includes("i")) s.inv.forEach(i => { out.push({ v: v[0], it: i }); if (v[0] === "使う") obj.forEach(o => out.push({ v: v[0], o: o.id, it: i })); }); // item + objeto só vale para 使う; os outros verbos de item agem sozinhos
+      if (v[3].includes("i")) s.inv.forEach(i => { out.push({ v: v[0], it: i }); if (v[4] === "t") obj.forEach(o => out.push({ v: v[0], o: o.id, it: i })); }); // item + objeto só vale para verbos com flag "t" (使う, あげる); os outros verbos de item agem sozinhos
     });
     return out;
   };
-  const nosVistos = new Set(), ini = A.start(null, M.id), seen = new Map(), fila = [ini], cenas = new Set(); let jogadasMax = 0, fins = 0;
+  const nosVistos = new Set(), ini = A.start(null, M.id), seen = new Map(), fila = [ini], cenas = new Set();
+  const ini2 = A.start({ gm: gmAntes[M.id], done: [] }, M.id); let jogadasMax = 0, fins = 0;
   seen.set(key(ini), { s: ini, d: 0, next: [] });
+  if (gmAntes[M.id].length) { seen.set(key(ini2), { s: ini2, d: 0, next: [] }); fila.push(ini2); } // 2ª partida: já com as marcas globais das missões anteriores (escolhas "g:")
   const usados = new Set();
   for (let i = 0; i < fila.length; i++) {
     const s = fila[i], me = seen.get(key(s)); cenas.add(s.sc); if (s.dn) nosVistos.add(s.sc + "." + s.dn);
-    if (s.end) { fins++; if (!s.done.includes(M.id)) err(pref + "fim sem marcar a missão como concluída"); continue; }
+    if (s.end) { fins++; if (!s.done.includes(M.id)) err(pref + "fim sem marcar a missão como concluída"); (M.endGm || []).forEach(f => { if (!s.gm.includes(f)) err(`${pref}fim sem a marca global "${f}"`); }); continue; }
     acoes(s).forEach(a => {
       const r = A.play(s, a);
       if (!r.ok) return;

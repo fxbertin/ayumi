@@ -6,6 +6,7 @@
 // Objeto: show = só aparece com esta marca; take = vai para a mochila (keep = continua na mochila na missão seguinte); go + lock = saída para outra cena DA MESMA MISSÃO, travada até a marca lock; look = pista em japonês (見る).
 //   art = desenho; art2 + on = desenho com a marca on; art3 + on3 = desenho com a marca on3 (3º estágio).
 //   lay = [[marca, arte, marca que apaga a camada (opcional)], ...]: camadas desenhadas POR CIMA da arte quando a marca vale (várias ao mesmo tempo); lx, ly = deslocamento horizontal e vertical do rótulo do modo Fácil (evita rótulos sobrepostos).
+// Verbo de item com 5º valor "t" (使う, あげる): toca no item, escolhe o verbo e depois toca no alvo. need/not aceitam "g:marca" para marcas globais.
 // Regra: v verbo, o objeto, it item usado (use:1 = o item sai da mochila); need/not = marcas exigidas/proibidas; set = marcas que passam a valer; gset = marcas GLOBAIS (valem em todas as missões); say = resposta em japonês; end = fim da missão.
 // Efeitos extras (regra ou escolha): earn = ganha ienes, pay = paga ienes (o saldo s.yen é GLOBAL, como done e gm), dn = abre uma conversa.
 // Missão: money:true mostra o saldo em ¥.
@@ -15,7 +16,7 @@ const AVENTURA = (() => {
   const K = 'stroke="#1d2742" stroke-width="1.5"';
   const FW = { "は": "partícula de tópico", "を": "objeto direto", "に": "destino / lugar", "で": "lugar da ação", "が": "sujeito", "の": "de / posse", "と": "e", "です": "é / são (educado)", "おやすみなさい": "boa noite" };
   // [verbo, leitura, significado, para quê: o = objeto da cena, i = item da mochila]
-  const VERBS = [["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"], ["直す", "なおす", "consertar", "o"], ["切る", "きる", "cortar", "o"], ["貼る", "はる", "colar", "o"], ["打つ", "うつ", "pregar / bater", "o"]];
+  const VERBS = [["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i", "t"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"], ["直す", "なおす", "consertar", "o"], ["切る", "きる", "cortar", "o"], ["貼る", "はる", "colar", "o"], ["打つ", "うつ", "pregar / bater", "o"], ["鳴らす", "ならす", "tocar (campainha)", "o"], ["呼ぶ", "よぶ", "chamar", "o"], ["あげる", "あげる", "dar", "i", "t"]];
   const FAIL = "何も|なにも|nada/起きません|おきません|acontecer (起きる)。";
   const LOCKED = "まだ|まだ|ainda/行けません|いけません|poder ir。";
   const O = (id, w, pt, x, y, wd, h, c, look, ex) => Object.assign({ id, w, pt, x, y, wd, h, c, look }, ex || {});
@@ -79,7 +80,7 @@ const AVENTURA = (() => {
   const plain = s => parse(s).map(x => x.t).join("");
   const scene = id => allScenes().find(x => x.id === id);
   const find = id => { for (const c of allScenes()) { const o = c.objs.find(x => x.id === id); if (o) return o; } return null; };
-  const has = (s, f) => s.fl.includes(f);
+  const has = (s, f) => f.startsWith("g:") ? (s.gm || []).includes(f.slice(2)) : s.fl.includes(f); // "g:marca" = marca GLOBAL (de missões anteriores)
   const shown = (sc, s) => sc.objs.filter(o => (!o.show || has(s, o.show)) && !(o.take && has(s, "got:" + o.id)));
   const doneOk = (sc, s) => !!sc.done && [].concat(sc.done).every(f => has(s, f));
   // Objetivo mostrado na cena: etapa 1 e, cumprida, a etapa 2 (g2). done = a etapa mostrada está cumprida.
