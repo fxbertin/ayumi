@@ -5,15 +5,17 @@
 // Cena: goal = objetivo em japonês (goalPt = tradução), done = marca (ou lista de marcas) que cumpre o objetivo, g2 = [goal, goalPt, marca ou lista de marcas] (2ª etapa, aparece depois da 1ª), hints = pistas em camadas.
 // Objeto: show = só aparece com esta marca; take = vai para a mochila (keep = continua na mochila na missão seguinte); go + lock = saída para outra cena DA MESMA MISSÃO, travada até a marca lock; look = pista em japonês (見る).
 //   art = desenho; art2 + on = desenho com a marca on; art3 + on3 = desenho com a marca on3 (3º estágio).
-//   lay = [[marca, arte], ...]: camadas desenhadas POR CIMA da arte quando a marca vale (várias ao mesmo tempo); lx, ly = deslocamento horizontal e vertical do rótulo do modo Fácil (evita rótulos sobrepostos).
+//   lay = [[marca, arte, marca que apaga a camada (opcional)], ...]: camadas desenhadas POR CIMA da arte quando a marca vale (várias ao mesmo tempo); lx, ly = deslocamento horizontal e vertical do rótulo do modo Fácil (evita rótulos sobrepostos).
 // Regra: v verbo, o objeto, it item usado (use:1 = o item sai da mochila); need/not = marcas exigidas/proibidas; set = marcas que passam a valer; gset = marcas GLOBAIS (valem em todas as missões); say = resposta em japonês; end = fim da missão.
+// Efeitos extras (regra ou escolha): earn = ganha ienes, pay = paga ienes (o saldo s.yen é GLOBAL, como done e gm), dn = abre uma conversa.
+// Missão: money:true mostra o saldo em ¥.
 // 取る (objeto take) e 行く (objeto go) têm resposta automática; 見る sem regra mostra o look. Qualquer outra ação: FAIL.
 // Ids de cenas e de objetos são únicos em TODAS as missões (a mochila guarda só o id do item).
 const AVENTURA = (() => {
   const K = 'stroke="#1d2742" stroke-width="1.5"';
   const FW = { "は": "partícula de tópico", "を": "objeto direto", "に": "destino / lugar", "で": "lugar da ação", "が": "sujeito", "の": "de / posse", "と": "e", "です": "é / são (educado)", "おやすみなさい": "boa noite" };
   // [verbo, leitura, significado, para quê: o = objeto da cena, i = item da mochila]
-  const VERBS = [["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"]];
+  const VERBS = [["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"]];
   const FAIL = "何も|なにも|nada/起きません|おきません|acontecer (起きる)。";
   const LOCKED = "まだ|まだ|ainda/行けません|いけません|poder ir。";
   const O = (id, w, pt, x, y, wd, h, c, look, ex) => Object.assign({ id, w, pt, x, y, wd, h, c, look }, ex || {});
@@ -83,33 +85,56 @@ const AVENTURA = (() => {
   // Objetivo mostrado na cena: etapa 1 e, cumprida, a etapa 2 (g2). done = a etapa mostrada está cumprida.
   const goalOf = (sc, s) => (sc.g2 && doneOk(sc, s)) ? { goal: sc.g2[0], goalPt: sc.g2[1], done: [].concat(sc.g2[2]).every(f => has(s, f)) } : { goal: sc.goal, goalPt: sc.goalPt, done: doneOk(sc, s) };
   // Começa (ou recomeça) uma missão: marcas e mochila da missão zeram (menos itens "keep"); missões concluídas (done) e marcas globais (gm) continuam.
-  const start = (s, mid) => ({ v: 3, m: mid, sc: mission(mid).first, fl: [], inv: ((s && s.inv) || []).filter(i => (find(i) || {}).keep), end: false, hn: 0, done: ((s && s.done) || []).slice(), gm: ((s && s.gm) || []).slice() });
+  const start = (s, mid) => ({ v: 3, m: mid, sc: mission(mid).first, fl: [], inv: ((s && s.inv) || []).filter(i => (find(i) || {}).keep), end: false, hn: 0, done: ((s && s.done) || []).slice(), gm: ((s && s.gm) || []).slice(), yen: (s && s.yen) || 0, dn: "" });
   const init = () => start(null, MISSIONS[0].id);
   const unlocked = (s, m) => (m.unlock || []).every(id => s.done.includes(id));
   const nextOf = id => { const i = MISSIONS.findIndex(m => m.id === id); return i >= 0 && i + 1 < MISSIONS.length ? MISSIONS[i + 1] : null; };
+  // Conversa: sc.dlg = { nó: { say, pt, ch: [ { t, pt, need, not, ymin, ymax, pay, earn, set, gset, go (nó), end, say (resposta) } ] } }. Uma regra com dn abre o nó; enquanto s.dn existe só valem as escolhas (a = { ch: índice }).
+  const TALKING = "話|はなし|conversa/の/途中|とちゅう|meio/です。";
+  const choiceOk = (s, c) => (c.need || []).every(f => has(s, f)) && !(c.not || []).some(f => has(s, f)) && (c.ymin === undefined || (s.yen || 0) >= c.ymin) && (c.ymax === undefined || (s.yen || 0) <= c.ymax);
+  const node = s => { const sc = s.dn ? scene(s.sc) : null; return (sc && sc.dlg && sc.dlg[s.dn]) || null; };
+  const choices = s => { const nd = node(s); return nd ? nd.ch.map((c, i) => ({ i, c })).filter(x => choiceOk(s, x.c)) : []; };
+  // Verbos mostrados na cena: os básicos e os que alguma regra da cena usa.
+  const BASIC = ["見る", "取る", "行く"];
+  const sceneVerbs = sc => VERBS.filter(v => BASIC.includes(v[0]) || sc.rules.some(r => r.v === v[0]));
   // Tenta a ação a = { v, o?, it? }. Devolve { ok, say, state?, look?, moved? }. Não muda o estado recebido.
   function play(s, a) {
     const sc = scene(s.sc), it = a.it || "", o = a.o ? shown(sc, s).find(x => x.id === a.o) : null;
-    if (s.end || (a.o && !o) || (it && !s.inv.includes(it))) return { ok: false, say: FAIL };
-    const n = { v: 3, m: s.m, sc: s.sc, fl: s.fl.slice(), inv: s.inv.slice(), end: false, hn: s.hn, done: s.done.slice(), gm: s.gm.slice() };
-    const r = sc.rules.find(x => x.v === a.v && x.o === (a.o || "") && x.it === it && (x.need || []).every(f => has(s, f)) && !(x.not || []).some(f => has(s, f)));
-    if (r) {
+    const cp = () => ({ v: 3, m: s.m, sc: s.sc, fl: s.fl.slice(), inv: s.inv.slice(), end: false, hn: s.hn, done: s.done.slice(), gm: s.gm.slice(), yen: s.yen || 0, dn: "" });
+    const eff = (n, r) => { // efeitos comuns a regras e a escolhas de diálogo
       (r.set || []).forEach(f => { if (!n.fl.includes(f)) n.fl.push(f); });
       (r.gset || []).forEach(f => { if (!n.gm.includes(f)) n.gm.push(f); });
-      if (r.use && it) n.inv = n.inv.filter(x => x !== it); // use: o item usado sai da mochila (roupa vestida)
+      if (r.earn) n.yen += r.earn;
+      if (r.pay) n.yen -= r.pay;
       if (r.end) { n.end = true; if (!n.done.includes(s.m)) n.done.push(s.m); }
-      return { ok: true, state: n, say: r.say };
+    };
+    if (s.dn || a.ch !== undefined) { // em conversa só valem as escolhas
+      if (s.end || !s.dn) return { ok: false, say: FAIL };
+      if (a.ch === undefined) return { ok: false, say: TALKING };
+      const nd = node(s), c = nd && nd.ch[a.ch];
+      if (!c || !choiceOk(s, c)) return { ok: false, say: FAIL };
+      const n = cp(); eff(n, c); n.dn = c.end ? "" : (c.go || "");
+      return { ok: true, state: n, say: c.say || "", talk: true };
+    }
+    if (s.end || (a.o && !o) || (it && !s.inv.includes(it))) return { ok: false, say: FAIL };
+    const n = cp();
+    const r = sc.rules.find(x => x.v === a.v && x.o === (a.o || "") && x.it === it && (x.need || []).every(f => has(s, f)) && !(x.not || []).some(f => has(s, f)));
+    if (r) {
+      eff(n, r);
+      if (r.use && it) n.inv = n.inv.filter(x => x !== it); // use: o item usado sai da mochila (roupa vestida)
+      if (r.dn) n.dn = r.dn; // abre uma conversa (nó da cena em sc.dlg)
+      return { ok: true, state: n, say: r.say || "", talk: !!r.dn };
     }
     if (a.v === "見る" && (o || it)) return { ok: true, state: n, say: (o || find(it)).look, look: true };
     if (a.v === "取る" && o && o.take) { n.inv.push(o.id); n.fl.push("got:" + o.id); return { ok: true, state: n, say: `${o.w}|${o.pt}/を/取りました|とりました|pegar (取る)。` }; }
     if (a.v === "行く" && o && o.go) {
-      if (o.lock && !has(s, o.lock)) return { ok: false, say: LOCKED };
+      if (o.lock && !has(s, o.lock) && (!o.lockAfter || has(s, o.lockAfter))) return { ok: false, say: o.lockSay || LOCKED, spt: o.lockPt || "" }; // lockAfter: a saída só trava depois desta marca (ex.: pediu a comida e ainda não pagou); lockSay/lockPt = resposta de quem trava
       n.sc = o.go; n.hn = 0; return { ok: true, state: n, say: `${o.w}|${o.pt}/に/行きます|いきます|ir (行く)。`, moved: true };
     }
     return { ok: false, say: FAIL };
   }
   const H = { O, R, S, K, BG_A, BG_B, UFO, SMOKE, MOUND };
-  const api = { INTRO, ALIEN, H, FW, VERBS, MISSIONS, FAIL, LOCKED, addMission, mission, allScenes, parse, strip, plain, scene, find, init, start, unlocked, nextOf, has, shown, doneOk, goalOf, play };
+  const api = { INTRO, ALIEN, H, FW, VERBS, MISSIONS, FAIL, LOCKED, addMission, mission, allScenes, parse, strip, plain, scene, find, init, start, unlocked, nextOf, has, shown, doneOk, goalOf, play, node, choices, choiceOk, sceneVerbs };
   if (typeof module !== "undefined") module.exports = api;
   return api;
 })();

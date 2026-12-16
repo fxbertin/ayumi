@@ -81,6 +81,7 @@
 <script src="data/av-m1.js"></script>
 <script src="data/av-m2.js"></script>
 <script src="data/av-m3.js"></script>
+<script src="data/av-m4.js"></script>
 <script src="tts.js"></script>
 <dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
   <h2 id="rtitle">Recomeçar a missão?</h2>
@@ -99,9 +100,10 @@
   function validState(s) {
     var m = s && typeof s === "object" ? A.mission(s.m) : null, sc = m ? A.scene(s.sc) : null, str = function (f) { return typeof f === "string"; };
     return !!(m && sc && s.v === 3 && m.scenes.indexOf(sc) >= 0 && Array.isArray(s.fl) && s.fl.every(str) && Array.isArray(s.inv) && s.inv.every(function (i) { return !!A.find(i); }) &&
-      typeof s.end === "boolean" && Number.isInteger(s.hn) && s.hn >= 0 && s.hn <= 3 && Array.isArray(s.done) && s.done.every(function (d) { return !!A.mission(d); }) && Array.isArray(s.gm) && s.gm.every(str));
+      typeof s.end === "boolean" && Number.isInteger(s.hn) && s.hn >= 0 && s.hn <= 3 && Array.isArray(s.done) && s.done.every(function (d) { return !!A.mission(d); }) && Array.isArray(s.gm) && s.gm.every(str) &&
+      (s.yen === undefined || (Number.isInteger(s.yen) && s.yen >= 0 && s.yen <= 99999)) && (s.dn === undefined || s.dn === "" || !!(sc.dlg && sc.dlg[s.dn])));
   }
-  var old = lsGet(KEY, null); st = validState(old) ? old : A.init();
+  var old = lsGet(KEY, null); st = validState(old) ? old : A.init(); st.yen = st.yen || 0; st.dn = st.dn || "";
   if (old && !validState(old)) msg = { ok: true, jp: "", pt: "A aventura ganhou missões e campanha: você recomeça do início." };
   furi = lsGet(FKEY, true) !== false; hard = lsGet(DKEY, "facil") === "dificil";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -117,7 +119,7 @@
   function say(s) { try { AyumiTTS.speak(A.plain(s)); } catch (e) {} }
   function save() { lsSet(KEY, st); }
   function hintMax(sc) { return hard ? Math.max(1, sc.hints.length - 1) : sc.hints.length; }
-  function artOf(x) { var a = x.on3 && x.art3 && A.has(st, x.on3) ? x.art3 : (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art); (x.lay || []).forEach(function (l) { if (A.has(st, l[0])) a += l[1]; }); return a; }
+  function artOf(x) { var a = x.on3 && x.art3 && A.has(st, x.on3) ? x.art3 : (x.on && x.art2 && A.has(st, x.on) ? x.art2 : x.art); (x.lay || []).forEach(function (l) { if (A.has(st, l[0]) && !(l[2] && A.has(st, l[2]))) a += l[1]; }); return a; }
   function svg(sc, still) {
     var dark = sc.dark && !A.has(st, sc.dark), h = '<svg viewBox="0 0 400 240" role="img" aria-label="' + esc(sc.name) + '">' + (sc.bg ? sc.bg + (sc.dark && !A.has(st, sc.dark) ? '<rect width="400" height="240" fill="#0b1020" opacity=".68"/>' : "") : '<rect width="400" height="240" fill="' + (dark ? "#232a3a" : sc.sky) + '"/><rect y="170" width="400" height="70" fill="' + (dark ? "#3a3a46" : sc.gr) + '" opacity=".85"/>');
     A.shown(sc, st).forEach(function (x) {
@@ -126,6 +128,15 @@
         (lab && sc.bg ? '<rect x="' + (x.x + (x.lx || 0) + x.wd / 2 - 34) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + (x.lx || 0) + x.wd / 2) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + (x.lx || 0) + x.wd / 2) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
     });
     return h + "</svg>";
+  }
+  function msgHTML() { return msg ? '<div class="box ' + (msg.ok ? "ok" : "no") + '">' + (msg.jp ? lineHTML(msg.jp) + ' <button class="ghost" data-say="' + esc(msg.jp) + '">Ouvir</button>' : "") + (msg.pt ? " " + esc(msg.pt) : "") + "</div>" : ""; }
+  function moneyHTML(M) { return (M.money || st.yen > 0) ? '<div class="hint" style="min-height:0">💴 <span lang="ja">お金</span> (dinheiro): <b>' + st.yen + "円</b></div>" : ""; }
+  function talkHTML(sc, M) { // conversa: só o diálogo e as escolhas
+    var nd = A.node(st), h = "";
+    A.choices(st).forEach(function (x) {
+      h += '<div class="box">' + lineHTML(x.c.t) + ' <button class="ghost" data-say="' + esc(x.c.t) + '">Ouvir</button>' + (hard ? "" : '<div class="hint">' + esc(x.c.pt) + "</div>") + '<div class="row"><button class="primary" data-ch="' + x.i + '">Responder</button></div></div>';
+    });
+    return msgHTML() + '<div class="box ok">💬 ' + lineHTML(nd.say) + ' <button class="ghost" data-say="' + esc(nd.say) + '">Ouvir</button>' + (hard ? "" : '<div class="hint">' + esc(nd.pt) + "</div>") + '</div><div class="hint">Escolha a resposta:</div>' + h;
   }
   function barHTML() {
     if (use) return lineHTML("▢|▢|alvo/に/" + A.find(sel.id).w + "|" + A.find(sel.id).pt + "/を/使う|つかう|usar");
@@ -137,23 +148,24 @@
     var sc = A.scene(st.sc), h = "", gl = A.goalOf(sc, st), done = gl.done, M = A.mission(st.m), num = A.MISSIONS.indexOf(M) + 1;
     if (st.end) {
       var wl = {}, nx = A.nextOf(st.m);
-      function add(l) { A.parse(l).forEach(function (w) { if (w.m) wl[A.strip(w.t) + "|" + w.r + "|" + w.m] = 1; }); }
-      M.scenes.forEach(function (c) { add(c.goal); if (c.g2) add(c.g2[0]); c.rules.forEach(function (r) { add(r.say); }); c.objs.forEach(function (o) { add(o.look); }); });
-      h = '<div class="still">' + svg(sc, true) + '</div><div class="box ok"><b>Missão ' + num + ' concluída!</b> ' + esc(M.endMsg) + ' Palavras que você viu:</div><div class="row">' + Object.keys(wl).map(function (k) { var a = k.split("|"); return '<span class="opt" style="padding:6px 10px">' + esc(a[0]) + (a[1] ? " <small>" + esc(a[1]) + "</small>" : "") + " <small>" + esc(a[2]) + "</small></span>"; }).join("") + '</div>' +
+      function add(l) { if (!l) return; A.parse(l).forEach(function (w) { if (w.m) wl[A.strip(w.t) + "|" + w.r + "|" + w.m] = 1; }); }
+      M.scenes.forEach(function (c) { add(c.goal); if (c.g2) add(c.g2[0]); c.rules.forEach(function (r) { add(r.say); }); c.objs.forEach(function (o) { add(o.look); }); Object.keys(c.dlg || {}).forEach(function (k) { add(c.dlg[k].say); c.dlg[k].ch.forEach(function (x) { add(x.t); if (x.say) add(x.say); }); }); });
+      h = '<div class="still">' + svg(sc, true) + '</div><div class="box ok"><b>Missão ' + num + ' concluída!</b> ' + esc(M.endMsg) + (M.money ? ' Você tem ' + st.yen + ' ienes (' + st.yen + '円).' : '') + ' Palavras que você viu:</div><div class="row">' + Object.keys(wl).map(function (k) { var a = k.split("|"); return '<span class="opt" style="padding:6px 10px">' + esc(a[0]) + (a[1] ? " <small>" + esc(a[1]) + "</small>" : "") + " <small>" + esc(a[2]) + "</small></span>"; }).join("") + '</div>' +
         '<div class="row">' + (nx ? '<button class="primary" id="nx" data-m="' + nx.id + '">Próxima: ' + esc(nx.title) + ' ▶</button>' : "") + '<button class="ghost" id="mn">Missões</button><button class="ghost" id="re">Jogar de novo</button></div>' + (nx ? "" : '<div class="hint">Novas missões em breve.</div>');
       $("#av").innerHTML = h; return;
     }
     h += '<div class="row"><button class="ghost" id="df">Dificuldade: ' + (hard ? "difícil" : "fácil") + '</button>' + (M.intro ? '<button class="ghost" id="ab">Ver abertura</button>' : "") + '<button class="ghost" id="mn">Missões</button></div><div class="hint" style="min-height:0">Missão ' + num + ": " + esc(M.title) + "</div>";
-    h += svg(sc) + '<p class="hint" style="min-height:0">' + esc(sc.name) + ": " + esc(sc.narr) + "</p>";
+    h += svg(sc) + '<p class="hint" style="min-height:0">' + esc(sc.name) + ": " + esc(sc.narr) + "</p>" + moneyHTML(M);
+    if (st.dn) { $("#av").innerHTML = h + talkHTML(sc, M); return; }
     h += '<div class="box' + (done ? " ok" : "") + '"><b>Objetivo:</b> ' + lineHTML(gl.goal) + ' <button class="ghost" data-say="' + esc(gl.goal) + '">Ouvir</button>' +
       (hard ? "" : ' <button class="ghost" id="tp">' + (showPt ? "Esconder tradução" : "Ver tradução") + "</button>") +
       ((showPt && !hard) || done ? '<div class="hint">' + esc(gl.goalPt) + (done ? " ✔" : "") + "</div>" : "") + "</div>";
     h += '<div id="bal" class="hint" aria-live="polite">Toque numa palavra em japonês.</div>';
     h += '<div class="box">' + barHTML() + ((sel || use) ? ' <button class="ghost" id="cn">Cancelar</button>' : "") + "</div>";
     var kind = use ? "" : sel ? (sel.k === "o" ? "o" : "i") : "";
-    h += '<div class="row">' + A.VERBS.map(function (v) { return '<button class="vb" data-v="' + v[0] + '" ' + (kind && v[3].indexOf(kind) >= 0 ? "" : "disabled") + ">" + (furi && KAN.test(v[0]) ? "<ruby>" + v[0] + "<rt>" + v[1] + "</rt></ruby>" : v[0]) + "<small>" + v[2] + "</small></button>"; }).join("") + "</div>";
+    h += '<div class="row">' + A.sceneVerbs(sc).map(function (v) { return '<button class="vb" data-v="' + v[0] + '" ' + (kind && v[3].indexOf(kind) >= 0 ? "" : "disabled") + ">" + (furi && KAN.test(v[0]) ? "<ruby>" + v[0] + "<rt>" + v[1] + "</rt></ruby>" : v[0]) + "<small>" + v[2] + "</small></button>"; }).join("") + "</div>";
     h += '<div class="hint">Mochila:</div><div class="row inv">' + (st.inv.length ? st.inv.map(function (i) { var o = A.find(i); return '<button data-it="' + i + '"' + (sel && sel.k === "i" && sel.id === i ? ' style="border-color:#e5483c"' : "") + ">" + esc(o.w.split("|")[0]) + " <small>" + esc(o.pt) + "</small></button>"; }).join("") : '<span class="hint">vazia</span>') + "</div>";
-    if (msg) h += '<div class="box ' + (msg.ok ? "ok" : "no") + '">' + (msg.jp ? lineHTML(msg.jp) + ' <button class="ghost" data-say="' + esc(msg.jp) + '">Ouvir</button>' : "") + (msg.pt ? esc(msg.pt) : "") + "</div>";
+    h += msgHTML();
     var hm = hintMax(sc); for (var i = 0; i < st.hn && i < hm; i++) h += '<div class="box">💡 ' + lineHTML(sc.hints[i]) + "</div>";
     h += '<div class="row"><button class="ghost" id="hi"' + (st.hn >= hm ? " disabled" : "") + ">💡 Dica (" + Math.min(st.hn, hm) + "/" + hm + ')</button><button class="ghost" id="fu">Furigana: ' + (furi ? "sim" : "não") + '</button><button class="ghost" id="rs">Recomeçar a missão</button></div>';
     $("#av").innerHTML = h;
@@ -192,8 +204,8 @@
   $("#rok").onclick = function () { $("#rsdlg").close("ok"); };
   $("#rsdlg").addEventListener("close", function () { if ($("#rsdlg").returnValue === "ok" && pend) { var f = pend; pend = null; f(); } });
   function act(a) {
-    var r = A.play(st, a); use = false; sel = null;
-    if (r.ok) { st = r.state; save(); msg = { ok: !r.look ? true : true, jp: r.say, pt: "" }; } else msg = { ok: false, jp: r.say, pt: "" };
+    var c0 = a.ch !== undefined && st.dn ? A.node(st).ch[a.ch] : null, r = A.play(st, a); use = false; sel = null;
+    if (r.ok) { st = r.state; save(); msg = r.say ? { ok: true, jp: r.say, pt: (c0 && c0.spt && !hard) ? c0.spt : "" } : null; } else msg = { ok: false, jp: r.say, pt: (r.spt && !hard) ? r.spt : "" };
     if (r.say) say(r.say);
     render();
   }
@@ -203,6 +215,7 @@
     if (w) { $("#bal").textContent = w.getAttribute("data-t") + (w.getAttribute("data-r") ? " (" + w.getAttribute("data-r") + ")" : "") + (w.getAttribute("data-m") ? ": " + w.getAttribute("data-m") : ""); return; }
     if (!b) return;
     if (b.hasAttribute("data-say")) return say(b.getAttribute("data-say"));
+    if (b.hasAttribute("data-ch")) return act({ ch: parseInt(b.getAttribute("data-ch"), 10) });
     if (b.id === "tp") { showPt = !showPt; return render(); }
     if (b.id === "fu") { furi = !furi; lsSet(FKEY, furi); return render(); }
     if (b.id === "df") { hard = !hard; furi = !hard; lsSet(DKEY, hard ? "dificil" : "facil"); lsSet(FKEY, furi); return render(); }

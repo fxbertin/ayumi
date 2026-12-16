@@ -42,10 +42,12 @@ A.MISSIONS.forEach((m, i) => {
     sc.rules.forEach(r => (r.gset || []).forEach(f => gmDadas.add(f)));
   });
 });
-const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end].join("|");
+const passo = ([v, o, it]) => v === "ch" ? { ch: o } : { v, o: o || undefined, it: it || undefined };
+const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end, s.yen || 0, s.dn || ""].join("|");
 const GUIAS = {
   m1: [["取る", "baketsu"], ["行く", "toike"], ["使う", "ikemizu", "baketsu"], ["行く", "ikefune"], ["使う", "hi", "baketsu"], ["行く", "tomori"], ["取る", "eda"], ["取る", "ha"], ["行く", "morifune"], ["使う", "fune", "eda"], ["使う", "fune", "ha"]],
   m2: [["行く", "ie"], ["開ける", "mon"], ["行く", "gen"], ["見る", "kutsu"], ["取る", "kagi"], ["使う", "doa", "kagi"], ["行く", "ima"], ["取る", "zokin"], ["使う", "yuka", "zokin"], ["行く", "dai"], ["取る", "koppu"], ["使う", "jaguchi", "koppu"], ["飲む", "", "koppu"], ["行く", "heya"], ["つける", "denki"], ["寝る", "beddo"]],
+  m4: [["見る", "kanban"], ["行く", "noren"], ["話す", "tenshu"], ["ch", 2], ["食べる", "gohan"], ["話す", "tenshu"], ["ch", 1], ["ch", 0], ["行く", "daido"], ["取る", "senzai"], ["取る", "suponji"], ["使う", "sara", "senzai"], ["使う", "sara", "suponji"], ["洗う", "sara"], ["行く", "backk"], ["行く", "seki"], ["取る", "taoru"], ["拭く", "teburu"], ["拭く", "yuka4"], ["行く", "backh"], ["話す", "tenshu"], ["ch", 0], ["ch", 0]],
   m3: [["行く", "tonwa"], ["取る", "boshi"], ["取る", "tebukuro"], ["取る", "kutsushita"], ["行く", "backn"], ["行く", "tosen"], ["開ける", "hikidashi"], ["取る", "masuku"], ["行く", "backs"], ["開ける", "oshiire"], ["取る", "shatsu"], ["取る", "zubon"], ["着る", "", "shatsu"], ["履く", "", "zubon"], ["履く", "", "kutsushita"], ["被る", "", "boshi"], ["つける", "", "masuku"], ["つける", "", "tebukuro"], ["行く", "togen"], ["取る", "kutsu3"], ["履く", "", "kutsu3"], ["見る", "kagami2"]]
 };
 const resumo = [];
@@ -65,16 +67,19 @@ A.MISSIONS.forEach(M => {
       linha(o.look, `${w}.${o.id}.look`);
       if (o.go && !ids.includes(o.go)) err(`cena inexistente (ou de outra missão): ${o.go} em ${w}`);
       if (o.go && o.lock) flagsUsadas.add(o.lock);
+      if (o.lockAfter !== undefined) { if (!o.lock || !o.go) err(`lockAfter sem lock/go em ${w}.${o.id}`); flagsUsadas.add(o.lockAfter); }
+      if (o.lockSay !== undefined) { linha(o.lockSay, `${w}.${o.id}.lockSay`); if (!o.lockPt) err(`lockSay sem lockPt em ${w}.${o.id}`); }
       if (o.show) flagsUsadas.add(o.show);
       if (o.take) flagsDadas.add("got:" + o.id);
       [o.art, o.art2, o.art3].forEach(g => { if (arteRuim(g)) err(`arte inválida em ${w}.${o.id}`); });
       if (o.art2 && !o.on) err(`art2 sem marca "on" em ${w}.${o.id}`); if (o.on) flagsUsadas.add(o.on);
       if (o.art3 && !o.on3) err(`art3 sem marca "on3" em ${w}.${o.id}`); if (o.on3) flagsUsadas.add(o.on3);
-      if (o.lay !== undefined) { if (!Array.isArray(o.lay) || !o.lay.length) err(`lay inválido em ${w}.${o.id}`); else o.lay.forEach((l, i) => { if (!Array.isArray(l) || typeof l[0] !== "string" || arteRuim(l[1])) err(`camada ${i} inválida em ${w}.${o.id}`); else flagsUsadas.add(l[0]); }); if (!o.art) err(`lay sem art em ${w}.${o.id}`); }
+      if (o.lay !== undefined) { if (!Array.isArray(o.lay) || !o.lay.length) err(`lay inválido em ${w}.${o.id}`); else o.lay.forEach((l, i) => { if (!Array.isArray(l) || typeof l[0] !== "string" || arteRuim(l[1]) || (l[2] !== undefined && typeof l[2] !== "string")) err(`camada ${i} inválida em ${w}.${o.id}`); else { flagsUsadas.add(l[0]); if (l[2]) flagsUsadas.add(l[2]); } }); if (!o.art) err(`lay sem art em ${w}.${o.id}`); }
       ["lx", "ly"].forEach(k => { if (o[k] !== undefined && (!Number.isFinite(o[k]) || Math.abs(o[k]) > 80)) err(`${k} inválido em ${w}.${o.id}`); });
     });
     sc.rules.forEach((r, i) => {
-      const x = `${w}.rules[${i}]`; linha(r.say, x + ".say");
+      const x = `${w}.rules[${i}]`; if (r.say || !r.dn) linha(r.say, x + ".say");
+      if (r.earn !== undefined && (!Number.isInteger(r.earn) || r.earn <= 0 || r.earn > 99999)) err(`earn inválido em ${x}`);
       const v = A.VERBS.find(q => q[0] === r.v);
       if (!v) err("verbo inválido em " + x);
       if (r.o && !sc.objs.some(o => o.id === r.o)) err(`objeto ${r.o} não existe em ${x}`);
@@ -82,6 +87,24 @@ A.MISSIONS.forEach(M => {
       if (v && r.it && !v[3].includes("i")) err(`verbo ${r.v} não é de item (${x})`);
       if (v && !r.it && !v[3].includes("o") && r.o) err(`verbo ${r.v} não é de objeto (${x})`);
       (r.need || []).concat(r.not || []).forEach(f => flagsUsadas.add(f)); (r.set || []).forEach(f => flagsDadas.add(f));
+    });
+    // conversa: sc.dlg e regras com dn
+    const dl = sc.dlg || {};
+    sc.rules.forEach(r => { if (r.dn && !dl[r.dn]) err(`${w}: regra abre o nó inexistente "${r.dn}"`); });
+    if (sc.dlg !== undefined && (typeof sc.dlg !== "object" || !Object.keys(dl).length)) err(`dlg inválido em ${w}`);
+    Object.keys(dl).forEach(id => {
+      const nd = dl[id], x = `${w}.dlg.${id}`;
+      if (!/^[a-z0-9-]{1,20}$/.test(id)) err(`id de nó inválido em ${x}`);
+      linha(nd.say, x + ".say"); if (!nd.pt) err(`${x}: sem pt`);
+      if (!Array.isArray(nd.ch) || !nd.ch.length) return err(`${x}: sem escolhas`);
+      nd.ch.forEach((c, i) => {
+        const y = `${x}.ch[${i}]`; linha(c.t, y + ".t"); if (!c.pt) err(`${y}: sem pt`);
+        if (c.say !== undefined) { linha(c.say, y + ".say"); if (!c.spt) err(`${y}: resposta sem spt`); }
+        if (c.go && !dl[c.go]) err(`${y}: nó inexistente "${c.go}"`);
+        ["ymin", "ymax", "pay", "earn"].forEach(k => { if (c[k] !== undefined && (!Number.isInteger(c[k]) || c[k] < 0 || c[k] > 99999)) err(`${y}: ${k} inválido`); });
+        if (c.pay && (c.ymin === undefined || c.ymin < c.pay)) err(`${y}: pay exige ymin >= pay`);
+        (c.need || []).concat(c.not || []).forEach(f => flagsUsadas.add(f)); (c.set || []).forEach(f => flagsDadas.add(f)); (c.gset || []).forEach(f => gmDadas.add(f));
+      });
     });
     if (sc.done) [].concat(sc.done).forEach(f => {
       flagsUsadas.add(f);
@@ -94,17 +117,18 @@ A.MISSIONS.forEach(M => {
   // BFS sobre os estados alcançáveis: toda ação possível (verbo x objeto visível x item da mochila)
   const acoes = s => {
     const sc = A.scene(s.sc), out = [], obj = A.shown(sc, s);
+    if (s.dn) return A.node(s).ch.map((c, i) => ({ ch: i })); // em conversa só valem as escolhas (as indisponíveis precisam ser recusadas)
     A.VERBS.forEach(v => {
       if (v[3].includes("o")) obj.forEach(o => out.push({ v: v[0], o: o.id }));
       if (v[3].includes("i")) s.inv.forEach(i => { out.push({ v: v[0], it: i }); if (v[0] === "使う") obj.forEach(o => out.push({ v: v[0], o: o.id, it: i })); }); // item + objeto só vale para 使う; os outros verbos de item agem sozinhos
     });
     return out;
   };
-  const ini = A.start(null, M.id), seen = new Map(), fila = [ini], cenas = new Set(); let jogadasMax = 0, fins = 0;
+  const nosVistos = new Set(), ini = A.start(null, M.id), seen = new Map(), fila = [ini], cenas = new Set(); let jogadasMax = 0, fins = 0;
   seen.set(key(ini), { s: ini, d: 0, next: [] });
   const usados = new Set();
   for (let i = 0; i < fila.length; i++) {
-    const s = fila[i], me = seen.get(key(s)); cenas.add(s.sc);
+    const s = fila[i], me = seen.get(key(s)); cenas.add(s.sc); if (s.dn) nosVistos.add(s.sc + "." + s.dn);
     if (s.end) { fins++; if (!s.done.includes(M.id)) err(pref + "fim sem marcar a missão como concluída"); continue; }
     acoes(s).forEach(a => {
       const r = A.play(s, a);
@@ -112,18 +136,22 @@ A.MISSIONS.forEach(M => {
       if (r.state === undefined) return err("ação ok sem estado");
       if (r.state.m !== M.id) err(pref + "o estado trocou de missão");
       if (a.o && !r.look) usados.add(s.sc + "." + a.o);
+      if (a.ch !== undefined && !A.choiceOk(s, A.node(s).ch[a.ch])) err(pref + "escolha indisponível aceita");
       const k = key(r.state);
       me.next.push(k);
       if (!seen.has(k)) { seen.set(k, { s: r.state, d: me.d + 1, next: [] }); fila.push(r.state); jogadasMax = Math.max(jogadasMax, me.d + 1); }
     });
     if (fila.length > 100000) { err(pref + "estados demais (>100000)"); break; }
   }
+  // saídas com lockAfter: nenhum estado alcançável pode estar na cena de destino com a marca lockAfter e sem a marca lock (ninguém sai sem cumprir)
+  SC.forEach(sc => sc.objs.filter(o => o.go && o.lockAfter).forEach(o => seen.forEach(v => { if (!v.s.end && v.s.sc === o.go && v.s.fl.includes(o.lockAfter) && !v.s.fl.includes(o.lock)) err(`${pref}saída ${o.id} (lockAfter) deixou sair sem "${o.lock}"`); })));
   // o fim precisa ser alcançável de qualquer estado (sem becos)
   const bom = new Set([...seen].filter(([k, v]) => v.s.end).map(([k]) => k));
   for (let mudou = true; mudou;) { mudou = false; seen.forEach((v, k) => { if (!bom.has(k) && v.next.some(n => bom.has(n))) { bom.add(k); mudou = true; } }); }
   seen.forEach((v, k) => { if (!bom.has(k)) err(pref + "estado sem saída para o fim: " + k); });
   if (!fins) err(pref + "a missão não chega ao fim");
   ids.forEach(id => { if (!cenas.has(id)) err(pref + "cena inalcançável: " + id); });
+  SC.forEach(sc => Object.keys(sc.dlg || {}).forEach(n => { if (!nosVistos.has(sc.id + "." + n)) err(`${pref}nó de conversa nunca aparece: ${sc.id}.${n}`); }));
   SC.forEach(sc => sc.objs.forEach(o => { if (!o.take && !o.look) err("sem look: " + o.id); }));
   const tocados = new Set([...seen.values()].flatMap(v => A.shown(A.scene(v.s.sc), v.s).map(o => v.s.sc + "." + o.id)));
   SC.forEach(sc => sc.objs.forEach(o => { if (!tocados.has(sc.id + "." + o.id)) err(`${pref}objeto nunca aparece: ${sc.id}.${o.id}`); }));
@@ -131,7 +159,7 @@ A.MISSIONS.forEach(M => {
   const guia = GUIAS[M.id]; let g = A.start(null, M.id);
   if (!guia) err(pref + "sem caminho guia em valaventura.js");
   else {
-    guia.forEach(([v, o, it], n) => { const r = A.play(g, { v, o: o || undefined, it: it || undefined }); if (!r.ok) err(`${pref}caminho guia recusado no passo ${n + 1}: ${v} ${o}`); else g = r.state; });
+    guia.forEach((p, n) => { const r = A.play(g, passo(p)); if (!r.ok) err(`${pref}caminho guia recusado no passo ${n + 1}: ${p[0]} ${p[1]}`); else g = r.state; });
     if (!g.end) err(pref + "o caminho guia não terminou");
     if (!g.done.includes(M.id)) err(pref + "o caminho guia não concluiu a missão");
   }
@@ -139,7 +167,7 @@ A.MISSIONS.forEach(M => {
 });
 // campanha: seguir as missões em ordem libera cada uma; marcas globais
 let sc0 = A.init();
-A.MISSIONS.forEach((M, i) => { if (!A.unlocked(sc0, M)) err(`missão ${M.id} não libera seguindo a ordem`); sc0 = A.start(sc0, M.id); const g = GUIAS[M.id] || []; g.forEach(([v, o, it]) => { const r = A.play(sc0, { v, o: o || undefined, it: it || undefined }); if (r.ok) sc0 = r.state; }); });
+A.MISSIONS.forEach((M, i) => { if (!A.unlocked(sc0, M)) err(`missão ${M.id} não libera seguindo a ordem`); sc0 = A.start(sc0, M.id); const g = GUIAS[M.id] || []; g.forEach(p => { const r = A.play(sc0, passo(p)); if (r.ok) sc0 = r.state; }); });
 if (A.MISSIONS.length > 1 && A.unlocked(A.init(), A.MISSIONS[1])) err("a missão 2 não pode estar liberada no começo");
 if (!sc0.done.length || sc0.done.length !== A.MISSIONS.length) err("seguindo os guias, todas as missões deveriam ficar concluídas");
 // abertura: legendas, SVG seguro e classes com CSS em aventura.html

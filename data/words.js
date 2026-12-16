@@ -804,7 +804,7 @@ const CATEGORIES = [
  ["若者","わかもの","wakamono","jovem"],["男の子","おとこのこ","otokonoko","menino"],["全員","ぜんいん","zen'in","todos"],["付き合い","つきあい","tsukiai","convivência"],["行儀","ぎょうぎ","gyougi","boas maneiras"],["挨拶","あいさつ","aisatsu","cumprimento"],["自己紹介","じこしょうかい","jikoshoukai","apresentação pessoal"],["一言","ひとこと","hitokoto","uma frase"],["うわさ","うわさ","uwasa","boato"]
 ]},
 { id:"lugares", group:"Vocabulário", name:"Cidade e lugares", words:[
- ["町","まち","machi","cidade / bairro"],["店","みせ","mise","loja"],["銀行","ぎんこう","ginkou","banco"],["郵便局","ゆうびんきょく","yuubinkyoku","correio"],
+ ["町","まち","machi","cidade / bairro"],["店","みせ","mise","loja"],["店主","てんしゅ","tenshu","dono da loja"],["メニュー","めにゅー","menyuu","cardápio"],["銀行","ぎんこう","ginkou","banco"],["郵便局","ゆうびんきょく","yuubinkyoku","correio"],
  ["病院","びょういん","byouin","hospital"],["薬局","やっきょく","yakkyoku","farmácia"],["公園","こうえん","kouen","parque"],
  ["映画館","えいがかん","eigakan","cinema"],["レストラン","れすとらん","resutoran","restaurante"],["スーパー","すーぱー","suupaa","supermercado"],
  ["ホテル","ほてる","hoteru","hotel"],["市役所","しやくしょ","shiyakusho","prefeitura"],["交番","こうばん","kouban","posto policial"],
