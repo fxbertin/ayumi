@@ -340,6 +340,7 @@ const CATEGORIES = [
  ["香ばしい","こうばしい","koubashii","aromático; dourado"]
 ]},
 { id:"ferramentas", group:"Vocabulário", name:"Ferramentas e materiais", words:[
+ ["道具箱", "どうぐばこ", "dougubako", "caixa de ferramentas"],
  ["金槌", "かなづち", "kanazuchi", "martelo"],
  ["釘", "くぎ", "kugi", "prego"],
  ["ねじ", "ねじ", "neji", "parafuso"],

@@ -9,7 +9,7 @@
 //   Atualizar, que manda a mensagem SKIP_WAITING (assim ninguém é interrompido no meio de um quiz ou jogo).
 // - Arquivos que não estão no CORE (kanji-tracos-n2/n1, por exemplo) ficam no cache "kd-rt", que NÃO é apagado
 //   quando VERSION muda.
-// Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v31, kd-v32...). Todo arquivo do CORE
+// Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v31, kd-v33...). Todo arquivo do CORE
 // precisa existir: se um der 404, a instalação falha e o service worker antigo continua valendo.
 const VERSION = "kd-v32";
 const RT = "kd-rt";
@@ -88,6 +88,7 @@ const CORE = [
   "data/av-m2.js",
 "data/av-m3.js",
 "data/av-m4.js",
+"data/av-m5.js",
   "data/taxi.js",
   "data/words.js",
   "icons/apple-touch-icon.png",

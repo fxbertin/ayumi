@@ -31,6 +31,7 @@
 <script src="pwa.js"></script>
 <style>
 #av svg{width:100%;height:auto;display:block;border-radius:8px;border:1.5px solid var(--line)}
+#av .rain{pointer-events:none}#av .rain .fall{animation:chuva .55s linear infinite}@keyframes chuva{to{transform:translate(-8px,40px)}}@media (prefers-reduced-motion:reduce){#av .rain .fall{animation:none}}
 #av .ob{cursor:pointer}#av .ob rect.hit{stroke:#1d2742;stroke-width:1.5}#av .ob.sel rect.hit{stroke:#e5483c;stroke-width:4}#av .ob .a{pointer-events:none}
 #av .ob.art rect.hit{fill:transparent;stroke:none;pointer-events:all}#av .ob.art.sel rect.hit{stroke:#e5483c;stroke-width:3;stroke-dasharray:6 3}
 #av .ob text{pointer-events:none;font-family:inherit;fill:#1d2742;text-anchor:middle}
@@ -82,6 +83,7 @@
 <script src="data/av-m2.js"></script>
 <script src="data/av-m3.js"></script>
 <script src="data/av-m4.js"></script>
+<script src="data/av-m5.js"></script>
 <script src="tts.js"></script>
 <dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
   <h2 id="rtitle">Recomeçar a missão?</h2>
@@ -127,7 +129,7 @@
       h += '<g class="ob' + (sc.bg ? " art" : "") + (on ? " sel" : "") + '" data-id="' + x.id + '" tabindex="0" role="button" aria-label="' + (hard ? "objeto" : esc(p[0] + " (" + x.pt + ")")) + '"><rect class="hit" x="' + x.x + '" y="' + x.y + '" width="' + x.wd + '" height="' + x.h + '" rx="8" fill="' + x.c + '"/>' + (x.art ? '<g class="a">' + artOf(x) + "</g>" : "") +
         (lab && sc.bg ? '<rect x="' + (x.x + (x.lx || 0) + x.wd / 2 - 34) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 - 20) + '" width="68" height="44" rx="8" fill="#fff" opacity=".8"/>' : "") + (lab ? '<text x="' + (x.x + (x.lx || 0) + x.wd / 2) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 + 2) + '" font-size="' + big + '">' + esc(p[0]) + '</text><text x="' + (x.x + (x.lx || 0) + x.wd / 2) + '" y="' + (x.y + (x.ly || 0) + x.h / 2 + 18) + '" font-size="11">' + esc(p[1]) + "</text>" : "") + "</g>";
     });
-    return h + "</svg>";
+    return h + (sc.rain || "") + "</svg>"; // rain: camada por cima dos objetos, sem receber toque
   }
   function msgHTML() { return msg ? '<div class="box ' + (msg.ok ? "ok" : "no") + '">' + (msg.jp ? lineHTML(msg.jp) + ' <button class="ghost" data-say="' + esc(msg.jp) + '">Ouvir</button>' : "") + (msg.pt ? " " + esc(msg.pt) : "") + "</div>" : ""; }
   function moneyHTML(M) { return (M.money || st.yen > 0) ? '<div class="hint" style="min-height:0">💴 <span lang="ja">お金</span> (dinheiro): <b>' + st.yen + "円</b></div>" : ""; }
