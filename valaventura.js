@@ -48,6 +48,7 @@ A.MISSIONS.forEach((m, i) => {
 const passo = ([v, o, it]) => v === "ch" ? { ch: o } : { v, o: o || undefined, it: it || undefined };
 const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end, s.yen || 0, s.dn || "", (s.gm || []).slice().sort().join(",")].join("|");
 const GUIAS = {
+  m9: [["見る","kanban9"],["行く","iriguchi9"],["話す","uketsuke9"],["ch",0],["ch",0],["行く","tomachi9"],["取る","taion9"],["測る","","taion9"],["行く","toshin9"],["指す","hara9"],["話す","isha9"],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",1]],
   m8: [["話す","denwa8"],["ch",0],["ch",0],["取る","tamago8"],["取る","gyunyu8"],["取る","bata8"],["割る",null,"tamago8"],["入れる","boru8","gyunyu8"],["混ぜる","boru8"],["入れる","furai8","bata8"],["つける","konro8"],["取る","boru8"],["入れる","furai8","boru8"],["焼く","furai8"],["消す","konro8"],["取る","omu8"],["行く","toima8"],["置く","teburu8","omu8"],["食べる","meshi8"],["行く","toheya8"],["寝る","futon8"],["話す","keitai8"],["ch",0],["ch",0]],
   m1: [["取る", "baketsu"], ["行く", "toike"], ["使う", "ikemizu", "baketsu"], ["行く", "ikefune"], ["使う", "hi", "baketsu"], ["行く", "tomori"], ["取る", "eda"], ["取る", "ha"], ["行く", "morifune"], ["使う", "fune", "eda"], ["使う", "fune", "ha"]],
   m2: [["行く", "ie"], ["開ける", "mon"], ["行く", "gen"], ["見る", "kutsu"], ["取る", "kagi"], ["使う", "doa", "kagi"], ["行く", "ima"], ["取る", "zokin"], ["使う", "yuka", "zokin"], ["行く", "dai"], ["取る", "koppu"], ["使う", "jaguchi", "koppu"], ["飲む", "", "koppu"], ["行く", "heya"], ["つける", "denki"], ["寝る", "beddo"]],

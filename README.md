@@ -343,3 +343,11 @@ Jogo de aventura guiado, `aventura.html` + `data/aventura.js` + `valaventura.js`
 `data/av-m8.js`, N5/N4, `unlock:["m7"]`, cenas `dai8`, `ima8`, `heya8`. Receita por telefone, オムレツ (割る → 入れる → 混ぜる → 入れる → つける → 焼く → 消す), comer e passar mal **sempre** (`endGm:["tabeta"]`). Causa não revelada (fica para a Missão 9). `purin`: com o pudim, a さくら aparece na porta (marca `purin-ageta` se entregar). `sakura-chikai`: ela se oferece para ir ao hospital. Verbos novos: 割る, 入れる, 混ぜる, 焼く, 消す (27). Palavras: オムレツ, 気持ち悪い. `sw.js` `kd-v35`.
 - **Refeita no mesmo dia (pedido meu):** cozinha e quarto com os fundos das Missões 2 e 3, alien no futon, a sala de jantar passou a ser 居間 (o quarto é 部屋). Ordem: 割る → 入れる o leite → 混ぜる → manteiga → つける → 取る a tigela e 入れる na frigideira → 焼く → 消す → 取る a omelete → 居間 → 置く (verbo novo, 28) na mesa → 食べる.
 - **Testado:** `valaventura.js` erros 0; no Chromium, só o desenho das três cenas. Falta jogar a missão inteira pela interface e no celular.
+
+## Missão 9 "O hospital" (2026-12-17)
+`data/av-m9.js`, N5/N4, `unlock:["m8"]`, `money:true`, cenas `soto9`, `uke9`, `machi9`, `shin9`. Placa, ficha sem 保険証, febre (verbo novo 測る, 29 no total), apontar a お腹 no cartaz e conversa com o 医者, que também é alien: alergia a 牛乳. Consulta 500円 (`ymin`) ou "pago na próxima", sempre disponível. Marcas `byouin` e `isha-tomo`. `sakura-chikai` mostra a さくら na entrada. Palavras novas: 診察室, 待合室, 体温計, 吐き気. `sw.js` `kd-v36`.
+- **Testado:** validadores; no Chromium, o desenho de cada passo das Missões 8 e 9 (estado injetado), sem erros de JavaScript. Falta jogar tocando na tela (modos, recarga, menu, Recomeçar) e no celular.
+
+### Ajustes da Missão 9 (`kd-v37`)
+Médico com pernas, cartaz do corpo redesenhado, verbo 指す (30 no total) para apontar a dor, final mais longo (como chegou, nave, dez anos na Terra, amizade).
+- `kd-v38`: cartaz do consultório virou silhueta neutra, com 頭, 喉, 胸 e お腹.

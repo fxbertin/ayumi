@@ -806,7 +806,7 @@ const CATEGORIES = [
 ]},
 { id:"lugares", group:"Vocabulário", name:"Cidade e lugares", words:[
  ["町","まち","machi","cidade / bairro"],["店","みせ","mise","loja"],["店主","てんしゅ","tenshu","dono da loja"],["メニュー","めにゅー","menyuu","cardápio"],["銀行","ぎんこう","ginkou","banco"],["郵便局","ゆうびんきょく","yuubinkyoku","correio"],
- ["病院","びょういん","byouin","hospital"],["薬局","やっきょく","yakkyoku","farmácia"],["公園","こうえん","kouen","parque"],
+ ["病院","びょういん","byouin","hospital"],["診察室","しんさつしつ","shinsatsushitsu","consultório"],["待合室","まちあいしつ","machiaishitsu","sala de espera"],["体温計","たいおんけい","taionkei","termômetro"],["吐き気","はきけ","hakike","enjoo"],["薬局","やっきょく","yakkyoku","farmácia"],["公園","こうえん","kouen","parque"],
  ["映画館","えいがかん","eigakan","cinema"],["レストラン","れすとらん","resutoran","restaurante"],["スーパー","すーぱー","suupaa","supermercado"],
  ["ホテル","ほてる","hoteru","hotel"],["市役所","しやくしょ","shiyakusho","prefeitura"],["交番","こうばん","kouban","posto policial"],
  ["大使館","たいしかん","taishikan","embaixada"],
