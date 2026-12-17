@@ -431,7 +431,7 @@ const CATEGORIES = [
  ["避難", "ひなん", "hinan", "evacuação / refúgio"],["非常口", "ひじょうぐち", "hijouguchi", "saída de emergência"],["緊急", "きんきゅう", "kinkyuu", "emergência / urgência"],
  ["患者","かんじゃ","kanja","paciente"],
  ["体重","たいじゅう","taijuu","peso (corporal)"],
- ["栄養","えいよう","eiyou","nutrição"],["ビタミン","びたみん","bitamin","vitamina"],["花粉症","かふんしょう","kafunshou","alergia a pólen"],["アレルギー","あれるぎー","arerugii","alergia"],["くしゃみ","くしゃみ","kushami","espirro"],["鼻水","はなみず","hanamizu","coriza; nariz escorrendo"]
+ ["栄養","えいよう","eiyou","nutrição"],["ビタミン","びたみん","bitamin","vitamina"],["花粉症","かふんしょう","kafunshou","alergia a pólen"],["アレルギー","あれるぎー","arerugii","alergia"],["くしゃみ","くしゃみ","kushami","espirro"],["鼻水","はなみず","hanamizu","coriza; nariz escorrendo"],["気持ち悪い","きもちわるい","kimochiwarui","enjoado / que passa mal"]
 ]},
 { id:"n5-subst", group:"JLPT N5", name:"Substantivos e objetos", words:[
  ["友達", "ともだち", "tomodachi", "amigo"],["人", "ひと", "hito", "pessoa"],["男", "おとこ", "otoko", "homem"],
@@ -700,7 +700,7 @@ const CATEGORIES = [
  ["プール","ぷーる","puuru","piscina"],["ポスト","ぽすと","posuto","caixa de correio"],["ナイフ","ないふ","naifu","faca"],["フォーク","ふぉーく","fooku","garfo"],
  ["スプーン","すぷーん","supuun","colher"],["ノート","のーと","nooto","caderno"],["ペン","ぺん","pen","caneta"],["シャワー","しゃわー","shawaa","chuveiro"],
  ["エアコン","えあこん","eakon","ar-condicionado"],["ギター","ぎたー","gitaa","violão / guitarra"],["ピアノ","ぴあの","piano","piano"],["ラーメン","らーめん","raamen","lámen"],
- ["サラダ","さらだ","sarada","salada"],["プリン","ぷりん","purin","pudim"],["ジュース","じゅーす","juusu","suco"],["アイスクリーム","あいすくりーむ","aisukuriimu","sorvete"],
+ ["サラダ","さらだ","sarada","salada"],["プリン","ぷりん","purin","pudim"],["オムレツ","おむれつ","omuretsu","omelete"],["ジュース","じゅーす","juusu","suco"],["アイスクリーム","あいすくりーむ","aisukuriimu","sorvete"],
  ["プレゼント","ぷれぜんと","purezento","presente"],["パーティー","ぱーてぃー","paatii","festa"],
  ["エスカレーター","えすかれーたー","esukareetaa","escada rolante"],["ソファー","そふぁー","sofaa","sofá"],["カーテン","かーてん","kaaten","cortina"],
  ["タオル","たおる","taoru","toalha"],["ネクタイ","ねくたい","nekutai","gravata"],["セーター","せーたー","seetaa","suéter"],
