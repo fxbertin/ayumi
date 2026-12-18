@@ -48,6 +48,7 @@ A.MISSIONS.forEach((m, i) => {
 const passo = ([v, o, it]) => v === "ch" ? { ch: o } : { v, o: o || undefined, it: it || undefined };
 const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end, s.yen || 0, s.dn || "", (s.gm || []).slice().sort().join(",")].join("|");
 const GUIAS = {
+  m10: [["見る","kanban10"],["行く","iriguchi10"],["話す","tenin10"],["ch",0],["行く","oku10"],["座る","seki10"],["見る","menu10"],["話す","tenin10b"],["ch",0],["ch",1],["取る","yakan10"],["注ぐ","isha10","yakan10"],["話す","isha10"],["ch",0],["ch",0],["食べる","yakitori10"],["食べる","karaage10"],["話す","isha10"],["ch",0],["ch",0],["ch",0],["行く","kaikeiguchi10"],["話す","tenin10c"],["ch",1],["ch",0]],
   m9: [["見る","kanban9"],["行く","iriguchi9"],["話す","uketsuke9"],["ch",0],["ch",0],["行く","tomachi9"],["取る","taion9"],["測る","","taion9"],["行く","toshin9"],["指す","hara9"],["話す","isha9"],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",1]],
   m8: [["話す","denwa8"],["ch",0],["ch",0],["取る","tamago8"],["取る","gyunyu8"],["取る","bata8"],["割る",null,"tamago8"],["入れる","boru8","gyunyu8"],["混ぜる","boru8"],["入れる","furai8","bata8"],["つける","konro8"],["取る","boru8"],["入れる","furai8","boru8"],["焼く","furai8"],["消す","konro8"],["取る","omu8"],["行く","toima8"],["置く","teburu8","omu8"],["食べる","meshi8"],["行く","toheya8"],["寝る","futon8"],["話す","keitai8"],["ch",0],["ch",0]],
   m1: [["取る", "baketsu"], ["行く", "toike"], ["使う", "ikemizu", "baketsu"], ["行く", "ikefune"], ["使う", "hi", "baketsu"], ["行く", "tomori"], ["取る", "eda"], ["取る", "ha"], ["行く", "morifune"], ["使う", "fune", "eda"], ["使う", "fune", "ha"]],
@@ -135,9 +136,11 @@ A.MISSIONS.forEach(M => {
   const nosVistos = new Set(), ini = A.start(null, M.id), seen = new Map(), fila = [ini], cenas = new Set();
   const ini2 = A.start({ gm: gmAntes[M.id], done: [] }, M.id); let jogadasMax = 0, fins = 0;
   const ini3 = M.money ? Object.assign(A.start({ gm: gmAntes[M.id], done: [], yen: 600 }, M.id)) : null; // missões com dinheiro: também parte de 600 ienes (sobra máxima da Missão 4)
+  // missões com "carry" (itens que o alien traz por causa de marcas globais): também parte com as marcas de "need" e sem as de "not"
+  const iniC = (M.carry || []).length ? A.start({ gm: gmAntes[M.id].filter(g => !M.carry.some(c => (c.not || []).includes(g))), done: [], yen: 600 }, M.id) : null;
   seen.set(key(ini), { s: ini, d: 0, next: [] });
   if (gmAntes[M.id].length) { seen.set(key(ini2), { s: ini2, d: 0, next: [] }); fila.push(ini2); }
-  if (ini3 && !seen.has(key(ini3))) { seen.set(key(ini3), { s: ini3, d: 0, next: [] }); fila.push(ini3); } // 2ª partida: já com as marcas globais das missões anteriores (escolhas "g:")
+  if (ini3 && !seen.has(key(ini3))) { seen.set(key(ini3), { s: ini3, d: 0, next: [] }); fila.push(ini3); } if (iniC && !seen.has(key(iniC))) { seen.set(key(iniC), { s: iniC, d: 0, next: [] }); fila.push(iniC); } // 2ª partida: já com as marcas globais das missões anteriores (escolhas "g:")
   const usados = new Set();
   for (let i = 0; i < fila.length; i++) {
     const s = fila[i], me = seen.get(key(s)); cenas.add(s.sc); if (s.dn) nosVistos.add(s.sc + "." + s.dn);

@@ -56,8 +56,7 @@ const CATEGORIES = [
  ["掛かる","かかる","kakaru","levar (tempo) / custar"],
  ["立てる","たてる","tateru","pôr de pé; fazer (plano, barulho)"],["頑張る","がんばる","ganbaru","esforçar-se"],["連れる","つれる","tsureru","levar (alguém junto)"],["上がる","あがる","agaru","subir"],["描く","かく","kaku","desenhar; pintar"],
  ["飼う","かう","kau","criar (animal)"],["数える","かぞえる","kazoeru","contar"],["取り込む","とりこむ","torikomu","recolher (roupa)"],["落ち着く","おちつく","ochitsuku","acalmar-se; ficar tranquilo"],["のせる","のせる","noseru","pôr em cima"],["いただく","いただく","itadaku","receber (humilde)"],
- ["つける", "つける", "tsukeru", "ligar; acender"]
-]},
+ ["つける", "つける", "tsukeru", "ligar; acender"],["注ぐ","そそぐ","sosogu","servir; despejar"] ]},
 { id:"casa", group:"Vocabulário", name:"Casa: cômodos, móveis e objetos", words:[
  ["家","いえ","ie","casa"],["部屋","へや","heya","quarto / cômodo"],["台所","だいどころ","daidokoro","cozinha"],
  ["風呂","ふろ","furo","banho / banheira"],["トイレ","といれ","toire","banheiro"],["玄関","げんかん","genkan","entrada"],
@@ -264,8 +263,7 @@ const CATEGORIES = [
  ["円","えん","en","iene"],
  ["保険", "ほけん", "hoken", "seguro"],
  ["金庫","きんこ","kinko","cofre"],
- ["市場","しじょう","shijou","mercado (economia)"],["物価","ぶっか","bukka","preços (em geral)"]
-]},
+ ["市場","しじょう","shijou","mercado (economia)"],["物価","ぶっか","bukka","preços (em geral)"],["割り勘","わりかん","warikan","rachar a conta"] ]},
 { id:"roupas", group:"Vocabulário", name:"Roupas e acessórios", words:[
  ["服","ふく","fuku","roupa"],["シャツ","しゃつ","shatsu","camisa"],["ズボン","ずぼん","zubon","calça"],["スカート","すかーと","sukaato","saia"],
  ["靴","くつ","kutsu","sapato"],["靴下","くつした","kutsushita","meia"],["帽子","ぼうし","boushi","chapéu / boné"],["眼鏡","めがね","megane","óculos"],
@@ -368,8 +366,7 @@ const CATEGORIES = [
  ["氷","こおり","koori","gelo"],["うどん","うどん","udon","udon (macarrão grosso)"],["そば","そば","soba","soba (macarrão de trigo-sarraceno)"],["おでん","おでん","oden","oden (cozido japonês de inverno)"],["せんべい","せんべい","senbei","senbei (biscoito de arroz)"],
  ["お菓子","おかし","okashi","doce; guloseima"],["飲み物","のみもの","nomimono","bebida"],["麺","めん","men","macarrão; massa"],["刺身","さしみ","sashimi","sashimi (peixe cru fatiado)"],
  ["食べ物","たべもの","tabemono","comida"],
- ["おかず","おかず","okazu","acompanhamento"],["おやつ","おやつ","oyatsu","lanche"],["ジャム","じゃむ","jamu","geleia"],["バター","ばたー","bataa","manteiga"],["ヨーグルト","よーぐると","yooguruto","iogurte"],["ネギ","ねぎ","negi","cebolinha"],["きのこ","きのこ","kinoko","cogumelo"],["タレ","たれ","tare","molho de tempero"],["鰹節","かつおぶし","katsuobushi","lascas de bonito seco"],["昆布","こんぶ","konbu","alga kombu"],["缶詰","かんづめ","kanzume","lata de conserva"],["焼肉","やきにく","yakiniku","churrasco"],["甘み","あまみ","amami","doçura"],["強火","つよび","tsuyobi","fogo alto"],["弱火","よわび","yowabi","fogo baixo"],["バナナジュース","ばななじゅーす","bananajuusu","suco de banana"],["粉","こな","kona","pó; farinha"],["皮","かわ","kawa","pele; casca"]
-]},
+ ["おかず","おかず","okazu","acompanhamento"],["おやつ","おやつ","oyatsu","lanche"],["ジャム","じゃむ","jamu","geleia"],["バター","ばたー","bataa","manteiga"],["ヨーグルト","よーぐると","yooguruto","iogurte"],["ネギ","ねぎ","negi","cebolinha"],["きのこ","きのこ","kinoko","cogumelo"],["タレ","たれ","tare","molho de tempero"],["鰹節","かつおぶし","katsuobushi","lascas de bonito seco"],["昆布","こんぶ","konbu","alga kombu"],["缶詰","かんづめ","kanzume","lata de conserva"],["焼肉","やきにく","yakiniku","churrasco"],["甘み","あまみ","amami","doçura"],["強火","つよび","tsuyobi","fogo alto"],["弱火","よわび","yowabi","fogo baixo"],["バナナジュース","ばななじゅーす","bananajuusu","suco de banana"],["粉","こな","kona","pó; farinha"],["皮","かわ","kawa","pele; casca"],["お通し","おとおし","otooshi","aperitivo servido na izakaya"],["枝豆","えだまめ","edamame","edamame (soja verde)"],["串","くし","kushi","espetinho"] ]},
 { id:"frutas", group:"Vocabulário", name:"Frutas e verduras", words:[
  ["みかん", "みかん", "mikan", "tangerina"],["ぶどう", "ぶどう", "budou", "uva"],["いちご", "いちご", "ichigo", "morango"],
  ["桃", "もも", "momo", "pêssego"],["すいか", "すいか", "suika", "melancia"],["梨", "なし", "nashi", "pera japonesa"],
@@ -837,8 +834,7 @@ const CATEGORIES = [
  ["建物","たてもの","tatemono","edifício / construção"],
  ["農場","のうじょう","noujou","fazenda"],
  ["画廊","がろう","garou","galeria de arte"],
- ["居酒屋","いざかや","izakaya","izakaya (bar japonês)"],["駅前","えきまえ","ekimae","em frente à estação"],["牧場","ぼくじょう","bokujou","pasto; fazenda de criação"],["工事","こうじ","kouji","obra"],["ベンチ","べんち","benchi","banco (de praça)"]
-]},
+ ["居酒屋","いざかや","izakaya","izakaya (bar japonês)"],["駅前","えきまえ","ekimae","em frente à estação"],["牧場","ぼくじょう","bokujou","pasto; fazenda de criação"],["工事","こうじ","kouji","obra"],["ベンチ","べんち","benchi","banco (de praça)"],["暖簾","のれん","noren","cortina da entrada (noren)"],["提灯","ちょうちん","chouchin","lanterna de papel"],["カウンター","かうんたー","kauntaa","balcão"] ]},
 { id:"paises-cidades", group:"Vocabulário", name:"Países, Estados e Cidades", words:[
  ["日本","にほん","nihon","Japão"],
  ["東京","とうきょう","toukyou","Tóquio"],
@@ -1324,8 +1320,7 @@ const CATEGORIES = [
  ["さて", "さて", "sate", "bem, então (para mudar de assunto)"],
  ["そうか", "そうか", "souka", "ah, é?; entendi"],
  ["ねえ", "ねえ", "nee", "ei; ó (para chamar a atenção)"],
- ["よし", "よし", "yoshi", "certo!; vamos lá!"]
-]},
+ ["よし", "よし", "yoshi", "certo!; vamos lá!"],["乾杯","かんぱい","kanpai","brinde; saúde!"] ]},
 { id:"expressoes-verbais", group:"Vocabulário", name:"Expressões com verbo", words:[
  ["風邪をひく", "かぜをひく", "kaze o hiku", "pegar resfriado"],
  ["汗をかく", "あせをかく", "ase o kaku", "suar"],

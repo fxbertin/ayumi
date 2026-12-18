@@ -16,7 +16,7 @@ const AVENTURA = (() => {
   const K = 'stroke="#1d2742" stroke-width="1.5"';
   const FW = { "は": "partícula de tópico", "を": "objeto direto", "に": "destino / lugar", "で": "lugar da ação", "が": "sujeito", "の": "de / posse", "と": "e", "です": "é / são (educado)", "おやすみなさい": "boa noite" };
   // [verbo, leitura, significado, para quê: o = objeto da cena, i = item da mochila]
-  const VERBS = [["指す", "さす", "apontar", "o"], ["測る", "はかる", "medir", "i"], ["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i", "t"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"], ["直す", "なおす", "consertar", "o"], ["切る", "きる", "cortar", "o"], ["貼る", "はる", "colar", "o"], ["打つ", "うつ", "pregar / bater", "o"], ["鳴らす", "ならす", "tocar (campainha)", "o"], ["呼ぶ", "よぶ", "chamar", "o"], ["あげる", "あげる", "dar", "i", "t"], ["割る", "わる", "quebrar", "i"], ["入れる", "いれる", "colocar", "i", "t"], ["混ぜる", "まぜる", "misturar", "o"], ["焼く", "やく", "fritar", "o"], ["消す", "けす", "apagar / desligar", "o"], ["置く", "おく", "colocar na mesa", "i", "t"]];
+  const VERBS = [["指す", "さす", "apontar", "o"], ["測る", "はかる", "medir", "i"], ["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i", "t"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"], ["直す", "なおす", "consertar", "o"], ["切る", "きる", "cortar", "o"], ["貼る", "はる", "colar", "o"], ["打つ", "うつ", "pregar / bater", "o"], ["鳴らす", "ならす", "tocar (campainha)", "o"], ["呼ぶ", "よぶ", "chamar", "o"], ["あげる", "あげる", "dar", "i", "t"], ["割る", "わる", "quebrar", "i"], ["入れる", "いれる", "colocar", "i", "t"], ["混ぜる", "まぜる", "misturar", "o"], ["焼く", "やく", "fritar", "o"], ["消す", "けす", "apagar / desligar", "o"], ["置く", "おく", "colocar na mesa", "i", "t"], ["座る", "すわる", "sentar-se", "o"], ["注ぐ", "そそぐ", "servir (chá)", "i", "t"]];
   const FAIL = "何も|なにも|nada/起きません|おきません|acontecer (起きる)。";
   const LOCKED = "まだ|まだ|ainda/行けません|いけません|poder ir。";
   const O = (id, w, pt, x, y, wd, h, c, look, ex) => Object.assign({ id, w, pt, x, y, wd, h, c, look }, ex || {});
@@ -86,7 +86,13 @@ const AVENTURA = (() => {
   // Objetivo mostrado na cena: etapa 1 e, cumprida, a etapa 2 (g2). done = a etapa mostrada está cumprida.
   const goalOf = (sc, s) => (sc.g2 && doneOk(sc, s)) ? { goal: sc.g2[0], goalPt: sc.g2[1], done: [].concat(sc.g2[2]).every(f => has(s, f)) } : { goal: sc.goal, goalPt: sc.goalPt, done: doneOk(sc, s) };
   // Começa (ou recomeça) uma missão: marcas e mochila da missão zeram (menos itens "keep"); missões concluídas (done) e marcas globais (gm) continuam.
-  const start = (s, mid) => ({ v: 3, m: mid, sc: mission(mid).first, fl: [], inv: ((s && s.inv) || []).filter(i => (find(i) || {}).keep), end: false, hn: 0, done: ((s && s.done) || []).slice(), gm: ((s && s.gm) || []).slice(), yen: (s && s.yen) || 0, dn: "" });
+  // Mission.carry: itens que o alien traz no bolso ao começar a missão, conforme as marcas globais: [{ it, need: [marcas globais], not: [marcas globais] }]. Vale também ao recomeçar.
+  const start = (s, mid) => {
+    const gm = ((s && s.gm) || []).slice(), m = mission(mid);
+    const inv = ((s && s.inv) || []).filter(i => (find(i) || {}).keep);
+    ((m && m.carry) || []).forEach(c => { if ((c.need || []).every(f => gm.includes(f)) && !(c.not || []).some(f => gm.includes(f)) && !inv.includes(c.it)) inv.push(c.it); });
+    return { v: 3, m: mid, sc: m.first, fl: [], inv, end: false, hn: 0, done: ((s && s.done) || []).slice(), gm, yen: (s && s.yen) || 0, dn: "" };
+  };
   const init = () => start(null, MISSIONS[0].id);
   const unlocked = (s, m) => (m.unlock || []).every(id => s.done.includes(id));
   const nextOf = id => { const i = MISSIONS.findIndex(m => m.id === id); return i >= 0 && i + 1 < MISSIONS.length ? MISSIONS[i + 1] : null; };
