@@ -209,7 +209,7 @@ const CATEGORIES = [
  ["蛇口", "じゃぐち", "jaguchi", "torneira"],
  ["洗濯物", "せんたくもの", "sentakumono", "roupa para lavar; roupa lavada"],
  ["物干し", "ものほし", "monohoshi", "varal"],
- ["湯船", "ゆぶね", "yubune", "banheira (com água quente)"],
+ ["湯船", "ゆぶね", "yubune", "banheira (com água quente)"],["桶","おけ","oke","balde de madeira"],["湯気","ゆげ","yuge","vapor de água quente"],["ロッカー","ろっかー","rokkaa","armário (de academia, banho)"],
  ["浴槽", "よくそう", "yokusou", "banheira; tina"],
  ["体重計", "たいじゅうけい", "taijuukei", "balança (de pesar pessoas)"]
 ]},
@@ -263,7 +263,7 @@ const CATEGORIES = [
  ["円","えん","en","iene"],
  ["保険", "ほけん", "hoken", "seguro"],
  ["金庫","きんこ","kinko","cofre"],
- ["市場","しじょう","shijou","mercado (economia)"],["物価","ぶっか","bukka","preços (em geral)"],["割り勘","わりかん","warikan","rachar a conta"] ]},
+ ["市場","しじょう","shijou","mercado (economia)"],["物価","ぶっか","bukka","preços (em geral)"],["割り勘","わりかん","warikan","rachar a conta"],["入浴料","にゅうよくりょう","nyuuyokuryou","taxa de entrada (banho)"] ]},
 { id:"roupas", group:"Vocabulário", name:"Roupas e acessórios", words:[
  ["服","ふく","fuku","roupa"],["シャツ","しゃつ","shatsu","camisa"],["ズボン","ずぼん","zubon","calça"],["スカート","すかーと","sukaato","saia"],
  ["靴","くつ","kutsu","sapato"],["靴下","くつした","kutsushita","meia"],["帽子","ぼうし","boushi","chapéu / boné"],["眼鏡","めがね","megane","óculos"],
@@ -366,7 +366,7 @@ const CATEGORIES = [
  ["氷","こおり","koori","gelo"],["うどん","うどん","udon","udon (macarrão grosso)"],["そば","そば","soba","soba (macarrão de trigo-sarraceno)"],["おでん","おでん","oden","oden (cozido japonês de inverno)"],["せんべい","せんべい","senbei","senbei (biscoito de arroz)"],
  ["お菓子","おかし","okashi","doce; guloseima"],["飲み物","のみもの","nomimono","bebida"],["麺","めん","men","macarrão; massa"],["刺身","さしみ","sashimi","sashimi (peixe cru fatiado)"],
  ["食べ物","たべもの","tabemono","comida"],
- ["おかず","おかず","okazu","acompanhamento"],["おやつ","おやつ","oyatsu","lanche"],["ジャム","じゃむ","jamu","geleia"],["バター","ばたー","bataa","manteiga"],["ヨーグルト","よーぐると","yooguruto","iogurte"],["ネギ","ねぎ","negi","cebolinha"],["きのこ","きのこ","kinoko","cogumelo"],["タレ","たれ","tare","molho de tempero"],["鰹節","かつおぶし","katsuobushi","lascas de bonito seco"],["昆布","こんぶ","konbu","alga kombu"],["缶詰","かんづめ","kanzume","lata de conserva"],["焼肉","やきにく","yakiniku","churrasco"],["甘み","あまみ","amami","doçura"],["強火","つよび","tsuyobi","fogo alto"],["弱火","よわび","yowabi","fogo baixo"],["バナナジュース","ばななじゅーす","bananajuusu","suco de banana"],["粉","こな","kona","pó; farinha"],["皮","かわ","kawa","pele; casca"],["お通し","おとおし","otooshi","aperitivo servido na izakaya"],["枝豆","えだまめ","edamame","edamame (soja verde)"],["串","くし","kushi","espetinho"] ]},
+ ["おかず","おかず","okazu","acompanhamento"],["おやつ","おやつ","oyatsu","lanche"],["ジャム","じゃむ","jamu","geleia"],["バター","ばたー","bataa","manteiga"],["ヨーグルト","よーぐると","yooguruto","iogurte"],["ネギ","ねぎ","negi","cebolinha"],["きのこ","きのこ","kinoko","cogumelo"],["タレ","たれ","tare","molho de tempero"],["鰹節","かつおぶし","katsuobushi","lascas de bonito seco"],["昆布","こんぶ","konbu","alga kombu"],["缶詰","かんづめ","kanzume","lata de conserva"],["焼肉","やきにく","yakiniku","churrasco"],["甘み","あまみ","amami","doçura"],["強火","つよび","tsuyobi","fogo alto"],["弱火","よわび","yowabi","fogo baixo"],["バナナジュース","ばななじゅーす","bananajuusu","suco de banana"],["粉","こな","kona","pó; farinha"],["皮","かわ","kawa","pele; casca"],["お通し","おとおし","otooshi","aperitivo servido na izakaya"],["コーヒー牛乳","こーひーぎゅうにゅう","koohii gyuunyuu","café com leite (bebida do pós-banho)"],["枝豆","えだまめ","edamame","edamame (soja verde)"],["串","くし","kushi","espetinho"] ]},
 { id:"frutas", group:"Vocabulário", name:"Frutas e verduras", words:[
  ["みかん", "みかん", "mikan", "tangerina"],["ぶどう", "ぶどう", "budou", "uva"],["いちご", "いちご", "ichigo", "morango"],
  ["桃", "もも", "momo", "pêssego"],["すいか", "すいか", "suika", "melancia"],["梨", "なし", "nashi", "pera japonesa"],
@@ -428,7 +428,7 @@ const CATEGORIES = [
  ["避難", "ひなん", "hinan", "evacuação / refúgio"],["非常口", "ひじょうぐち", "hijouguchi", "saída de emergência"],["緊急", "きんきゅう", "kinkyuu", "emergência / urgência"],
  ["患者","かんじゃ","kanja","paciente"],
  ["体重","たいじゅう","taijuu","peso (corporal)"],
- ["栄養","えいよう","eiyou","nutrição"],["ビタミン","びたみん","bitamin","vitamina"],["花粉症","かふんしょう","kafunshou","alergia a pólen"],["アレルギー","あれるぎー","arerugii","alergia"],["くしゃみ","くしゃみ","kushami","espirro"],["鼻水","はなみず","hanamizu","coriza; nariz escorrendo"],["気持ち悪い","きもちわるい","kimochiwarui","enjoado / que passa mal"]
+ ["栄養","えいよう","eiyou","nutrição"],["ビタミン","びたみん","bitamin","vitamina"],["花粉症","かふんしょう","kafunshou","alergia a pólen"],["アレルギー","あれるぎー","arerugii","alergia"],["くしゃみ","くしゃみ","kushami","espirro"],["鼻水","はなみず","hanamizu","coriza; nariz escorrendo"],["気持ち悪い","きもちわるい","kimochiwarui","enjoado / que passa mal"],["気持ちいい","きもちいい","kimochii","gostoso / agradável"]
 ]},
 { id:"n5-subst", group:"JLPT N5", name:"Substantivos e objetos", words:[
  ["友達", "ともだち", "tomodachi", "amigo"],["人", "ひと", "hito", "pessoa"],["男", "おとこ", "otoko", "homem"],
@@ -834,7 +834,7 @@ const CATEGORIES = [
  ["建物","たてもの","tatemono","edifício / construção"],
  ["農場","のうじょう","noujou","fazenda"],
  ["画廊","がろう","garou","galeria de arte"],
- ["居酒屋","いざかや","izakaya","izakaya (bar japonês)"],["駅前","えきまえ","ekimae","em frente à estação"],["牧場","ぼくじょう","bokujou","pasto; fazenda de criação"],["工事","こうじ","kouji","obra"],["ベンチ","べんち","benchi","banco (de praça)"],["暖簾","のれん","noren","cortina da entrada (noren)"],["提灯","ちょうちん","chouchin","lanterna de papel"],["カウンター","かうんたー","kauntaa","balcão"] ]},
+ ["居酒屋","いざかや","izakaya","izakaya (bar japonês)"],["駅前","えきまえ","ekimae","em frente à estação"],["牧場","ぼくじょう","bokujou","pasto; fazenda de criação"],["工事","こうじ","kouji","obra"],["ベンチ","べんち","benchi","banco (de praça)"],["暖簾","のれん","noren","cortina da entrada (noren)"],["露天風呂","ろてんぶろ","rotenburo","banho termal ao ar livre"],["男湯","おとこゆ","otokoyu","banho masculino"],["女湯","おんなゆ","onnayu","banho feminino"],["脱衣所","だついじょ","datsuijo","vestiário (do banho)"],["提灯","ちょうちん","chouchin","lanterna de papel"],["カウンター","かうんたー","kauntaa","balcão"] ]},
 { id:"paises-cidades", group:"Vocabulário", name:"Países, Estados e Cidades", words:[
  ["日本","にほん","nihon","Japão"],
  ["東京","とうきょう","toukyou","Tóquio"],
@@ -848,7 +848,7 @@ const CATEGORIES = [
 { id:"transporte", group:"Vocabulário", name:"Transporte", words:[
  ["電車","でんしゃ","densha","trem"],["バス","ばす","basu","ônibus"],["タクシー","たくしー","takushii","táxi"],["自転車","じてんしゃ","jitensha","bicicleta"],
  ["車","くるま","kuruma","carro"],["飛行機","ひこうき","hikouki","avião"],["船","ふね","fune","navio"],["駅","えき","eki","estação"],
- ["空港","くうこう","kuukou","aeroporto"],["切符","きっぷ","kippu","bilhete"],["地下鉄","ちかてつ","chikatetsu","metrô"],
+ ["空港","くうこう","kuukou","aeroporto"],["切符","きっぷ","kippu","bilhete"],["券売機","けんばいき","kenbaiki","máquina de bilhetes"],["地下鉄","ちかてつ","chikatetsu","metrô"],
  ["道","みち","michi","caminho / rua"],["信号","しんごう","shingou","semáforo"],["橋","はし","hashi","ponte"],
  ["免許証", "めんきょしょう", "menkyoshou", "carteira de habilitação"],["駐輪場", "ちゅうりんじょう", "chuurinjou", "estacionamento de bicicletas"],
  ["トラック", "とらっく", "torakku", "caminhão"],["バイク", "ばいく", "baiku", "moto"],["新幹線", "しんかんせん", "shinkansen", "trem-bala"],["パトカー", "ぱとかー", "patokaa", "viatura de polícia"],["ガソリン", "がそりん", "gasorin", "gasolina"],["タイヤ", "たいや", "taiya", "pneu"],["ハンドル", "はんどる", "handoru", "volante; guidão"],["高速道路", "こうそくどうろ", "kousokudouro", "rodovia expressa"],["渋滞", "じゅうたい", "juutai", "congestionamento"],

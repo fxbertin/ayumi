@@ -48,6 +48,7 @@ A.MISSIONS.forEach((m, i) => {
 const passo = ([v, o, it]) => v === "ch" ? { ch: o } : { v, o: o || undefined, it: it || undefined };
 const key = s => [s.sc, s.fl.slice().sort().join(","), s.inv.slice().sort().join(","), s.end, s.yen || 0, s.dn || "", (s.gm || []).slice().sort().join(",")].join("|");
 const GUIAS = {
+  m11: [["話す","kenbaiki11"],["ch",1],["ch",0],["乗る","densha11"],["話す","uketsuke11"],["ch",1],["ch",0],["脱ぐ","kutsubako11"],["行く","noreno11"],["開ける","rokka11"],["脱ぐ","rokka11"],["取る","kagi11"],["取る","taoru11"],["行く","yokushitsu11"],["取る","oke11"],["使う","shawa11","oke11"],["入る","yubune11"],["話す","isha11c"],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["行く","modoru11"],["取る","yukata11"],["着る","","yukata11"],["行く","deguchi11b"],["取る","ocha11"],["飲む","","ocha11"],["話す","isha11d"],["ch",0],["ch",0]],
   m10: [["見る","kanban10"],["行く","iriguchi10"],["話す","tenin10"],["ch",0],["行く","oku10"],["座る","seki10"],["見る","menu10"],["話す","tenin10b"],["ch",0],["ch",1],["取る","yakan10"],["注ぐ","isha10","yakan10"],["話す","isha10"],["ch",0],["ch",0],["食べる","yakitori10"],["食べる","karaage10"],["話す","isha10"],["ch",0],["ch",0],["ch",0],["行く","kaikeiguchi10"],["話す","tenin10c"],["ch",1],["ch",0]],
   m9: [["見る","kanban9"],["行く","iriguchi9"],["話す","uketsuke9"],["ch",0],["ch",0],["行く","tomachi9"],["取る","taion9"],["測る","","taion9"],["行く","toshin9"],["指す","hara9"],["話す","isha9"],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",0],["ch",1]],
   m8: [["話す","denwa8"],["ch",0],["ch",0],["取る","tamago8"],["取る","gyunyu8"],["取る","bata8"],["割る",null,"tamago8"],["入れる","boru8","gyunyu8"],["混ぜる","boru8"],["入れる","furai8","bata8"],["つける","konro8"],["取る","boru8"],["入れる","furai8","boru8"],["焼く","furai8"],["消す","konro8"],["取る","omu8"],["行く","toima8"],["置く","teburu8","omu8"],["食べる","meshi8"],["行く","toheya8"],["寝る","futon8"],["話す","keitai8"],["ch",0],["ch",0]],
@@ -91,6 +92,7 @@ A.MISSIONS.forEach(M => {
       if (r.earn !== undefined && (!Number.isInteger(r.earn) || r.earn <= 0 || r.earn > 99999)) err(`earn inválido em ${x}`);
       const v = A.VERBS.find(q => q[0] === r.v);
       if (!v) err("verbo inválido em " + x);
+      if (r.sc && !M.scenes.some(q => q.id === r.sc)) err(`cena ${r.sc} não existe em ${x}`);
       if (r.o && !sc.objs.some(o => o.id === r.o)) err(`objeto ${r.o} não existe em ${x}`);
       if (r.it && !A.find(r.it)) err(`item ${r.it} não existe em ${x}`); else if (r.it && !A.find(r.it).take) err(`item ${r.it} não pode ir à mochila (${x})`);
       if (v && r.it && !v[3].includes("i")) err(`verbo ${r.v} não é de item (${x})`);

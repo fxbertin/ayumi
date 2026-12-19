@@ -16,7 +16,7 @@ const AVENTURA = (() => {
   const K = 'stroke="#1d2742" stroke-width="1.5"';
   const FW = { "は": "partícula de tópico", "を": "objeto direto", "に": "destino / lugar", "で": "lugar da ação", "が": "sujeito", "の": "de / posse", "と": "e", "です": "é / são (educado)", "おやすみなさい": "boa noite" };
   // [verbo, leitura, significado, para quê: o = objeto da cena, i = item da mochila]
-  const VERBS = [["指す", "さす", "apontar", "o"], ["測る", "はかる", "medir", "i"], ["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i", "t"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"], ["直す", "なおす", "consertar", "o"], ["切る", "きる", "cortar", "o"], ["貼る", "はる", "colar", "o"], ["打つ", "うつ", "pregar / bater", "o"], ["鳴らす", "ならす", "tocar (campainha)", "o"], ["呼ぶ", "よぶ", "chamar", "o"], ["あげる", "あげる", "dar", "i", "t"], ["割る", "わる", "quebrar", "i"], ["入れる", "いれる", "colocar", "i", "t"], ["混ぜる", "まぜる", "misturar", "o"], ["焼く", "やく", "fritar", "o"], ["消す", "けす", "apagar / desligar", "o"], ["置く", "おく", "colocar na mesa", "i", "t"], ["座る", "すわる", "sentar-se", "o"], ["注ぐ", "そそぐ", "servir (chá)", "i", "t"]];
+  const VERBS = [["指す", "さす", "apontar", "o"], ["測る", "はかる", "medir", "i"], ["見る", "みる", "ver / olhar", "oi"], ["取る", "とる", "pegar", "o"], ["開ける", "あける", "abrir", "o"], ["使う", "つかう", "usar", "i", "t"], ["飲む", "のむ", "beber", "i"], ["行く", "いく", "ir", "o"], ["つける", "つける", "ligar / acender / pôr", "oi"], ["寝る", "ねる", "dormir", "o"], ["着る", "きる", "vestir (parte de cima)", "i"], ["履く", "はく", "calçar / vestir (parte de baixo)", "i"], ["被る", "かぶる", "pôr na cabeça", "i"], ["話す", "はなす", "falar", "o"], ["洗う", "あらう", "lavar", "o"], ["拭く", "ふく", "limpar / passar pano", "o"], ["食べる", "たべる", "comer", "o"], ["直す", "なおす", "consertar", "o"], ["切る", "きる", "cortar", "o"], ["貼る", "はる", "colar", "o"], ["打つ", "うつ", "pregar / bater", "o"], ["鳴らす", "ならす", "tocar (campainha)", "o"], ["呼ぶ", "よぶ", "chamar", "o"], ["あげる", "あげる", "dar", "i", "t"], ["割る", "わる", "quebrar", "i"], ["入れる", "いれる", "colocar", "i", "t"], ["混ぜる", "まぜる", "misturar", "o"], ["焼く", "やく", "fritar", "o"], ["消す", "けす", "apagar / desligar", "o"], ["置く", "おく", "colocar na mesa", "i", "t"], ["座る", "すわる", "sentar-se", "o"], ["注ぐ", "そそぐ", "servir (chá)", "i", "t"], ["脱ぐ", "ぬぐ", "tirar (roupa / calçado)", "o"], ["入る", "はいる", "entrar (na água)", "o"], ["乗る", "のる", "embarcar", "o"]];
   const FAIL = "何も|なにも|nada/起きません|おきません|acontecer (起きる)。";
   const LOCKED = "まだ|まだ|ainda/行けません|いけません|poder ir。";
   const O = (id, w, pt, x, y, wd, h, c, look, ex) => Object.assign({ id, w, pt, x, y, wd, h, c, look }, ex || {});
@@ -130,7 +130,8 @@ const AVENTURA = (() => {
       eff(n, r);
       if (r.use && it) n.inv = n.inv.filter(x => x !== it); // use: o item usado sai da mochila (roupa vestida)
       if (r.dn) n.dn = r.dn; // abre uma conversa (nó da cena em sc.dlg)
-      return { ok: true, state: n, say: r.say || "", talk: !!r.dn };
+      if (r.sc) { n.sc = r.sc; n.hn = 0; } // sc: a regra leva a outra cena (ex.: embarcar no trem), sem precisar escolher uma saída
+      return { ok: true, state: n, say: r.say || "", talk: !!r.dn, moved: !!r.sc };
     }
     if (a.v === "見る" && (o || it)) return { ok: true, state: n, say: (o || find(it)).look, look: true };
     if (a.v === "取る" && o && o.take) { n.inv.push(o.id); n.fl.push("got:" + o.id); return { ok: true, state: n, say: `${o.w}|${o.pt}/を/取りました|とりました|pegar (取る)。` }; }

@@ -11,7 +11,7 @@
 //   quando VERSION muda.
 // Quando ADICIONAR ou REMOVER arquivos do site, atualize CORE e aumente VERSION (kd-v31, kd-v34...). Todo arquivo do CORE
 // precisa existir: se um der 404, a instalação falha e o service worker antigo continua valendo.
-const VERSION = "kd-v39";
+const VERSION = "kd-v40";
 const RT = "kd-rt";
 const CORE = [
   "./",
@@ -94,6 +94,7 @@ const CORE = [
 "data/av-m8.js",
 "data/av-m9.js",
 "data/av-m10.js",
+  "data/av-m11.js",
   "data/taxi.js",
   "data/words.js",
   "icons/apple-touch-icon.png",
