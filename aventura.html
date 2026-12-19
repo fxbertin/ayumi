@@ -59,6 +59,19 @@
 @keyframes iflash{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
 @keyframes ibang{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4)}}
 @keyframes ial{from{opacity:0;transform:translate(38px,152px) scale(.3)}}@keyframes ipop{from{opacity:0;transform:scale(0)}}
+/* Missão 12: o CSS guarda o estado FINAL; as animações só dizem de onde vem. */
+#av .m12rise{transform:translateY(-58px);animation:m12rise 1.3s ease-out}@keyframes m12rise{from{transform:translateY(0)}}
+#av .m12flame{transform-box:fill-box;transform-origin:50% 0;animation:m12fl .18s linear infinite alternate}@keyframes m12fl{to{transform:scaleY(1.35)}}
+#av .m12beam{opacity:0;transform-box:fill-box;transform-origin:0 50%;animation:m12beam 2.1s linear}@keyframes m12beam{0%{opacity:1;transform:scaleX(0)}14%{opacity:1;transform:scaleX(1)}80%{opacity:1}100%{opacity:0}}
+#av .m12boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:m12boom 2.1s ease-out}@keyframes m12boom{0%,16%{opacity:0;transform:scale(.2)}24%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+#av .m12melt{opacity:0;animation:m12melt 2.2s ease-in}@keyframes m12melt{0%{opacity:1;transform:translate(0,0)}6%{transform:translate(-4px,2px)}12%{transform:translate(4px,-2px)}18%{transform:translate(-3px,1px);filter:brightness(2.6)}30%{opacity:1;filter:brightness(3)}100%{opacity:0;transform:translateY(-10px)}}
+#av .m12fw{transform-box:fill-box;transform-origin:50% 50%;animation:m12fw 2.6s ease-out infinite}@keyframes m12fw{0%{opacity:0;transform:scale(.1)}12%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+#av .m12tw{animation:m12tw 1.8s ease-in-out infinite alternate}@keyframes m12tw{from{opacity:.25}}
+#av .m12fly{transform-box:view-box;transform-origin:200px 150px;transform:translate(150px,-92px) scale(.32);animation:m12fly 4.6s ease-in-out}@keyframes m12fly{from{transform:translate(0,0) scale(1)}}
+#av .m12end{animation:m12end 1.4s ease 4.4s backwards}@keyframes m12end{from{opacity:0}}
+#av.calm-nori .m12rise,#av.calm-tiro .m12beam,#av.calm-tiro .m12boom,#av.calm-tiro .m12melt,#av.calm-fim .m12fly,#av.calm-fim .m12end{animation:none}
+@media (prefers-reduced-motion:reduce){#av .m12rise,#av .m12flame,#av .m12beam,#av .m12boom,#av .m12melt,#av .m12fw,#av .m12tw,#av .m12fly,#av .m12end{animation:none}}
+
 
 #av .jp{font-size:1.25rem;line-height:2.1}#av .jp .w{cursor:pointer;border-bottom:1.5px dotted var(--muted)}
 #av .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -90,6 +103,7 @@
 <script src="data/av-m9.js"></script>
 <script src="data/av-m10.js"></script>
 <script src="data/av-m11.js"></script>
+<script src="data/av-m12.js"></script>
 <script src="tts.js"></script>
 <dialog id="rsdlg" class="dlg" aria-labelledby="rtitle" aria-describedby="rinfo">
   <h2 id="rtitle">Recomeçar a missão?</h2>
@@ -151,7 +165,13 @@
     if (!sel) return '<span class="hint">Toque num objeto do desenho ou num item da mochila.</span>';
     var o = A.find(sel.id); return lineHTML(o.w + "|" + o.pt + "/▢|▢|verbo");
   }
+  var fxSeen = {}; // animações da Missão 12 tocam uma vez só: nos redesenhos seguintes a cena fica no estado final
+  function fxCalm() {
+    var el = $("#av"), now = { nori: st.m === "m12" && st.fl.indexOf("nori") >= 0, tiro: st.m === "m12" && st.fl.indexOf("tiro") >= 0, fim: st.m === "m12" && st.sc === "sora12" };
+    Object.keys(now).forEach(function (k) { el.classList.toggle("calm-" + k, !!(now[k] && fxSeen[k])); fxSeen[k] = now[k]; });
+  }
   function render() {
+    fxCalm();
     if (view === "menu") return renderMenu();
     var sc = A.scene(st.sc), h = "", gl = A.goalOf(sc, st), done = gl.done, M = A.mission(st.m), num = A.MISSIONS.indexOf(M) + 1;
     if (st.end) {
